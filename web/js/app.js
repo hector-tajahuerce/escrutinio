@@ -776,6 +776,42 @@ function renderBacktestView() {
     statCard('Calibración IC 90 %', formatPct(ens.ci90_coverage_pct, 1), 'Objetivo nominal: 90,0 %')
   ].join('');
 
+  // Bloque de validación prospectiva real 29-N 2026
+  const v29 = bt.validation_29n;
+  const card29 = $('#bt-29n-card');
+  if (v29 && card29) {
+    card29.hidden = false;
+    $('#bt-29n-kpis').innerHTML = [
+      { name: 'Bloque PP + VOX (+UPN)', v1: `${v29.blocks_jul25.pp_vox} pred. · ${v29.blocks_real.pp_vox} real`, v2: 'Pronóstico ciego a 16 meses', accent: true },
+      { name: 'Ganador provincial (52)', v1: `${v29.blind_jul25.winner_hits} / 52 (${formatPct(v29.blind_jul25.winner_hits / 52 * 100, 1)})`, v2: `MAE prov. Jul-25: ${formatDec(v29.blind_jul25.province_mae_pp, 2)} pp`, accent: false },
+      { name: 'MAE escaños (sondeos Nov-26)', v1: `${formatDec(v29.preveda_nov26.ensemble.seat_mae_major, 2)} Ensemble`, v2: `vs. ${formatDec(v29.preveda_nov26.baseline.seat_mae_major, 2)} Baseline 23-J`, accent: true },
+      { name: 'Participación real 29-N', v1: `${formatPct(v29.turnout_real_pct, 1)} real`, v2: `vs. ${formatPct(v29.turnout_jul25_pct, 1)} estructural sin campaña`, accent: false }
+    ].map(c => `
+      <div class="comp-cell${c.accent ? ' is-final' : ''}">
+        <span class="comp-name">${c.name}</span>
+        <span class="comp-vals">${c.v1}</span>
+        <span class="comp-vals" style="color:var(--ink-3)">${c.v2}</span>
+      </div>
+    `).join('');
+
+    $('#bt-29n-tbody').innerHTML = v29.rows.map(r => {
+      const hitCls = r.in_vote_ci90 ? 'delta-pos' : '';
+      const diffNov = Math.abs(r.nov26_ens_seats - r.real_seats);
+      const ensBetter = diffNov <= Math.abs(r.nov26_base_seats - r.real_seats);
+      return `
+        <tr>
+          <td><span class="party-name"><i class="party-dot" style="background:${partyColor(r.code)}"></i>${r.label}</span></td>
+          <td class="num"><strong>${formatDec(r.real_pct, 2)} %</strong></td>
+          <td class="num ${hitCls}">${formatDec(r.jul25_pct, 1)} % <span class="mono-muted">(${formatDec(r.jul25_vote_ci[0], 1)}–${formatDec(r.jul25_vote_ci[1], 1)})</span></td>
+          <td class="num"><strong>${r.real_seats}</strong></td>
+          <td class="num">${r.jul25_seats} <span class="mono-muted">(${r.jul25_seats_ci[0]}–${r.jul25_seats_ci[1]})</span></td>
+          <td class="num ${ensBetter ? 'delta-pos' : ''}"><strong>${r.nov26_ens_seats}</strong></td>
+          <td class="num mono-muted">${r.nov26_base_seats}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
   $('#bt-weights-bar').innerHTML = `
     <div class="weights-seg" style="width:${(w.structural * 100).toFixed(1)}%;background:#1b4d3e">Estructural ${formatPct(w.structural * 100, 1)}</div>
     <div class="weights-seg" style="width:${(w.mrp * 100).toFixed(1)}%;background:#4c6e62">MRP ${formatPct(w.mrp * 100, 1)}</div>

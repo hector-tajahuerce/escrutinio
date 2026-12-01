@@ -1,0 +1,2400 @@
+{
+ "eleccion": "Elecciones generales 29 de noviembre de 2026 · Congreso",
+ "fuente": "Ministerio del Interior (escrutinio provisional). Vía Elecciones 29N (generales29n.com)",
+ "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+ "fuerzas": [
+  {
+   "id": "PP",
+   "corto": "PP",
+   "nombre": "Partido Popular",
+   "color": "#1d84ce"
+  },
+  {
+   "id": "PSOE",
+   "corto": "PSOE",
+   "nombre": "PSOE (incl. PSC, PSdeG, PSE-EE, PSIB, PSN)",
+   "color": "#e30613"
+  },
+  {
+   "id": "VOX",
+   "corto": "Vox",
+   "nombre": "Vox",
+   "color": "#5ac035"
+  },
+  {
+   "id": "FA",
+   "corto": "Frente Amplio",
+   "nombre": "Frente Amplio y marcas territoriales",
+   "color": "#c2185b"
+  },
+  {
+   "id": "ERC",
+   "corto": "ERC",
+   "nombre": "Esquerra Republicana",
+   "color": "#f2b600"
+  },
+  {
+   "id": "ADELANTE",
+   "corto": "Adelante And.",
+   "nombre": "Adelante Andalucía",
+   "color": "#2e9e6b"
+  },
+  {
+   "id": "BILDU",
+   "corto": "EH Bildu",
+   "nombre": "EH Bildu",
+   "color": "#00a19a"
+  },
+  {
+   "id": "SALF",
+   "corto": "SALF",
+   "nombre": "Se Acabó La Fiesta",
+   "color": "#7a4b2a"
+  },
+  {
+   "id": "JUNTS",
+   "corto": "Junts",
+   "nombre": "Junts per Catalunya",
+   "color": "#20c0b2"
+  },
+  {
+   "id": "COMPROMIS",
+   "corto": "Compromís",
+   "nombre": "Compromís-EUPV-Podem",
+   "color": "#f07d00"
+  },
+  {
+   "id": "BNG",
+   "corto": "BNG",
+   "nombre": "Bloque Nacionalista Galego",
+   "color": "#76b4e0"
+  },
+  {
+   "id": "PNV",
+   "corto": "PNV",
+   "nombre": "EAJ-PNV",
+   "color": "#2e7d32"
+  },
+  {
+   "id": "CC",
+   "corto": "CC",
+   "nombre": "Coalición Canaria",
+   "color": "#ffd400"
+  },
+  {
+   "id": "UPN",
+   "corto": "UPN",
+   "nombre": "UPN-PP (Navarra)",
+   "color": "#3a5aa8"
+  },
+  {
+   "id": "PODEMOS",
+   "corto": "Podemos",
+   "nombre": "Podemos",
+   "color": "#6b2d83"
+  },
+  {
+   "id": "FO",
+   "corto": "FO",
+   "nombre": "Falange/Frente Obrero",
+   "color": "#8d6e63"
+  },
+  {
+   "id": "PACMA",
+   "corto": "PACMA",
+   "nombre": "PACMA",
+   "color": "#7cb342"
+  },
+  {
+   "id": "NCBC",
+   "corto": "NC-BC",
+   "nombre": "NC-BC, Podemos, IU, Sumar (Canarias)",
+   "color": "#8e24aa"
+  },
+  {
+   "id": "ALHORA",
+   "corto": "Alhora",
+   "nombre": "Alhora",
+   "color": "#9e9d24"
+  },
+  {
+   "id": "D21",
+   "corto": "D21",
+   "nombre": "D21",
+   "color": "#546e7a"
+  },
+  {
+   "id": "PCTE",
+   "corto": "PCTE",
+   "nombre": "PCTE y marcas",
+   "color": "#b71c1c"
+  },
+  {
+   "id": "FIA",
+   "corto": "FIA",
+   "nombre": "FIA",
+   "color": "#9e9e9e"
+  },
+  {
+   "id": "X_MUNDOJUSTO",
+   "corto": "Mundo+Justo",
+   "nombre": "MUNDO+JUSTO",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_PARTIDOAUTNO",
+   "corto": "Partido Autónomos",
+   "nombre": "PARTIDO AUTÓNOMOS",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_ESCAOSENBLAN",
+   "corto": "Escaños En Blanco",
+   "nombre": "ESCAÑOS EN BLANCO",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_PFAC",
+   "corto": "PFAC",
+   "nombre": "PFAC",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_PUEDE",
+   "corto": "Puede",
+   "nombre": "PUEDE",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_PDSJE",
+   "corto": "P.D.S.J.E.",
+   "nombre": "P.D.S.J.E.",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_NEX",
+   "corto": "NEX",
+   "nombre": "NEX",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_FEDELASJONS",
+   "corto": "Fe De Las Jons",
+   "nombre": "FE de las JONS",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_PAZCASAYTRAB",
+   "corto": "Paz,Casa Y Trabajo",
+   "nombre": "PAZ,CASA Y TRABAJO",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_DRG",
+   "corto": "D.R.G",
+   "nombre": "D.R.G",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_LIB",
+   "corto": "LIB",
+   "nombre": "LIB",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_PCPC",
+   "corto": "PCPC",
+   "nombre": "PCPC",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_PREPAL",
+   "corto": "Prepal",
+   "nombre": "PREPAL",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_PALANTRE",
+   "corto": "P. Alantre",
+   "nombre": "P. ALANTRE",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_IE",
+   "corto": "IE",
+   "nombre": "IE",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_PH",
+   "corto": "PH",
+   "nombre": "PH",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_29",
+   "corto": "29",
+   "nombre": "29",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_3E",
+   "corto": "3e",
+   "nombre": "3e",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_GEROABAI",
+   "corto": "Geroa Bai",
+   "nombre": "Geroa Bai",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_EGUZKILORE",
+   "corto": "Eguzkilore",
+   "nombre": "EGUZKILORE",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_SY",
+   "corto": "SY",
+   "nombre": "SY",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_CNV",
+   "corto": "CNV",
+   "nombre": "CNV",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_TERUELEXISTE",
+   "corto": "Teruel Existe",
+   "nombre": "TERUEL EXISTE",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_VLC",
+   "corto": "VLC",
+   "nombre": "VLC",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_AGENDAVALENC",
+   "corto": "Agenda Valenciana",
+   "nombre": "AGENDA VALENCIANA",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_RRB",
+   "corto": "RRB",
+   "nombre": "RRB",
+   "color": "#9aa0a6"
+  },
+  {
+   "id": "X_PANCALURCI",
+   "corto": "Pancal-Urci",
+   "nombre": "PANCAL-URCI",
+   "color": "#9aa0a6"
+  }
+ ],
+ "provincias": [
+  {
+   "slug": "a-coruna",
+   "nombre": "A Coruña",
+   "votos": {
+    "PP": 304829,
+    "PSOE": 201429,
+    "BNG": 135365,
+    "VOX": 59774,
+    "FA": 12507,
+    "SALF": 5735,
+    "PODEMOS": 1651,
+    "FO": 1451,
+    "PCTE": 510
+   },
+   "escanos_oficiales": {
+    "PP": 4,
+    "PSOE": 2,
+    "BNG": 2
+   },
+   "escanos": 8,
+   "validos": 733009,
+   "blanco": 9758,
+   "nulos": 7007,
+   "votantes": 740016,
+   "censo": 928060,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "PSOE": [
+     "PSdeG"
+    ],
+    "FA": [
+     "FRENTE AMPLIO-FRONTE AMPLA"
+    ],
+    "PCTE": [
+     "PCTG"
+    ]
+   },
+   "ccaa": "Galicia"
+  },
+  {
+   "slug": "albacete",
+   "nombre": "Albacete",
+   "votos": {
+    "PP": 98758,
+    "PSOE": 77440,
+    "VOX": 50556,
+    "FA": 5808,
+    "SALF": 3318,
+    "PACMA": 1027,
+    "PODEMOS": 705,
+    "FO": 637,
+    "X_MUNDOJUSTO": 451
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 1,
+    "VOX": 1
+   },
+   "escanos": 4,
+   "validos": 242635,
+   "blanco": 3935,
+   "nulos": 3399,
+   "votantes": 246034,
+   "censo": 299550,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ]
+   },
+   "ccaa": "Castilla-La Mancha"
+  },
+  {
+   "slug": "alicante-alacant",
+   "nombre": "Alicante/Alacant",
+   "votos": {
+    "PP": 372744,
+    "PSOE": 283722,
+    "VOX": 215610,
+    "COMPROMIS": 101615,
+    "SALF": 23405,
+    "PACMA": 6782,
+    "FO": 6133,
+    "PCTE": 1726,
+    "X_PARTIDOAUTNO": 1536
+   },
+   "escanos_oficiales": {
+    "PP": 5,
+    "PSOE": 3,
+    "VOX": 3,
+    "COMPROMIS": 1
+   },
+   "escanos": 12,
+   "validos": 1025774,
+   "blanco": 12501,
+   "nulos": 11396,
+   "votantes": 1037170,
+   "censo": 1303575,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "COMPROMIS": [
+     "COMPROMIS-EUPV-PODEM-ERPV"
+    ],
+    "X_PARTIDOAUTNO": [
+     "PARTIDO AUTÓNOMOS"
+    ]
+   },
+   "ccaa": "Comunitat Valenciana"
+  },
+  {
+   "slug": "almeria",
+   "nombre": "Almería",
+   "votos": {
+    "PP": 146997,
+    "PSOE": 103836,
+    "VOX": 98326,
+    "ADELANTE": 8007,
+    "SALF": 7914,
+    "FA": 5128,
+    "PACMA": 1111,
+    "PODEMOS": 747,
+    "X_ESCAOSENBLAN": 744,
+    "FO": 529,
+    "X_MUNDOJUSTO": 262,
+    "PCTE": 233
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 2,
+    "VOX": 2
+   },
+   "escanos": 6,
+   "validos": 376992,
+   "blanco": 3158,
+   "nulos": 2795,
+   "votantes": 379787,
+   "censo": 487775,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "ADELANTE": [
+     "ADELANTE ANDALUCÍA"
+    ],
+    "X_ESCAOSENBLAN": [
+     "ESCAÑOS EN BLANCO"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ]
+   },
+   "ccaa": "Andalucía"
+  },
+  {
+   "slug": "araba-alava",
+   "nombre": "Araba/Álava",
+   "votos": {
+    "PSOE": 59970,
+    "BILDU": 54179,
+    "PP": 40739,
+    "PNV": 26726,
+    "VOX": 10632,
+    "FA": 5062,
+    "SALF": 1484,
+    "X_ESCAOSENBLAN": 810,
+    "PODEMOS": 676,
+    "PACMA": 658,
+    "FO": 524,
+    "X_MUNDOJUSTO": 309,
+    "PCTE": 156,
+    "X_PFAC": 150
+   },
+   "escanos_oficiales": {
+    "PSOE": 2,
+    "BILDU": 1,
+    "PP": 1
+   },
+   "escanos": 4,
+   "validos": 203852,
+   "blanco": 1777,
+   "nulos": 1676,
+   "votantes": 205528,
+   "censo": 256960,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "PSOE": [
+     "PSE-EE"
+    ],
+    "BILDU": [
+     "EH BILDU"
+    ],
+    "FA": [
+     "FRENTE AMPLIO-FRONTE ZABALA"
+    ],
+    "X_ESCAOSENBLAN": [
+     "ESCAÑOS EN BLANCO"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ],
+    "PCTE": [
+     "PCTE/ELAK"
+    ],
+    "X_PFAC": [
+     "PFAC"
+    ]
+   },
+   "ccaa": "País Vasco"
+  },
+  {
+   "slug": "asturias",
+   "nombre": "Asturias",
+   "votos": {
+    "PP": 220870,
+    "PSOE": 214851,
+    "VOX": 115804,
+    "FA": 71496,
+    "SALF": 6208,
+    "PODEMOS": 3931,
+    "FO": 2647,
+    "PACMA": 2630,
+    "PCTE": 1417,
+    "X_MUNDOJUSTO": 1145,
+    "X_PUEDE": 338
+   },
+   "escanos_oficiales": {
+    "PP": 3,
+    "PSOE": 3,
+    "VOX": 1
+   },
+   "escanos": 7,
+   "validos": 652181,
+   "blanco": 10844,
+   "nulos": 7066,
+   "votantes": 659247,
+   "censo": 835351,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ],
+    "X_PUEDE": [
+     "PUEDE"
+    ]
+   },
+   "ccaa": "Asturias"
+  },
+  {
+   "slug": "avila",
+   "nombre": "Ávila",
+   "votos": {
+    "PP": 46088,
+    "PSOE": 29989,
+    "VOX": 20561,
+    "FA": 1892,
+    "SALF": 1213,
+    "PODEMOS": 408,
+    "FO": 264,
+    "X_MUNDOJUSTO": 196,
+    "X_PDSJE": 141,
+    "PCTE": 105
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 1
+   },
+   "escanos": 3,
+   "validos": 102388,
+   "blanco": 1531,
+   "nulos": 1453,
+   "votantes": 103841,
+   "censo": 127004,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ],
+    "X_PDSJE": [
+     "P.D.S.J.E."
+    ]
+   },
+   "ccaa": "Castilla y León"
+  },
+  {
+   "slug": "badajoz",
+   "nombre": "Badajoz",
+   "votos": {
+    "PP": 164729,
+    "PSOE": 158903,
+    "VOX": 70863,
+    "FA": 9473,
+    "SALF": 6159,
+    "X_NEX": 2636,
+    "PODEMOS": 1671,
+    "FO": 872,
+    "X_MUNDOJUSTO": 743
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 2,
+    "VOX": 1
+   },
+   "escanos": 5,
+   "validos": 421943,
+   "blanco": 5894,
+   "nulos": 8109,
+   "votantes": 430052,
+   "censo": 538937,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_NEX": [
+     "NEX"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ]
+   },
+   "ccaa": "Extremadura"
+  },
+  {
+   "slug": "barcelona",
+   "nombre": "Barcelona",
+   "votos": {
+    "PSOE": 951757,
+    "ERC": 621012,
+    "PP": 550894,
+    "VOX": 328180,
+    "FA": 312642,
+    "JUNTS": 282308,
+    "SALF": 53423,
+    "ALHORA": 40980,
+    "D21": 11384,
+    "FO": 10839,
+    "PCTE": 4643
+   },
+   "escanos_oficiales": {
+    "PSOE": 10,
+    "ERC": 7,
+    "PP": 6,
+    "VOX": 3,
+    "FA": 3,
+    "JUNTS": 3
+   },
+   "escanos": 32,
+   "validos": 3207147,
+   "blanco": 39085,
+   "nulos": 27209,
+   "votantes": 3234356,
+   "censo": 4132494,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "PSOE": [
+     "PSC"
+    ],
+    "FA": [
+     "COMUNS-FRONT AMPLI"
+    ],
+    "JUNTS": [
+     "JxCat"
+    ],
+    "PCTE": [
+     "PCTC"
+    ]
+   },
+   "ccaa": "Cataluña"
+  },
+  {
+   "slug": "bizkaia",
+   "nombre": "Bizkaia",
+   "votos": {
+    "PSOE": 205995,
+    "BILDU": 204017,
+    "PNV": 149914,
+    "PP": 103256,
+    "VOX": 25208,
+    "FA": 19310,
+    "PODEMOS": 2725,
+    "PACMA": 2386,
+    "FO": 1856,
+    "X_MUNDOJUSTO": 1137,
+    "PCTE": 676
+   },
+   "escanos_oficiales": {
+    "PSOE": 3,
+    "BILDU": 2,
+    "PNV": 2,
+    "PP": 1
+   },
+   "escanos": 8,
+   "validos": 722818,
+   "blanco": 6338,
+   "nulos": 5068,
+   "votantes": 727886,
+   "censo": 909176,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "PSOE": [
+     "PSE-EE"
+    ],
+    "BILDU": [
+     "EH Bildu"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ],
+    "PCTE": [
+     "PCTE/ELAK"
+    ]
+   },
+   "ccaa": "País Vasco"
+  },
+  {
+   "slug": "burgos",
+   "nombre": "Burgos",
+   "votos": {
+    "PP": 88831,
+    "PSOE": 77382,
+    "VOX": 37819,
+    "FA": 6593,
+    "SALF": 2781,
+    "FO": 992,
+    "X_MUNDOJUSTO": 965,
+    "PODEMOS": 945,
+    "PCTE": 498
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 2
+   },
+   "escanos": 4,
+   "validos": 220961,
+   "blanco": 4155,
+   "nulos": 2930,
+   "votantes": 223891,
+   "censo": 278214,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ]
+   },
+   "ccaa": "Castilla y León"
+  },
+  {
+   "slug": "caceres",
+   "nombre": "Cáceres",
+   "votos": {
+    "PSOE": 96047,
+    "PP": 95708,
+    "VOX": 43715,
+    "FA": 5268,
+    "SALF": 3176,
+    "X_NEX": 2010,
+    "PODEMOS": 1171,
+    "FO": 606,
+    "PCTE": 240
+   },
+   "escanos_oficiales": {
+    "PSOE": 2,
+    "PP": 2
+   },
+   "escanos": 4,
+   "validos": 251261,
+   "blanco": 3320,
+   "nulos": 4576,
+   "votantes": 255837,
+   "censo": 321039,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_NEX": [
+     "NEX"
+    ]
+   },
+   "ccaa": "Extremadura"
+  },
+  {
+   "slug": "cadiz",
+   "nombre": "Cádiz",
+   "votos": {
+    "PP": 241889,
+    "PSOE": 195205,
+    "VOX": 149781,
+    "ADELANTE": 117288,
+    "SALF": 21244,
+    "FA": 14768,
+    "PACMA": 3218,
+    "PODEMOS": 1594,
+    "FO": 1337,
+    "X_MUNDOJUSTO": 799,
+    "PCTE": 579
+   },
+   "escanos_oficiales": {
+    "PP": 3,
+    "PSOE": 2,
+    "VOX": 2,
+    "ADELANTE": 1
+   },
+   "escanos": 8,
+   "validos": 756604,
+   "blanco": 8902,
+   "nulos": 7042,
+   "votantes": 763646,
+   "censo": 1007030,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "ADELANTE": [
+     "ADELANTE ANDALUCÍA"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ]
+   },
+   "ccaa": "Andalucía"
+  },
+  {
+   "slug": "cantabria",
+   "nombre": "Cantabria",
+   "votos": {
+    "PP": 164195,
+    "PSOE": 131289,
+    "VOX": 62788,
+    "FA": 9612,
+    "PODEMOS": 1754,
+    "FO": 1738,
+    "PCTE": 883
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 2,
+    "VOX": 1
+   },
+   "escanos": 5,
+   "validos": 378554,
+   "blanco": 6295,
+   "nulos": 5679,
+   "votantes": 384233,
+   "censo": 473141,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {},
+   "ccaa": "Cantabria"
+  },
+  {
+   "slug": "castellon-castello",
+   "nombre": "Castellón/Castelló",
+   "votos": {
+    "PP": 117506,
+    "PSOE": 103030,
+    "VOX": 70908,
+    "COMPROMIS": 40258,
+    "SALF": 7287,
+    "PACMA": 1756,
+    "FO": 1456,
+    "X_PARTIDOAUTNO": 636,
+    "PCTE": 425,
+    "X_FEDELASJONS": 328
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 2,
+    "VOX": 1
+   },
+   "escanos": 5,
+   "validos": 348174,
+   "blanco": 4584,
+   "nulos": 4084,
+   "votantes": 352258,
+   "censo": 435013,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "COMPROMIS": [
+     "COMPROMIS-EUPV-PODEM-ERPV"
+    ],
+    "X_PARTIDOAUTNO": [
+     "PARTIDO AUTÓNOMOS"
+    ],
+    "X_FEDELASJONS": [
+     "FE de las JONS"
+    ]
+   },
+   "ccaa": "Comunitat Valenciana"
+  },
+  {
+   "slug": "ceuta",
+   "nombre": "Ceuta",
+   "votos": {
+    "PP": 20407,
+    "PSOE": 17221,
+    "VOX": 6921,
+    "SALF": 301,
+    "X_PAZCASAYTRAB": 220,
+    "FO": 164
+   },
+   "escanos_oficiales": {
+    "PP": 1
+   },
+   "escanos": 1,
+   "validos": 45701,
+   "blanco": 467,
+   "nulos": 387,
+   "votantes": 46088,
+   "censo": 62231,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_PAZCASAYTRAB": [
+     "PAZ,CASA Y TRABAJO"
+    ],
+    "FO": [
+     "FRENTE OBRERO"
+    ]
+   },
+   "ccaa": "Ceuta"
+  },
+  {
+   "slug": "ciudad-real",
+   "nombre": "Ciudad Real",
+   "votos": {
+    "PP": 130827,
+    "PSOE": 100872,
+    "VOX": 60371,
+    "FA": 7259,
+    "FO": 1342,
+    "PODEMOS": 975
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 2,
+    "VOX": 1
+   },
+   "escanos": 5,
+   "validos": 306955,
+   "blanco": 5309,
+   "nulos": 5430,
+   "votantes": 312385,
+   "censo": 385578,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {},
+   "ccaa": "Castilla-La Mancha"
+  },
+  {
+   "slug": "cordoba",
+   "nombre": "Córdoba",
+   "votos": {
+    "PP": 183775,
+    "PSOE": 138949,
+    "VOX": 89237,
+    "ADELANTE": 48715,
+    "FA": 17172,
+    "SALF": 10362,
+    "PACMA": 1467,
+    "PODEMOS": 1179,
+    "X_ESCAOSENBLAN": 986,
+    "FO": 937,
+    "PCTE": 678,
+    "X_FEDELASJONS": 354
+   },
+   "escanos_oficiales": {
+    "PP": 3,
+    "PSOE": 2,
+    "VOX": 1
+   },
+   "escanos": 6,
+   "validos": 499549,
+   "blanco": 5738,
+   "nulos": 6681,
+   "votantes": 506230,
+   "censo": 627827,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "ADELANTE": [
+     "ADELANTE ANDALUCÍA"
+    ],
+    "X_ESCAOSENBLAN": [
+     "ESCAÑOS EN BLANCO"
+    ],
+    "X_FEDELASJONS": [
+     "FE de las JONS"
+    ]
+   },
+   "ccaa": "Andalucía"
+  },
+  {
+   "slug": "cuenca",
+   "nombre": "Cuenca",
+   "votos": {
+    "PP": 47174,
+    "PSOE": 41932,
+    "VOX": 23917,
+    "FA": 2187,
+    "SALF": 1333,
+    "PODEMOS": 408,
+    "PACMA": 364,
+    "FO": 244,
+    "X_MUNDOJUSTO": 163,
+    "PCTE": 94
+   },
+   "escanos_oficiales": {
+    "PP": 1,
+    "PSOE": 1,
+    "VOX": 1
+   },
+   "escanos": 3,
+   "validos": 119685,
+   "blanco": 1869,
+   "nulos": 1798,
+   "votantes": 121483,
+   "censo": 147724,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ]
+   },
+   "ccaa": "Castilla-La Mancha"
+  },
+  {
+   "slug": "gipuzkoa",
+   "nombre": "Gipuzkoa",
+   "votos": {
+    "BILDU": 170527,
+    "PSOE": 111646,
+    "PNV": 80427,
+    "PP": 48664,
+    "VOX": 11602,
+    "FA": 9497,
+    "PODEMOS": 1668,
+    "X_ESCAOSENBLAN": 1600,
+    "PACMA": 1460,
+    "FO": 1153,
+    "PCTE": 362
+   },
+   "escanos_oficiales": {
+    "BILDU": 3,
+    "PSOE": 2,
+    "PNV": 1
+   },
+   "escanos": 6,
+   "validos": 442035,
+   "blanco": 3429,
+   "nulos": 2334,
+   "votantes": 444369,
+   "censo": 561839,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "BILDU": [
+     "EH BILDU"
+    ],
+    "PSOE": [
+     "PSE-EE"
+    ],
+    "X_ESCAOSENBLAN": [
+     "ESCAÑOS EN BLANCO"
+    ],
+    "PCTE": [
+     "ELAK/PCTE"
+    ]
+   },
+   "ccaa": "País Vasco"
+  },
+  {
+   "slug": "girona",
+   "nombre": "Girona",
+   "votos": {
+    "PSOE": 113122,
+    "ERC": 81338,
+    "JUNTS": 70905,
+    "PP": 49878,
+    "VOX": 49119,
+    "FA": 16773,
+    "ALHORA": 6959,
+    "PACMA": 3377,
+    "FO": 1243,
+    "PCTE": 653
+   },
+   "escanos_oficiales": {
+    "PSOE": 2,
+    "ERC": 1,
+    "JUNTS": 1,
+    "PP": 1,
+    "VOX": 1
+   },
+   "escanos": 6,
+   "validos": 398261,
+   "blanco": 4894,
+   "nulos": 5274,
+   "votantes": 403535,
+   "censo": 545015,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "PSOE": [
+     "PSC"
+    ],
+    "JUNTS": [
+     "JxCat"
+    ],
+    "FA": [
+     "COMUNS-FRONT AMPLI"
+    ],
+    "PCTE": [
+     "PCTC"
+    ]
+   },
+   "ccaa": "Cataluña"
+  },
+  {
+   "slug": "granada",
+   "nombre": "Granada",
+   "votos": {
+    "PP": 201709,
+    "PSOE": 172788,
+    "VOX": 121281,
+    "ADELANTE": 46051,
+    "FA": 13363,
+    "SALF": 11504,
+    "PACMA": 1802,
+    "PODEMOS": 1653,
+    "FO": 966,
+    "X_MUNDOJUSTO": 668,
+    "PCTE": 587
+   },
+   "escanos_oficiales": {
+    "PP": 3,
+    "PSOE": 2,
+    "VOX": 2
+   },
+   "escanos": 7,
+   "validos": 578347,
+   "blanco": 5975,
+   "nulos": 6162,
+   "votantes": 584509,
+   "censo": 728577,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "ADELANTE": [
+     "ADELANTE ANDALUCÍA"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ]
+   },
+   "ccaa": "Andalucía"
+  },
+  {
+   "slug": "guadalajara",
+   "nombre": "Guadalajara",
+   "votos": {
+    "PP": 59291,
+    "PSOE": 52797,
+    "VOX": 37405,
+    "FA": 6020,
+    "SALF": 3721,
+    "PODEMOS": 846,
+    "FO": 596,
+    "X_MUNDOJUSTO": 525,
+    "PCTE": 288,
+    "X_FEDELASJONS": 259
+   },
+   "escanos_oficiales": {
+    "PP": 1,
+    "PSOE": 1,
+    "VOX": 1
+   },
+   "escanos": 3,
+   "validos": 164375,
+   "blanco": 2627,
+   "nulos": 2400,
+   "votantes": 166775,
+   "censo": 202513,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ],
+    "X_FEDELASJONS": [
+     "FE de las JONS"
+    ]
+   },
+   "ccaa": "Castilla-La Mancha"
+  },
+  {
+   "slug": "huelva",
+   "nombre": "Huelva",
+   "votos": {
+    "PP": 103287,
+    "PSOE": 97525,
+    "VOX": 61988,
+    "ADELANTE": 21972,
+    "SALF": 7620,
+    "FA": 5188,
+    "PACMA": 1102,
+    "PODEMOS": 771,
+    "FO": 477,
+    "PCTE": 234
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 2,
+    "VOX": 1
+   },
+   "escanos": 5,
+   "validos": 303873,
+   "blanco": 3709,
+   "nulos": 4477,
+   "votantes": 308350,
+   "censo": 399651,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "ADELANTE": [
+     "ADELANTE ANDALUCÍA"
+    ]
+   },
+   "ccaa": "Andalucía"
+  },
+  {
+   "slug": "huesca",
+   "nombre": "Huesca",
+   "votos": {
+    "PP": 49058,
+    "PSOE": 44357,
+    "VOX": 21930,
+    "FA": 7844,
+    "SALF": 1684,
+    "PODEMOS": 522,
+    "FO": 509,
+    "PACMA": 483,
+    "X_MUNDOJUSTO": 228,
+    "FIA": 179,
+    "PCTE": 168
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 1
+   },
+   "escanos": 3,
+   "validos": 129270,
+   "blanco": 2308,
+   "nulos": 1533,
+   "votantes": 130803,
+   "censo": 166250,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "FA": [
+     "CHA-IU-MS-FRENTE AMPLIO"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ]
+   },
+   "ccaa": "Aragón"
+  },
+  {
+   "slug": "illes-balears",
+   "nombre": "Illes Balears",
+   "votos": {
+    "PP": 205728,
+    "PSOE": 163370,
+    "VOX": 120627,
+    "FA": 76139,
+    "SALF": 16065,
+    "FO": 3030,
+    "PCTE": 1316
+   },
+   "escanos_oficiales": {
+    "PP": 3,
+    "PSOE": 2,
+    "VOX": 2,
+    "FA": 1
+   },
+   "escanos": 8,
+   "validos": 595456,
+   "blanco": 9181,
+   "nulos": 6680,
+   "votantes": 602136,
+   "censo": 828523,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "PSOE": [
+     "PSIB"
+    ],
+    "FA": [
+     "ARAMÉS-EU-MS"
+    ]
+   },
+   "ccaa": "Illes Balears"
+  },
+  {
+   "slug": "jaen",
+   "nombre": "Jaén",
+   "votos": {
+    "PP": 145634,
+    "PSOE": 136908,
+    "VOX": 80313,
+    "ADELANTE": 14798,
+    "FA": 8009,
+    "SALF": 6429,
+    "PACMA": 1329,
+    "PODEMOS": 1178,
+    "FO": 623,
+    "PCTE": 462,
+    "X_MUNDOJUSTO": 341
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 2,
+    "VOX": 1
+   },
+   "escanos": 5,
+   "validos": 400275,
+   "blanco": 4251,
+   "nulos": 5379,
+   "votantes": 405654,
+   "censo": 500508,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "ADELANTE": [
+     "ADELANTE ANDALUCÍA"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ]
+   },
+   "ccaa": "Andalucía"
+  },
+  {
+   "slug": "la-rioja",
+   "nombre": "La Rioja",
+   "votos": {
+    "PP": 75654,
+    "PSOE": 71070,
+    "VOX": 34072,
+    "FA": 4387,
+    "SALF": 1901,
+    "X_ESCAOSENBLAN": 917,
+    "PACMA": 698,
+    "PODEMOS": 602,
+    "FO": 473,
+    "PCTE": 298
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 2
+   },
+   "escanos": 4,
+   "validos": 193011,
+   "blanco": 2939,
+   "nulos": 2559,
+   "votantes": 195570,
+   "censo": 238458,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_ESCAOSENBLAN": [
+     "ESCAÑOS EN BLANCO"
+    ]
+   },
+   "ccaa": "La Rioja"
+  },
+  {
+   "slug": "las-palmas",
+   "nombre": "Las Palmas",
+   "votos": {
+    "PSOE": 183235,
+    "PP": 178195,
+    "VOX": 121091,
+    "CC": 69624,
+    "NCBC": 47309,
+    "SALF": 18102,
+    "PACMA": 2885,
+    "X_DRG": 2636,
+    "FO": 1836,
+    "X_ESCAOSENBLAN": 1168,
+    "X_LIB": 1132,
+    "X_PCPC": 963,
+    "X_MUNDOJUSTO": 675,
+    "PCTE": 457
+   },
+   "escanos_oficiales": {
+    "PSOE": 3,
+    "PP": 2,
+    "VOX": 2,
+    "CC": 1
+   },
+   "escanos": 8,
+   "validos": 634288,
+   "blanco": 4980,
+   "nulos": 6670,
+   "votantes": 640958,
+   "censo": 872890,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "CC": [
+     "1.ºCAN-CCa"
+    ],
+    "NCBC": [
+     "NC-BC, PODEMOS, IU, SUMAR"
+    ],
+    "X_DRG": [
+     "D.R.G"
+    ],
+    "X_ESCAOSENBLAN": [
+     "ESCAÑOS EN BLANCO"
+    ],
+    "X_LIB": [
+     "LIB"
+    ],
+    "X_PCPC": [
+     "PCPC"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ]
+   },
+   "ccaa": "Canarias"
+  },
+  {
+   "slug": "leon",
+   "nombre": "León",
+   "votos": {
+    "PP": 115155,
+    "PSOE": 106084,
+    "VOX": 49233,
+    "FA": 6045,
+    "SALF": 3053,
+    "X_PREPAL": 1749,
+    "PODEMOS": 1000,
+    "PACMA": 865,
+    "X_ESCAOSENBLAN": 856,
+    "X_PALANTRE": 728,
+    "FO": 689,
+    "PCTE": 442
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 2
+   },
+   "escanos": 4,
+   "validos": 290425,
+   "blanco": 4526,
+   "nulos": 3526,
+   "votantes": 293951,
+   "censo": 370867,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_PREPAL": [
+     "PREPAL"
+    ],
+    "X_ESCAOSENBLAN": [
+     "ESCAÑOS EN BLANCO"
+    ],
+    "X_PALANTRE": [
+     "P. ALANTRE"
+    ]
+   },
+   "ccaa": "Castilla y León"
+  },
+  {
+   "slug": "lleida",
+   "nombre": "Lleida",
+   "votos": {
+    "PSOE": 60244,
+    "ERC": 51467,
+    "PP": 37510,
+    "JUNTS": 34823,
+    "VOX": 22493,
+    "FA": 5517,
+    "ALHORA": 2632,
+    "PACMA": 1343,
+    "FO": 636,
+    "PCTE": 340
+   },
+   "escanos_oficiales": {
+    "PSOE": 1,
+    "ERC": 1,
+    "PP": 1,
+    "JUNTS": 1
+   },
+   "escanos": 4,
+   "validos": 219963,
+   "blanco": 2958,
+   "nulos": 2728,
+   "votantes": null,
+   "censo": null,
+   "escrutado": "99,95",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "PSOE": [
+     "PSC"
+    ],
+    "JUNTS": [
+     "JxCat"
+    ],
+    "FA": [
+     "COMUNS-FRONT AMPLI"
+    ],
+    "PCTE": [
+     "PCTC"
+    ]
+   },
+   "ccaa": "Cataluña"
+  },
+  {
+   "slug": "lugo",
+   "nombre": "Lugo",
+   "votos": {
+    "PP": 102807,
+    "PSOE": 61268,
+    "BNG": 24284,
+    "VOX": 11447,
+    "FA": 1550,
+    "SALF": 1311,
+    "FO": 396,
+    "PODEMOS": 313
+   },
+   "escanos_oficiales": {
+    "PP": 3,
+    "PSOE": 1
+   },
+   "escanos": 4,
+   "validos": 205879,
+   "blanco": 2503,
+   "nulos": 2687,
+   "votantes": 208566,
+   "censo": 264082,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "PSOE": [
+     "PSdeG"
+    ],
+    "FA": [
+     "FRENTE AMPLIO-FRONTE AMPLA"
+    ]
+   },
+   "ccaa": "Galicia"
+  },
+  {
+   "slug": "madrid",
+   "nombre": "Madrid",
+   "votos": {
+    "PP": 1660453,
+    "PSOE": 1044641,
+    "VOX": 669480,
+    "FA": 513897,
+    "SALF": 62033,
+    "D21": 41878,
+    "PODEMOS": 41526,
+    "PACMA": 18265,
+    "FO": 15559,
+    "X_IE": 6686,
+    "X_MUNDOJUSTO": 5254,
+    "X_FEDELASJONS": 4453,
+    "PCTE": 3958,
+    "X_PH": 2307
+   },
+   "escanos_oficiales": {
+    "PP": 17,
+    "PSOE": 10,
+    "VOX": 6,
+    "FA": 5
+   },
+   "escanos": 38,
+   "validos": 4146288,
+   "blanco": 55898,
+   "nulos": 36358,
+   "votantes": 4182646,
+   "censo": 5036558,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_IE": [
+     "IE"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ],
+    "X_FEDELASJONS": [
+     "FE de las JONS"
+    ],
+    "X_PH": [
+     "PH"
+    ]
+   },
+   "ccaa": "Comunidad de Madrid"
+  },
+  {
+   "slug": "malaga",
+   "nombre": "Málaga",
+   "votos": {
+    "PP": 332746,
+    "PSOE": 219759,
+    "VOX": 204825,
+    "ADELANTE": 103562,
+    "FA": 26617,
+    "SALF": 25630,
+    "PACMA": 4850,
+    "PODEMOS": 2273,
+    "FO": 1568,
+    "X_29": 1501,
+    "PCTE": 756
+   },
+   "escanos_oficiales": {
+    "PP": 4,
+    "PSOE": 3,
+    "VOX": 3,
+    "ADELANTE": 1
+   },
+   "escanos": 11,
+   "validos": 934443,
+   "blanco": 10356,
+   "nulos": 9613,
+   "votantes": 944056,
+   "censo": 1218788,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "ADELANTE": [
+     "ADELANTE ANDALUCÍA"
+    ],
+    "X_29": [
+     "29"
+    ]
+   },
+   "ccaa": "Andalucía"
+  },
+  {
+   "slug": "melilla",
+   "nombre": "Melilla",
+   "votos": {
+    "PSOE": 19990,
+    "PP": 15308,
+    "VOX": 3681,
+    "SALF": 423,
+    "FO": 131
+   },
+   "escanos_oficiales": {
+    "PSOE": 1
+   },
+   "escanos": 1,
+   "validos": 39972,
+   "blanco": 439,
+   "nulos": 363,
+   "votantes": 40335,
+   "censo": 57087,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {},
+   "ccaa": "Melilla"
+  },
+  {
+   "slug": "murcia",
+   "nombre": "Murcia",
+   "votos": {
+    "PP": 352523,
+    "PSOE": 229612,
+    "VOX": 217539,
+    "FA": 32263,
+    "SALF": 18881,
+    "X_ESCAOSENBLAN": 3901,
+    "PODEMOS": 3228,
+    "FO": 2577,
+    "X_3E": 1648,
+    "PCTE": 963
+   },
+   "escanos_oficiales": {
+    "PP": 4,
+    "PSOE": 3,
+    "VOX": 3
+   },
+   "escanos": 10,
+   "validos": 872788,
+   "blanco": 9653,
+   "nulos": 9459,
+   "votantes": 882247,
+   "censo": 1099584,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_ESCAOSENBLAN": [
+     "ESCAÑOS EN BLANCO"
+    ],
+    "X_3E": [
+     "3e"
+    ]
+   },
+   "ccaa": "Región de Murcia"
+  },
+  {
+   "slug": "navarra",
+   "nombre": "Navarra",
+   "votos": {
+    "PSOE": 125518,
+    "UPN": 118540,
+    "BILDU": 85558,
+    "VOX": 32022,
+    "FA": 13789,
+    "X_GEROABAI": 6090,
+    "SALF": 3019,
+    "PODEMOS": 1457,
+    "PACMA": 1275,
+    "FO": 1199,
+    "X_MUNDOJUSTO": 962,
+    "X_EGUZKILORE": 412,
+    "PCTE": 379
+   },
+   "escanos_oficiales": {
+    "PSOE": 2,
+    "UPN": 2,
+    "BILDU": 1
+   },
+   "escanos": 5,
+   "validos": 396061,
+   "blanco": 5841,
+   "nulos": 4023,
+   "votantes": 400084,
+   "censo": 500298,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "PSOE": [
+     "PSN"
+    ],
+    "UPN": [
+     "UPN-PP"
+    ],
+    "BILDU": [
+     "EH BILDU"
+    ],
+    "FA": [
+     "FRENTE AMPLIO-FRONTE ZABALA"
+    ],
+    "X_GEROABAI": [
+     "Geroa Bai"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ],
+    "X_EGUZKILORE": [
+     "EGUZKILORE"
+    ]
+   },
+   "ccaa": "Navarra"
+  },
+  {
+   "slug": "ourense",
+   "nombre": "Ourense",
+   "votos": {
+    "PP": 96775,
+    "PSOE": 56507,
+    "BNG": 22282,
+    "VOX": 11065,
+    "FA": 1312,
+    "SALF": 1249,
+    "FO": 313,
+    "PODEMOS": 253,
+    "X_MUNDOJUSTO": 187,
+    "PCTE": 87
+   },
+   "escanos_oficiales": {
+    "PP": 3,
+    "PSOE": 1
+   },
+   "escanos": 4,
+   "validos": 192385,
+   "blanco": 2355,
+   "nulos": 2040,
+   "votantes": 194425,
+   "censo": 249092,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "PSOE": [
+     "PSdeG"
+    ],
+    "FA": [
+     "FRENTE AMPLIO-FRONTE AMPLA"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ],
+    "PCTE": [
+     "PCTG"
+    ]
+   },
+   "ccaa": "Galicia"
+  },
+  {
+   "slug": "palencia",
+   "nombre": "Palencia",
+   "votos": {
+    "PP": 43753,
+    "PSOE": 35412,
+    "VOX": 17426,
+    "FA": 2102,
+    "SALF": 1157,
+    "X_ESCAOSENBLAN": 373,
+    "PODEMOS": 344,
+    "FO": 285,
+    "X_MUNDOJUSTO": 227,
+    "PCTE": 114,
+    "X_FEDELASJONS": 108
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 1
+   },
+   "escanos": 3,
+   "validos": 103062,
+   "blanco": 1761,
+   "nulos": 1336,
+   "votantes": 104398,
+   "censo": 128712,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_ESCAOSENBLAN": [
+     "ESCAÑOS EN BLANCO"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ],
+    "X_FEDELASJONS": [
+     "FE de las JONS"
+    ]
+   },
+   "ccaa": "Castilla y León"
+  },
+  {
+   "slug": "pontevedra",
+   "nombre": "Pontevedra",
+   "votos": {
+    "PP": 240551,
+    "PSOE": 195824,
+    "BNG": 105141,
+    "VOX": 42628,
+    "FA": 13161,
+    "SALF": 6114,
+    "PODEMOS": 1635,
+    "X_ESCAOSENBLAN": 1448,
+    "FO": 1360,
+    "PCTE": 433
+   },
+   "escanos_oficiales": {
+    "PP": 3,
+    "PSOE": 3,
+    "BNG": 1
+   },
+   "escanos": 7,
+   "validos": 615373,
+   "blanco": 7078,
+   "nulos": 7124,
+   "votantes": 622497,
+   "censo": 776140,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "PSOE": [
+     "PSdeG"
+    ],
+    "FA": [
+     "FRENTE AMPLIO - FRONTE AMPLA"
+    ],
+    "X_ESCAOSENBLAN": [
+     "ESCAÑOS EN BLANCO"
+    ],
+    "PCTE": [
+     "PCTG"
+    ]
+   },
+   "ccaa": "Galicia"
+  },
+  {
+   "slug": "salamanca",
+   "nombre": "Salamanca",
+   "votos": {
+    "PP": 101267,
+    "PSOE": 64277,
+    "VOX": 37424,
+    "FA": 3843,
+    "SALF": 2100,
+    "X_PREPAL": 742,
+    "PODEMOS": 698,
+    "FO": 455,
+    "PCTE": 294
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 1,
+    "VOX": 1
+   },
+   "escanos": 4,
+   "validos": 214495,
+   "blanco": 3395,
+   "nulos": 2573,
+   "votantes": 217068,
+   "censo": 268150,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_PREPAL": [
+     "PREPAL"
+    ]
+   },
+   "ccaa": "Castilla y León"
+  },
+  {
+   "slug": "santa-cruz-de-tenerife",
+   "nombre": "Santa Cruz de Tenerife",
+   "votos": {
+    "PSOE": 176703,
+    "PP": 175015,
+    "VOX": 114649,
+    "CC": 59442,
+    "NCBC": 30048,
+    "SALF": 16137,
+    "X_DRG": 4662,
+    "PACMA": 3258,
+    "FO": 1524,
+    "X_LIB": 913,
+    "PCTE": 505,
+    "X_PARTIDOAUTNO": 483
+   },
+   "escanos_oficiales": {
+    "PSOE": 3,
+    "PP": 2,
+    "VOX": 1,
+    "CC": 1
+   },
+   "escanos": 7,
+   "validos": 588253,
+   "blanco": 4914,
+   "nulos": 5505,
+   "votantes": 593758,
+   "censo": 801955,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "CC": [
+     "CCa-1ºCAN"
+    ],
+    "NCBC": [
+     "NC-BC, PODEMOS, IU, SUMAR"
+    ],
+    "X_DRG": [
+     "D.R.G"
+    ],
+    "X_LIB": [
+     "LIB"
+    ],
+    "X_PARTIDOAUTNO": [
+     "PARTIDO AUTÓNOMOS"
+    ]
+   },
+   "ccaa": "Canarias"
+  },
+  {
+   "slug": "segovia",
+   "nombre": "Segovia",
+   "votos": {
+    "PP": 41541,
+    "PSOE": 30262,
+    "VOX": 16867,
+    "FA": 2636,
+    "SALF": 1108,
+    "PODEMOS": 429,
+    "FO": 293,
+    "PACMA": 277,
+    "X_MUNDOJUSTO": 230,
+    "PCTE": 120
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 1
+   },
+   "escanos": 3,
+   "validos": 95291,
+   "blanco": 1528,
+   "nulos": 1527,
+   "votantes": 96818,
+   "censo": 117269,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ]
+   },
+   "ccaa": "Castilla y León"
+  },
+  {
+   "slug": "sevilla",
+   "nombre": "Sevilla",
+   "votos": {
+    "PP": 398405,
+    "PSOE": 359476,
+    "VOX": 209966,
+    "ADELANTE": 181034,
+    "FA": 38043,
+    "SALF": 32498,
+    "PACMA": 5059,
+    "PODEMOS": 4477,
+    "FO": 2318,
+    "X_MUNDOJUSTO": 1150,
+    "PCTE": 993
+   },
+   "escanos_oficiales": {
+    "PP": 4,
+    "PSOE": 4,
+    "VOX": 2,
+    "ADELANTE": 2
+   },
+   "escanos": 12,
+   "validos": 1248144,
+   "blanco": 14725,
+   "nulos": 14628,
+   "votantes": null,
+   "censo": null,
+   "escrutado": "99,93",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "ADELANTE": [
+     "ADELANTE ANDALUCÍA"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ]
+   },
+   "ccaa": "Andalucía"
+  },
+  {
+   "slug": "soria",
+   "nombre": "Soria",
+   "votos": {
+    "PP": 23794,
+    "PSOE": 17191,
+    "VOX": 6107,
+    "X_SY": 4248,
+    "FA": 753,
+    "SALF": 357,
+    "PODEMOS": 175,
+    "X_ESCAOSENBLAN": 93,
+    "FO": 74,
+    "PCTE": 65,
+    "X_MUNDOJUSTO": 20
+   },
+   "escanos_oficiales": {
+    "PP": 1,
+    "PSOE": 1
+   },
+   "escanos": 2,
+   "validos": 53569,
+   "blanco": 692,
+   "nulos": 498,
+   "votantes": 54067,
+   "censo": 68010,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_SY": [
+     "SY"
+    ],
+    "X_ESCAOSENBLAN": [
+     "ESCAÑOS EN BLANCO"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ]
+   },
+   "ccaa": "Castilla y León"
+  },
+  {
+   "slug": "tarragona",
+   "nombre": "Tarragona",
+   "votos": {
+    "PSOE": 131612,
+    "ERC": 95703,
+    "PP": 69946,
+    "VOX": 65835,
+    "JUNTS": 40859,
+    "FA": 19167,
+    "SALF": 9321,
+    "ALHORA": 3557,
+    "PACMA": 2994,
+    "FO": 1234,
+    "PCTE": 515,
+    "X_MUNDOJUSTO": 462,
+    "X_CNV": 256
+   },
+   "escanos_oficiales": {
+    "PSOE": 2,
+    "ERC": 2,
+    "PP": 1,
+    "VOX": 1
+   },
+   "escanos": 6,
+   "validos": 446589,
+   "blanco": 5128,
+   "nulos": 4923,
+   "votantes": 451512,
+   "censo": 599500,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "PSOE": [
+     "PSC"
+    ],
+    "JUNTS": [
+     "JxCat"
+    ],
+    "FA": [
+     "COMUNS-FRONT AMPLI"
+    ],
+    "PCTE": [
+     "PCTC"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ],
+    "X_CNV": [
+     "CNV"
+    ]
+   },
+   "ccaa": "Cataluña"
+  },
+  {
+   "slug": "teruel",
+   "nombre": "Teruel",
+   "votos": {
+    "PP": 28983,
+    "PSOE": 26138,
+    "VOX": 15196,
+    "X_TERUELEXISTE": 6865,
+    "SALF": 947,
+    "PODEMOS": 402,
+    "FO": 270,
+    "PACMA": 194,
+    "PCTE": 158,
+    "X_FEDELASJONS": 81
+   },
+   "escanos_oficiales": {
+    "PP": 1,
+    "PSOE": 1,
+    "VOX": 1
+   },
+   "escanos": 3,
+   "validos": 80190,
+   "blanco": 956,
+   "nulos": 986,
+   "votantes": 81176,
+   "censo": 100354,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_TERUELEXISTE": [
+     "TERUEL EXISTE"
+    ],
+    "X_FEDELASJONS": [
+     "FE de las JONS"
+    ]
+   },
+   "ccaa": "Aragón"
+  },
+  {
+   "slug": "toledo",
+   "nombre": "Toledo",
+   "votos": {
+    "PP": 166392,
+    "PSOE": 140454,
+    "VOX": 104622,
+    "FA": 12093,
+    "SALF": 8103,
+    "PODEMOS": 1721,
+    "FO": 1519,
+    "PCTE": 753,
+    "X_FEDELASJONS": 571
+   },
+   "escanos_oficiales": {
+    "PP": 3,
+    "PSOE": 2,
+    "VOX": 1
+   },
+   "escanos": 6,
+   "validos": 442221,
+   "blanco": 5993,
+   "nulos": 7618,
+   "votantes": 449839,
+   "censo": 553837,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_FEDELASJONS": [
+     "FE de las JONS"
+    ]
+   },
+   "ccaa": "Castilla-La Mancha"
+  },
+  {
+   "slug": "valencia-valencia",
+   "nombre": "Valencia/València",
+   "votos": {
+    "PP": 531535,
+    "PSOE": 425685,
+    "VOX": 317072,
+    "COMPROMIS": 253854,
+    "SALF": 33280,
+    "PACMA": 9567,
+    "FO": 7509,
+    "X_VLC": 2953,
+    "X_MUNDOJUSTO": 2554,
+    "X_AGENDAVALENC": 2214,
+    "PCTE": 1760,
+    "X_FEDELASJONS": 1282,
+    "X_RRB": 634
+   },
+   "escanos_oficiales": {
+    "PP": 6,
+    "PSOE": 5,
+    "VOX": 3,
+    "COMPROMIS": 2
+   },
+   "escanos": 16,
+   "validos": 1611059,
+   "blanco": 21160,
+   "nulos": 17851,
+   "votantes": 1628910,
+   "censo": 1984250,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "COMPROMIS": [
+     "COMPROMIS-EUPV-PODEM-ERPV"
+    ],
+    "X_VLC": [
+     "VLC"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ],
+    "X_AGENDAVALENC": [
+     "AGENDA VALENCIANA"
+    ],
+    "X_FEDELASJONS": [
+     "FE de las JONS"
+    ],
+    "X_RRB": [
+     "RRB"
+    ]
+   },
+   "ccaa": "Comunitat Valenciana"
+  },
+  {
+   "slug": "valladolid",
+   "nombre": "Valladolid",
+   "votos": {
+    "PP": 151515,
+    "PSOE": 114075,
+    "VOX": 55915,
+    "FA": 9669,
+    "SALF": 3778,
+    "PODEMOS": 1394,
+    "PACMA": 1282,
+    "X_ESCAOSENBLAN": 1201,
+    "FO": 965,
+    "X_MUNDOJUSTO": 566,
+    "X_PANCALURCI": 497,
+    "PCTE": 461,
+    "X_FEDELASJONS": 417
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 2,
+    "VOX": 1
+   },
+   "escanos": 5,
+   "validos": 347263,
+   "blanco": 5528,
+   "nulos": 3645,
+   "votantes": 350908,
+   "censo": 422416,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_ESCAOSENBLAN": [
+     "ESCAÑOS EN BLANCO"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ],
+    "X_PANCALURCI": [
+     "PANCAL-URCI"
+    ],
+    "X_FEDELASJONS": [
+     "FE de las JONS"
+    ]
+   },
+   "ccaa": "Castilla y León"
+  },
+  {
+   "slug": "zamora",
+   "nombre": "Zamora",
+   "votos": {
+    "PP": 47724,
+    "PSOE": 35018,
+    "VOX": 18601,
+    "FA": 1830,
+    "SALF": 1166,
+    "X_PREPAL": 611,
+    "PODEMOS": 334,
+    "FO": 274,
+    "PCTE": 110
+   },
+   "escanos_oficiales": {
+    "PP": 2,
+    "PSOE": 1
+   },
+   "escanos": 3,
+   "validos": 107311,
+   "blanco": 1643,
+   "nulos": 1470,
+   "votantes": 108781,
+   "censo": 138140,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "X_PREPAL": [
+     "PREPAL"
+    ]
+   },
+   "ccaa": "Castilla y León"
+  },
+  {
+   "slug": "zaragoza",
+   "nombre": "Zaragoza",
+   "votos": {
+    "PP": 212539,
+    "PSOE": 156554,
+    "VOX": 110733,
+    "FA": 77083,
+    "SALF": 8584,
+    "FO": 3054,
+    "PODEMOS": 2232,
+    "X_MUNDOJUSTO": 1201,
+    "FIA": 1020,
+    "PCTE": 692
+   },
+   "escanos_oficiales": {
+    "PP": 3,
+    "PSOE": 2,
+    "VOX": 1,
+    "FA": 1
+   },
+   "escanos": 7,
+   "validos": 584141,
+   "blanco": 10449,
+   "nulos": 5575,
+   "votantes": 589716,
+   "censo": 729968,
+   "escrutado": "100,00",
+   "actualizado": "04:17 del 30 de noviembre de 2026 (hora peninsular)",
+   "etiquetas": {
+    "FA": [
+     "CHA-IU-MS-FRENTE AMPLIO"
+    ],
+    "X_MUNDOJUSTO": [
+     "MUNDO+JUSTO"
+    ],
+    "FIA": [
+     "F.I.A."
+    ]
+   },
+   "ccaa": "Aragón"
+  }
+ ]
+}

@@ -7,8 +7,10 @@ import pandas as pd
 
 from escrutinio_engine.apportionment import OFFICIAL_SEATS_2023, allocate_congress, dhondt_district
 from escrutinio_engine.connectors.interior import align_sections_crosswalk
+from escrutinio_engine.eval_29n import evaluate_29n_out_of_sample
 from escrutinio_engine.lineage import PartyLineage
 from escrutinio_engine.models.ensemble import optimize_ensemble_weights
+from escrutinio_engine.models.turnout import TurnoutStageModel
 
 ENGINE_DIR = Path(__file__).resolve().parents[1]
 
@@ -77,3 +79,17 @@ def test_ensemble_optimizer_prefers_better_model():
     assert abs(sum(weights.values()) - 1.0) < 1e-3
     assert weights["structural"] > weights["mrp"]
     assert weights["structural"] > weights["ml"]
+
+
+def test_eval_29n_reproducible():
+    root = ENGINE_DIR.parent
+    res = evaluate_29n_out_of_sample(
+        root / "web" / "data" / "forecast_bundle.json",
+        root / "web" / "data" / "spain_elections.json",
+        ENGINE_DIR / "data" / "processed" / "resultados_29n_2026.json",
+        write_into_bundle=False,
+    )
+    assert res["blind_jul25"]["winner_total"] == 52
+    assert res["blind_jul25"]["winner_hits"] >= 45
+    assert res["preveda_nov26"]["ensemble"]["seat_mae_major"] < res["preveda_nov26"]["baseline"]["seat_mae_major"]
+

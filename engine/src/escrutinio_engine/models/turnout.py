@@ -64,7 +64,19 @@ class TurnoutStageModel:
         self.stratum_sensitivities = self._compute_stratum_baselines(train_df)
         return self
 
-    def predict(self, df: pd.DataFrame, target_national_turnout: float | None = None) -> np.ndarray:
+    def predict(
+        self,
+        df: pd.DataFrame,
+        target_national_turnout: float | None = None,
+        campaign_turnout_signal: float | None = None,
+        signal_weight: float = 0.65,
+    ) -> np.ndarray:
+        """Predice participación por sección censal.
+
+        Si se aporta `campaign_turnout_signal` (p. ej. estimación de movilización de campaña
+        a partir de encuestas preelectorales), desplaza el nivel nacional mediante mezcla
+        bayesiana preservando íntegramente las diferencias socioeconómicas entre secciones.
+        """
         X = df[self.feature_cols].to_numpy(dtype=np.float64)
         delta_pred = 0.65 * self.gbdt.predict(X) + 0.35 * self.ridge.predict(X)
         offsets = df["prov_code"].astype(str).map(self.prov_offsets).fillna(0.0).to_numpy(dtype=np.float64)
@@ -73,9 +85,15 @@ class TurnoutStageModel:
         delta_shrunk = np.clip(0.35 * delta_pred + 0.25 * offsets - 4.2 * rep, -10.0, 8.0)
         pred = np.clip(df["prev_turnout"].to_numpy(dtype=np.float64) + delta_shrunk, 22.0, 96.0)
 
-        if target_national_turnout is not None:
-            w = np.maximum(df["censo"].to_numpy(dtype=np.float64), 1.0)
+        w = np.maximum(df["censo"].to_numpy(dtype=np.float64), 1.0)
+        cur_nat = float(np.dot(pred, w) / w.sum())
+
+        if campaign_turnout_signal is not None:
+            blended_nat = (1.0 - signal_weight) * cur_nat + signal_weight * float(campaign_turnout_signal)
+            pred = np.clip(pred + (blended_nat - cur_nat), 22.0, 96.0)
             cur_nat = float(np.dot(pred, w) / w.sum())
+
+        if target_national_turnout is not None:
             shift = target_national_turnout - cur_nat
             pred = np.clip(pred + shift, 22.0, 96.0)
 
