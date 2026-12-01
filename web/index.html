@@ -3,128 +3,120 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Escrutinio · Workstation de inteligencia electoral</title>
-  <meta name="description" content="Software analítico de inteligencia electoral para España: cartografía censal, pronóstico Monte Carlo sobre encuestas reales, inferencia ecológica, ingeniería electoral, poder de coalición y auditoría forense." />
+  <title>Escrutinio · Predicción electoral algorítmica</title>
+  <meta name="description" content="Software algorítmico de predicción electoral para España basado en 36.512 secciones censales, estratos sociales del INE y encuestas, validado mediante backtesting temporal estricto." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Barra lateral fija de navegación -->
-    <aside class="sidebar" aria-label="Navegación de módulos">
+    <!-- Navegación lateral -->
+    <aside class="sidebar" aria-label="Navegación principal">
       <div class="brand">
         <svg class="brand-mark" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <rect x="2" y="2" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.6" />
-          <path d="M5.5 13.5V9.5M10 13.5V6.5M14.5 13.5V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          <rect x="2" y="2" width="16" height="16" rx="4" stroke="currentColor" stroke-width="1.5" />
+          <line x1="5" y1="13" x2="15" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="11" cy="13" r="2" fill="currentColor" />
+          <line x1="6" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.45" />
+          <circle cx="8" cy="8" r="1.5" fill="currentColor" opacity="0.65" />
         </svg>
         <div class="brand-text">
           <span class="brand-name">Escrutinio</span>
-          <span class="brand-sub">Inteligencia electoral · España</span>
+          <span class="brand-sub">Predicción electoral · España</span>
         </div>
       </div>
 
-      <nav class="nav-list" aria-label="Módulos analíticos">
-        <button type="button" class="nav-item is-active" data-module="territory" aria-current="page">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M2 3.5L6 2L10 3.5L14 2V12.5L10 14L6 12.5L2 14V3.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-            <path d="M6 2V12.5M10 3.5V14" stroke="currentColor" stroke-width="1.4" />
-          </svg>
-          <span>Territorio y targeting</span>
+      <div class="nav-group-label">Modelo</div>
+      <nav class="nav-list" aria-label="Vistas del pronóstico">
+        <button type="button" class="nav-item is-active" data-view="overview" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M2.5 12.5A5.5 5.5 0 0 1 13.5 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M5.2 12.5A2.8 2.8 0 0 1 10.8 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="nav-label">Pronóstico</span>
           <kbd>1</kbd>
         </button>
 
-        <button type="button" class="nav-item" data-module="forecast">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M2 12.5H14M3 10.5L6 7.5L8.5 9L13 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="13" cy="4" r="1.3" fill="currentColor" />
-          </svg>
-          <span>Predicción algorítmica</span>
+        <button type="button" class="nav-item" data-view="map">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M2 3.5L6 2L10 3.5L14 2V12.5L10 14L6 12.5L2 14V3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="M6 2V12.5M10 3.5V14" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+          </span>
+          <span class="nav-label">Mapa predictivo</span>
           <kbd>2</kbd>
         </button>
 
-        <button type="button" class="nav-item" data-module="ecology">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M2.5 4H7.5C9.5 4 9.5 12 11.5 12H13.5M2.5 12H6.5C8.5 12 9 4 11.5 4H13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-          </svg>
-          <span>Inferencia ecológica</span>
+        <button type="button" class="nav-item" data-view="simulator">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M2.5 4.5H13.5M2.5 8H13.5M2.5 11.5H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              <circle cx="6" cy="4.5" r="1.6" fill="var(--bg-sidebar)" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="10.5" cy="8" r="1.6" fill="var(--bg-sidebar)" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="7.5" cy="11.5" r="1.6" fill="var(--bg-sidebar)" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+          </span>
+          <span class="nav-label">Simulador</span>
           <kbd>3</kbd>
         </button>
 
-        <button type="button" class="nav-item" data-module="engineering">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M2.5 12.5A5.5 5.5 0 0 1 13.5 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-            <path d="M5 12.5A3 3 0 0 1 11 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-            <line x1="8" y1="5" x2="8" y2="12.5" stroke="currentColor" stroke-width="1.2" stroke-dasharray="1.5 1.5" />
-          </svg>
-          <span>Ingeniería y coaliciones</span>
+        <button type="button" class="nav-item" data-view="explain">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 2.5V13.5M3.5 5H8M8 8H12.5M5 11H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="nav-label">Estratos y SHAP</span>
           <kbd>4</kbd>
         </button>
 
-        <button type="button" class="nav-item" data-module="forensics">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M8 2L13 4V8.2C13 11.2 10.8 13.3 8 14C5.2 13.3 3 11.2 3 8.2V4L8 2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-            <path d="M5.8 8.1L7.3 9.6L10.4 6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <span>Auditoría forense</span>
+        <button type="button" class="nav-item" data-view="backtest">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M2.5 12.5H13.5M3.5 10L6.5 7L9 9L13 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="nav-label">Backtesting</span>
           <kbd>5</kbd>
         </button>
       </nav>
 
       <div class="sidebar-footer">
-        <div class="data-status" id="sidebar-data-status">
-          <div class="status-head">Fuentes cargadas</div>
-          <ul class="status-list" id="status-list">
-            <li>Interior · 36.512 secciones × 4 gen.</li>
-            <li>INE ADRH 2024 + Censo 2021</li>
-            <li>València · 584 secciones / 955 mesas</li>
-            <li>Ensemble · Estructural + MRP + ML</li>
-          </ul>
-          <div class="custom-badge" id="custom-dataset-badge" hidden></div>
+        <div class="engine-meta" id="sidebar-engine-meta">
+          <div class="meta-row"><span>Secciones censales</span><strong id="meta-sections">36.512</strong></div>
+          <div class="meta-row"><span>Sondeos activos</span><strong id="meta-polls">91</strong></div>
+          <div class="meta-row"><span>Error OOS</span><strong id="meta-oos">3,04 pp</strong></div>
+          <div class="meta-row"><span>Referencia</span><strong id="meta-date">18 jul 2025</strong></div>
         </div>
 
         <button type="button" class="sidebar-link" id="btn-open-methods">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4" />
-            <path d="M8 7.2V11M8 5.2V5.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5" />
+              <path d="M8 7.2V10.8M8 5.2V5.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </span>
           <span>Metodología y fuentes</span>
         </button>
       </div>
     </aside>
 
-    <!-- Columna principal de trabajo -->
+    <!-- Área de contenido -->
     <div class="workspace">
       <header class="topbar">
-        <div class="topbar-left">
-          <h1 class="module-title" id="topbar-title">Territorio y targeting</h1>
-          <span class="module-meta" id="topbar-meta">Cargando registros oficiales…</span>
+        <div class="topbar-context">
+          <span class="topbar-crumb" id="topbar-crumb">Congreso de los Diputados · 350 escaños · Ensemble OOS</span>
         </div>
-
         <div class="topbar-actions">
-          <label class="inline-select" id="global-election-wrap">
-            <span>Elección</span>
-            <select id="global-election-select" aria-label="Elección de referencia">
-              <option value="2023J" selected>23-J 2023</option>
-              <option value="2019N">10-N 2019</option>
-              <option value="2019A">28-A 2019</option>
-              <option value="2016">26-J 2016</option>
-              <option value="2015">20-D 2015</option>
-              <option value="2011">20-N 2011</option>
-            </select>
-          </label>
-
-          <button type="button" class="btn btn-secondary" id="btn-open-import">
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M8 10V2.5M8 2.5L5.2 5.3M8 2.5L10.8 5.3M2.5 10.5V13H13.5V10.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            <span>Importar CSV</span>
-          </button>
-
+          <button type="button" class="btn btn-quiet" id="btn-top-methods">Metodología</button>
           <button type="button" class="btn btn-primary" id="btn-export-report">
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M8 2.5V10M8 10L5.2 7.2M8 10L10.8 7.2M2.5 11.5V13.5H13.5V11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 2.5V10M8 10L5.2 7.2M8 10L10.8 7.2M3 12V13.5H13V12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
             <span>Exportar informe</span>
           </button>
@@ -132,312 +124,141 @@
       </header>
 
       <main class="main-scroll" id="main-content">
-        <!-- Estado de carga inicial -->
-        <div class="loading-banner" id="loading-banner" role="status">
-          Cargando datos oficiales del Ministerio del Interior, INE ADRH 2024 y cartografía censal…
-        </div>
-
-        <!-- ================================================================
-             MÓDULO 1: TERRITORIO Y TARGETING
-             ============================================================== -->
-        <section class="module-view" id="view-territory" hidden>
-          <div class="subbar">
-            <div class="tabs" role="tablist" aria-label="Escala territorial" id="territory-tabs">
-              <button type="button" role="tab" class="tab-btn" id="tab-spain" aria-selected="true" data-scope="provinces">España · 52 provincias</button>
-              <button type="button" role="tab" class="tab-btn" id="tab-valencia" aria-selected="false" data-scope="valencia">València · 584 secciones</button>
-              <button type="button" role="tab" class="tab-btn" id="tab-munis" aria-selected="false" data-scope="municipalities">Municipios · 8.183</button>
-            </div>
-
-            <div class="control-row">
-              <label class="ctrl">
-                <span>Capa</span>
-                <select id="terr-mode">
-                  <option value="winner">Ganador y margen</option>
-                  <option value="party">Cuota de partido</option>
-                  <option value="targeting">Targeting Score</option>
-                  <option value="turnout">Participación</option>
-                  <option value="swing">Variación 10-N → 23-J</option>
-                  <option value="socio">Socioeconomía INE</option>
-                </select>
-              </label>
-
-              <label class="ctrl">
-                <span>Partido foco</span>
-                <select id="terr-party">
-                  <option value="PP">PP</option>
-                  <option value="PSOE">PSOE</option>
-                  <option value="VOX">VOX</option>
-                  <option value="SUMAR">Sumar</option>
-                  <option value="ERC">ERC</option>
-                  <option value="JUNTS">Junts</option>
-                  <option value="BILDU">EH Bildu</option>
-                  <option value="PNV">EAJ-PNV</option>
-                  <option value="BNG">BNG</option>
-                </select>
-              </label>
-
-              <label class="ctrl">
-                <span>Variable INE</span>
-                <select id="terr-socio">
-                  <option value="renta_hh">Renta media hogar (€)</option>
-                  <option value="renta_pc">Renta por persona (€)</option>
-                  <option value="edad">Edad media (años)</option>
-                  <option value="pct_65">Población ≥ 65 (%)</option>
-                  <option value="pct_ext">Población extranjera (%)</option>
-                  <option value="gini">Índice de Gini</option>
-                </select>
-              </label>
-
-              <label class="ctrl" id="val-district-wrap" hidden>
-                <span>Distrito València</span>
-                <select id="val-district">
-                  <option value="ALL">Todos (19 distritos)</option>
-                </select>
-              </label>
-
-              <label class="ctrl-check" id="val-extent-wrap" hidden>
-                <input type="checkbox" id="val-full-extent" />
-                <span>Incluir Albufera</span>
-              </label>
-            </div>
+        <div class="page-container">
+          <div class="loading-state" id="loading-banner" role="status">
+            Cargando pronóstico del motor algorítmico
           </div>
 
-          <div class="kpi-strip" id="terr-kpis"></div>
-
-          <!-- Vista Mapa (Provincias o València) + Inspector lateral -->
-          <div class="grid-main-inspector" id="terr-map-grid">
-            <article class="panel map-panel">
-              <div class="panel-head">
-                <div>
-                  <h2 id="terr-map-title">Mapa provincial de España</h2>
-                  <p class="panel-sub" id="terr-map-sub">Haz clic en cualquier territorio para inspeccionar su perfil electoral y socioeconómico.</p>
-                </div>
-              </div>
-              <div class="map-stage" id="terr-map-stage">
-                <div class="map-tooltip" id="terr-tooltip" hidden></div>
-              </div>
-              <div class="map-legend" id="terr-map-legend"></div>
-            </article>
-
-            <aside class="panel inspector-panel" id="terr-inspector">
-              <!-- Rellenado dinámicamente -->
-            </aside>
-          </div>
-
-          <!-- Vista Buscador 8.183 municipios -->
-          <article class="panel" id="terr-muni-panel" hidden>
-            <div class="panel-head">
+          <!-- ==============================================================
+               VISTA 1 · PRONÓSTICO GENERAL
+               ============================================================ -->
+          <section class="view-section" id="view-overview" hidden>
+            <div class="page-head">
               <div>
-                <h2>Explorador municipal de España (8.183 municipios · 23-J vs 10-N + INE 2024)</h2>
-                <p class="panel-sub">Filtra por nombre, provincia o tramo de población y haz clic en una fila para ver la ficha completa.</p>
+                <h1 class="page-title">Pronóstico general</h1>
+                <p class="page-sub" id="ov-subtitle">Ensemble de tres modelos ponderado fuera de muestra sobre 36.512 secciones censales</p>
               </div>
-              <div class="control-row">
-                <input type="search" id="muni-search" class="search-input" placeholder="Buscar municipio (ej. València, Bilbao, Soria…)" aria-label="Buscar municipio" />
-                <select id="muni-prov-filter" aria-label="Filtrar por provincia">
-                  <option value="ALL">Todas las provincias</option>
-                </select>
-                <select id="muni-size-filter" aria-label="Filtrar por población">
-                  <option value="ALL">Todos los tamaños</option>
-                  <option value="gt50k">&gt; 50.000 hab.</option>
-                  <option value="10k50k">10.000 – 50.000 hab.</option>
-                  <option value="2k10k">2.000 – 10.000 hab.</option>
-                  <option value="lt2k">&lt; 2.000 hab.</option>
-                </select>
+              <div class="segmented" role="tablist" aria-label="Gráfico principal" id="hero-chart-switch">
+                <button type="button" role="tab" class="seg-btn" aria-selected="true" data-hero="hemicycle">Hemiciclo</button>
+                <button type="button" role="tab" class="seg-btn" aria-selected="false" data-hero="timeseries">Evolución 2023–2025</button>
               </div>
             </div>
-            <div class="muni-layout">
-              <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de municipios de España">
-                <table class="data-table" id="muni-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Municipio</th>
-                      <th scope="col">Prov.</th>
-                      <th scope="col" class="num">Población</th>
-                      <th scope="col" class="num">Renta hogar</th>
-                      <th scope="col" class="num">Part. 23-J</th>
-                      <th scope="col">Ganador</th>
-                      <th scope="col" class="num" id="muni-th-party">PP (%)</th>
-                      <th scope="col" class="num">Targeting</th>
-                    </tr>
-                  </thead>
-                  <tbody id="muni-tbody"></tbody>
-                </table>
-              </div>
-              <aside class="muni-detail" id="muni-detail"></aside>
-            </div>
-          </article>
 
-          <!-- Fila inferior: Regresión OLS + Ranking de Targeting -->
-          <div class="grid-two-col">
-            <article class="panel">
-              <div class="panel-head">
-                <div>
-                  <h2 id="terr-scatter-title">Correlación electoral vs. INE 2024 (OLS)</h2>
-                  <p class="panel-sub">Relación lineal entre la variable socioeconómica y el voto al partido foco.</p>
-                </div>
-              </div>
-              <div id="terr-scatter"></div>
-            </article>
+            <div class="stat-row" id="ov-stats"></div>
 
-            <article class="panel">
-              <div class="panel-head">
-                <div>
-                  <h2 id="terr-rank-title">Priorización de targeting territorial</h2>
-                  <p class="panel-sub">Puntuación compuesta: competitividad (45%), movilización (30%) y peso censal (25%).</p>
-                </div>
-              </div>
-              <div class="table-scroll table-compact" tabindex="0" role="region" aria-label="Tabla de targeting territorial">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Unidad</th>
-                      <th scope="col">Perfil</th>
-                      <th scope="col" class="num">Margen</th>
-                      <th scope="col" class="num">Abst.</th>
-                      <th scope="col" class="num">Score</th>
-                    </tr>
-                  </thead>
-                  <tbody id="terr-rank-tbody"></tbody>
-                </table>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <!-- ================================================================
-             MÓDULO 2: MOTOR PREDICTIVO ALGORÍTMICO (ENSEMBLE 8 SALIDAS)
-             ============================================================== -->
-        <section class="module-view" id="view-forecast" hidden>
-          <div class="subbar">
-            <div class="tabs" role="tablist" aria-label="Vistas del motor predictivo" id="forecast-tabs">
-              <button type="button" role="tab" class="tab-btn" aria-selected="true" data-fview="overview">Resumen y escenarios</button>
-              <button type="button" role="tab" class="tab-btn" aria-selected="false" data-fview="map">Mapa e incertidumbre</button>
-              <button type="button" role="tab" class="tab-btn" aria-selected="false" data-fview="shap">Explicabilidad (SHAP)</button>
-              <button type="button" role="tab" class="tab-btn" aria-selected="false" data-fview="profiles">Perfiles de votante (MRP)</button>
-              <button type="button" role="tab" class="tab-btn" aria-selected="false" data-fview="backtest">Backtesting y pesos</button>
-            </div>
-
-            <div class="control-row">
-              <button type="button" class="btn btn-secondary" id="mc-send-coalitions">Analizar coaliciones en Módulo 4 →</button>
-            </div>
-          </div>
-
-          <div class="kpi-strip" id="mc-kpis"></div>
-
-          <!-- Subvista 1: Resumen, Serie temporal, Histogramas y Simulador de escenarios -->
-          <div class="stack-col subview-panel" id="fview-overview">
-            <div class="grid-main-inspector">
-              <div class="stack-col">
-                <article class="panel">
-                  <div class="panel-head">
-                    <div>
-                      <h2>Serie temporal del pronóstico (agosto 2023 – julio 2025)</h2>
-                      <p class="panel-sub" id="mc-trend-sub">Evolución quincenal del consenso bayesiano calibrado por house effects históricos.</p>
-                    </div>
-                  </div>
-                  <div id="mc-trend-chart"></div>
-                </article>
-
-                <div class="grid-two-col">
-                  <article class="panel"><div id="mc-hist-right"></div></article>
-                  <article class="panel"><div id="mc-hist-left"></div></article>
-                </div>
-              </div>
-
-              <aside class="panel">
-                <div class="panel-head">
+            <!-- Momento editorial protagonista (2/3 gráfico principal + 1/3 tabla con regleta IC 90%) -->
+            <div class="editorial-split">
+              <article class="card card-hero">
+                <div class="card-head">
                   <div>
-                    <h2>Predicción central e IC 90%</h2>
-                    <p class="panel-sub" id="mc-runtime">Motor Python Ensemble (36.512 secciones)</p>
+                    <h2 class="card-title" id="hero-card-title">Composición prevista del Congreso</h2>
+                    <p class="card-sub" id="hero-card-sub">Mediana de 4.000 simulaciones correlacionadas en las 52 provincias con reparto D'Hondt</p>
                   </div>
                 </div>
-                <div class="table-scroll" tabindex="0" role="region" aria-label="Predicción central de voto y escaños">
+                <div class="hero-stage" id="ov-hero-visual"></div>
+                <div class="component-strip" id="ov-components"></div>
+              </article>
+
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">Escaños e intervalo IC 90 %</h2>
+                    <p class="card-sub">Mediana y banda p5–p95 por candidatura</p>
+                  </div>
+                </div>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Predicción de voto y escaños por candidatura">
                   <table class="data-table">
                     <thead>
                       <tr>
                         <th scope="col">Partido</th>
-                        <th scope="col" class="num">Voto (IC 90%)</th>
-                        <th scope="col" class="num">Med. esc.</th>
-                        <th scope="col" class="num">IC 90%</th>
+                        <th scope="col" class="num">Voto</th>
+                        <th scope="col" class="num">Esc.</th>
+                        <th scope="col">IC 90 %</th>
                       </tr>
                     </thead>
-                    <tbody id="mc-seats-tbody"></tbody>
+                    <tbody id="ov-seats-tbody"></tbody>
                   </table>
                 </div>
-                <div class="inspector-section" id="mc-component-strip"></div>
-              </aside>
+              </article>
             </div>
 
-            <!-- Simulador de escenarios: Movilización por estratos + Choques de encuesta -->
-            <article class="panel whatif-panel">
-              <div class="panel-head">
-                <div>
-                  <h2>Simulador de escenarios: movilización por estratos y choques de encuestas</h2>
-                  <p class="panel-sub">Desplaza la participación de cada estrato social (±10 pp) o aplica choques nacionales (±5 pp); el Web Worker recalcula 5.000 elecciones D'Hondt en las 52 provincias.</p>
-                </div>
-                <div class="control-row">
-                  <label class="ctrl-check">
-                    <input type="checkbox" id="mc-house" checked />
-                    <span>House effects</span>
-                  </label>
-                  <label class="ctrl-check">
-                    <input type="checkbox" id="mc-no-cis" />
-                    <span>Excluir CIS</span>
-                  </label>
-                  <button type="button" class="btn btn-ghost" id="mc-reset-whatif">Restablecer escenario base</button>
-                </div>
-              </div>
-              <div class="sim-split">
-                <div>
-                  <div class="status-head">Movilización diferencial por estrato (pp de participación)</div>
-                  <div class="whatif-grid" id="mc-mob-grid"></div>
-                </div>
-                <div>
-                  <div class="status-head">Choques de intención de voto sobre encuestas (pp)</div>
-                  <div class="whatif-grid" id="mc-whatif-grid"></div>
-                </div>
-              </div>
-            </article>
-          </div>
-
-          <!-- Subvista 2: Mapa de predicción con incertidumbre (52 prov. / 584 secciones València) -->
-          <div class="stack-col subview-panel" id="fview-map" hidden>
-            <div class="control-row">
-              <label class="ctrl">
-                <span>Ámbito cartográfico</span>
-                <select id="fmap-scope">
-                  <option value="provinces" selected>España · 52 provincias (predicción)</option>
-                  <option value="valencia">València · 584 secciones censales (predicción)</option>
-                </select>
-              </label>
-              <label class="ctrl">
-                <span>Capa predictiva</span>
-                <select id="fmap-mode">
-                  <option value="winner" selected>Ganador previsto</option>
-                  <option value="uncertainty">Incertidumbre / riesgo de vuelco (%)</option>
-                  <option value="turnout">Participación prevista (%)</option>
-                  <option value="party">Cuota prevista de partido</option>
-                </select>
-              </label>
-              <label class="ctrl">
-                <span>Partido foco</span>
-                <select id="fmap-party">
-                  <option value="PP">PP</option>
-                  <option value="PSOE">PSOE</option>
-                  <option value="VOX">VOX</option>
-                  <option value="SUMAR">Sumar</option>
-                  <option value="PODEMOS">Podemos</option>
-                  <option value="SALF">SALF</option>
-                </select>
-              </label>
-            </div>
-
-            <div class="grid-main-inspector">
-              <article class="panel map-panel">
-                <div class="panel-head">
+            <!-- Mayorías probabilísticas y coaliciones derivadas de esta predicción -->
+            <div class="asymmetric-split">
+              <article class="card">
+                <div class="card-head">
                   <div>
-                    <h2 id="fmap-title">Mapa de predicción por provincia e incertidumbre</h2>
-                    <p class="panel-sub" id="fmap-sub">Haz clic en cualquier provincia o sección censal para inspeccionar su pronóstico e intervalos.</p>
+                    <h2 class="card-title">Distribución probabilística de bloques</h2>
+                    <p class="card-sub">Frecuencia de escaños sobre 4.000 simulaciones frente al umbral de 176 escaños</p>
+                  </div>
+                </div>
+                <div class="hist-stack">
+                  <div id="ov-hist-right"></div>
+                  <div class="divider-hair"></div>
+                  <div id="ov-hist-left"></div>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">Coaliciones viables y poder pivote</h2>
+                    <p class="card-sub">Coaliciones mínimas ganadoras y poder real de Shapley-Shubik del Congreso previsto</p>
+                  </div>
+                </div>
+                <div id="ov-coalitions-list" class="coalition-list"></div>
+                <div class="divider-hair"></div>
+                <h3 class="subhead-sm">Poder de decisión frente a cuota de escaños</h3>
+                <div id="ov-pivot-bars" class="pivot-list"></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ==============================================================
+               VISTA 2 · MAPA PREDICTIVO E INCERTIDUMBRE
+               ============================================================ -->
+          <section class="view-section" id="view-map" hidden>
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Mapa predictivo</h1>
+                <p class="page-sub">Proyección territorial e incertidumbre de vuelco en 52 provincias y 584 secciones censales de València</p>
+              </div>
+              <div class="control-bar">
+                <label class="ctrl">
+                  <span>Escala</span>
+                  <select id="fmap-scope">
+                    <option value="provinces" selected>España · 52 provincias</option>
+                    <option value="valencia">València · 584 secciones</option>
+                  </select>
+                </label>
+                <label class="ctrl">
+                  <span>Capa</span>
+                  <select id="fmap-mode">
+                    <option value="winner" selected>Ganador previsto</option>
+                    <option value="uncertainty">Incertidumbre de vuelco</option>
+                    <option value="turnout">Participación prevista</option>
+                    <option value="party">Cuota de partido</option>
+                  </select>
+                </label>
+                <label class="ctrl" id="fmap-party-wrap" hidden>
+                  <span>Partido</span>
+                  <select id="fmap-party">
+                    <option value="PP">PP</option>
+                    <option value="PSOE">PSOE</option>
+                    <option value="VOX">VOX</option>
+                    <option value="SUMAR">Sumar</option>
+                    <option value="PODEMOS">Podemos</option>
+                    <option value="SALF">SALF</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="editorial-split">
+              <article class="card card-hero">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title" id="fmap-title">Predicción por circunscripción en España</h2>
+                    <p class="card-sub" id="fmap-sub">Selecciona un territorio para consultar el pronóstico y sus intervalos</p>
                   </div>
                 </div>
                 <div class="map-stage" id="fmap-stage">
@@ -446,49 +267,135 @@
                 <div class="map-legend" id="fmap-legend"></div>
               </article>
 
-              <aside class="panel inspector-panel" id="fmap-inspector"></aside>
+              <aside class="card inspector-card" id="fmap-inspector"></aside>
             </div>
-          </div>
+          </section>
 
-          <!-- Subvista 3: Explicabilidad SHAP -->
-          <div class="stack-col subview-panel" id="fview-shap" hidden>
-            <div class="control-row">
-              <label class="ctrl">
-                <span>Partido analizado</span>
-                <select id="shap-party">
-                  <option value="PP" selected>PP</option>
-                  <option value="PSOE">PSOE</option>
-                  <option value="VOX">VOX</option>
-                  <option value="SUMAR">Sumar</option>
-                  <option value="PODEMOS">Podemos</option>
-                  <option value="SALF">SALF</option>
-                  <option value="ERC">ERC</option>
-                  <option value="JUNTS">Junts</option>
-                  <option value="BILDU">EH Bildu</option>
-                  <option value="PNV">EAJ-PNV</option>
-                </select>
-              </label>
+          <!-- ==============================================================
+               VISTA 3 · SIMULADOR DE ESCENARIOS (MOVILIZACIÓN + CHOQUES)
+               ============================================================ -->
+          <section class="view-section" id="view-simulator" hidden>
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Simulador de escenarios</h1>
+                <p class="page-sub">Movilización diferencial por estrato social y choques de encuesta recalculados en Web Worker</p>
+              </div>
+              <div class="control-bar">
+                <label class="ctrl-check">
+                  <input type="checkbox" id="sim-house" checked />
+                  <span>Corregir house effects</span>
+                </label>
+                <label class="ctrl-check">
+                  <input type="checkbox" id="sim-no-cis" />
+                  <span>Excluir CIS</span>
+                </label>
+                <button type="button" class="btn btn-secondary" id="sim-reset">Restablecer base</button>
+              </div>
             </div>
 
-            <div class="grid-two-col">
-              <article class="panel">
-                <div class="panel-head">
+            <div class="stat-row" id="sim-stats"></div>
+
+            <div class="sim-layout">
+              <div class="stack-24">
+                <article class="card">
+                  <div class="card-head">
+                    <div>
+                      <h2 class="card-title">Movilización por estrato social</h2>
+                      <p class="card-sub">Desplazamiento en puntos de participación ponderado sobre el censo de cada grupo</p>
+                    </div>
+                  </div>
+                  <div class="slider-list" id="sim-mob-sliders"></div>
+                </article>
+
+                <article class="card">
+                  <div class="card-head">
+                    <div>
+                      <h2 class="card-title">Choques sobre intención de voto</h2>
+                      <p class="card-sub">Desviación directa en puntos porcentuales sobre la media de encuestas</p>
+                    </div>
+                  </div>
+                  <div class="slider-list" id="sim-poll-sliders"></div>
+                </article>
+              </div>
+
+              <div class="stack-24">
+                <article class="card">
+                  <div class="card-head">
+                    <div>
+                      <h2 class="card-title">Escenario frente al pronóstico base</h2>
+                      <p class="card-sub" id="sim-runtime">Sin cambios aplicados sobre el pronóstico del ensemble</p>
+                    </div>
+                  </div>
+                  <div class="table-scroll" tabindex="0" role="region" aria-label="Comparativa de escaños del escenario frente al base">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Partido</th>
+                          <th scope="col" class="num">Voto</th>
+                          <th scope="col" class="num">Mediana</th>
+                          <th scope="col" class="num">vs. Base</th>
+                          <th scope="col">IC 90 %</th>
+                        </tr>
+                      </thead>
+                      <tbody id="sim-tbody"></tbody>
+                    </table>
+                  </div>
+                </article>
+
+                <article class="card">
+                  <div id="sim-hist-block"></div>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==============================================================
+               VISTA 4 · ESTRATOS SOCIALES, EXPLICABILIDAD SHAP Y MRP
+               ============================================================ -->
+          <section class="view-section" id="view-explain" hidden>
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Estratos y explicabilidad</h1>
+                <p class="page-sub">Variables socioeconómicas del INE que explican el voto por sección censal y perfiles MRP por partido</p>
+              </div>
+              <div class="control-bar">
+                <label class="ctrl">
+                  <span>Partido en SHAP</span>
+                  <select id="shap-party">
+                    <option value="PP" selected>PP</option>
+                    <option value="PSOE">PSOE</option>
+                    <option value="VOX">VOX</option>
+                    <option value="SUMAR">Sumar</option>
+                    <option value="PODEMOS">Podemos</option>
+                    <option value="SALF">SALF</option>
+                    <option value="ERC">ERC</option>
+                    <option value="JUNTS">Junts</option>
+                    <option value="BILDU">EH Bildu</option>
+                    <option value="PNV">EAJ-PNV</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="asymmetric-split">
+              <article class="card">
+                <div class="card-head">
                   <div>
-                    <h2 id="shap-title">Factores sociodemográficos determinantes (SHAP · PP)</h2>
-                    <p class="panel-sub">Efecto marginal estimado sobre 36.512 secciones censales al pasar del percentil 25 al 75 de cada variable INE.</p>
+                    <h2 class="card-title" id="shap-title">Factores determinantes · PP</h2>
+                    <p class="card-sub">Impacto marginal en puntos porcentuales al pasar del percentil 25 al 75 sobre 36.512 secciones</p>
                   </div>
                 </div>
                 <div id="shap-chart"></div>
               </article>
 
-              <article class="panel">
-                <div class="panel-head">
+              <article class="card">
+                <div class="card-head">
                   <div>
-                    <h2>Matriz comparativa de clivajes sociales (pp p75 − p25)</h2>
-                    <p class="panel-sub">Comparación simultánea de los principales ejes estructurales entre PP, PSOE, VOX, Sumar y Podemos.</p>
+                    <h2 class="card-title">Clivajes comparados (pp)</h2>
+                    <p class="card-sub">Efecto p75 menos p25 entre los cinco principales partidos nacionales</p>
                   </div>
                 </div>
-                <div class="table-scroll" tabindex="0" role="region" aria-label="Matriz de clivajes SHAP entre partidos">
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Comparativa de clivajes SHAP entre partidos">
                   <table class="data-table">
                     <thead>
                       <tr>
@@ -497,7 +404,7 @@
                         <th scope="col" class="num">PSOE</th>
                         <th scope="col" class="num">VOX</th>
                         <th scope="col" class="num">Sumar</th>
-                        <th scope="col" class="num">Podemos</th>
+                        <th scope="col" class="num">Pod.</th>
                       </tr>
                     </thead>
                     <tbody id="shap-matrix-tbody"></tbody>
@@ -505,29 +412,36 @@
                 </div>
               </article>
             </div>
-          </div>
 
-          <!-- Subvista 4: Perfiles de votante por partido (MRP) -->
-          <div class="stack-col subview-panel" id="fview-profiles" hidden>
-            <div class="method-notice" id="mrp-status-banner"></div>
-            <article class="panel">
-              <div class="panel-head">
+            <article class="card">
+              <div class="card-head">
                 <div>
-                  <h2>Perfiles sociodemográficos del votante por partido (MRP · 36.512 secciones)</h2>
-                  <p class="panel-sub">Composición estimada del electorado de cada candidatura por edad, tercil de renta, estudios superiores (Censo 2021) y hábitat, frente al promedio nacional.</p>
+                  <h2 class="card-title">Perfiles de votante por partido (MRP)</h2>
+                  <p class="card-sub" id="mrp-mode-note">Postestratificación censal sobre 36.512 secciones del INE</p>
                 </div>
               </div>
               <div class="profile-grid" id="mrp-profiles-grid"></div>
             </article>
-          </div>
+          </section>
 
-          <!-- Subvista 5: Panel de Backtesting temporal estricto y pesos del Ensemble -->
-          <div class="stack-col subview-panel" id="fview-backtest" hidden>
-            <article class="panel">
-              <div class="panel-head">
+          <!-- ==============================================================
+               VISTA 5 · BACKTESTING TEMPORAL ESTRICTO Y CALIBRACIÓN
+               ============================================================ -->
+          <section class="view-section" id="view-backtest" hidden>
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Backtesting temporal</h1>
+                <p class="page-sub">Validación estricta fuera de muestra: cada elección se predice solo con datos y encuestas anteriores</p>
+              </div>
+            </div>
+
+            <div class="stat-row" id="bt-stats"></div>
+
+            <article class="card">
+              <div class="card-head">
                 <div>
-                  <h2>Pesos aprendidos del ensemble (optimización SLSQP estrictamente fuera de muestra)</h2>
-                  <p class="panel-sub" id="bt-protocol-sub">Leave-one-election-out temporal estricto (2019-A, 2019-N, 2023-J) sin fuga futura de encuestas ni del INE.</p>
+                  <h2 class="card-title">Pesos del ensemble y error fuera de muestra</h2>
+                  <p class="card-sub">Ponderación optimizada por SLSQP sobre las tres convocatorias históricas (2019-A, 2019-N y 2023-J)</p>
                 </div>
               </div>
               <div class="weights-bar" id="bt-weights-bar"></div>
@@ -536,12 +450,12 @@
                   <thead>
                     <tr>
                       <th scope="col">Modelo</th>
-                      <th scope="col" class="num">Peso ensemble</th>
+                      <th scope="col" class="num">Peso OOS</th>
                       <th scope="col" class="num">MAE sección</th>
                       <th scope="col" class="num">MAE provincia</th>
                       <th scope="col" class="num">MAE escaños</th>
-                      <th scope="col" class="num">Esc. desasignados</th>
-                      <th scope="col" class="num">Cobertura IC 90%</th>
+                      <th scope="col" class="num">Desasignados</th>
+                      <th scope="col" class="num">Cobertura IC 90 %</th>
                     </tr>
                   </thead>
                   <tbody id="bt-summary-tbody"></tbody>
@@ -549,40 +463,42 @@
               </div>
             </article>
 
-            <div class="grid-two-col">
-              <article class="panel">
-                <div class="panel-head">
+            <div class="asymmetric-split">
+              <article class="card">
+                <div class="card-head">
                   <div>
-                    <h2>Desglose por convocatoria histórica (folds temporales)</h2>
-                    <p class="panel-sub">Cada elección se predijo usando exclusivamente datos anteriores a su fecha de votación.</p>
+                    <h2 class="card-title">Desglose por convocatoria y crosswalk censal</h2>
+                    <p class="card-sub">Error de participación, voto por sección y escaños en cada ciclo histórico</p>
                   </div>
                 </div>
-                <div class="table-scroll" tabindex="0" role="region" aria-label="Resultados de backtesting por elección histórica">
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Resultados de backtesting por convocatoria">
                   <table class="data-table">
                     <thead>
                       <tr>
                         <th scope="col">Elección</th>
                         <th scope="col" class="num">Sondeos</th>
                         <th scope="col" class="num">MAE part.</th>
-                        <th scope="col" class="num">Base sec.</th>
-                        <th scope="col" class="num">Ens. sec.</th>
-                        <th scope="col" class="num">Ens. esc.</th>
+                        <th scope="col" class="num">Baseline</th>
+                        <th scope="col" class="num">Ensemble</th>
+                        <th scope="col" class="num">MAE esc.</th>
                       </tr>
                     </thead>
                     <tbody id="bt-folds-tbody"></tbody>
                   </table>
                 </div>
+                <div class="divider-hair"></div>
+                <h3 class="subhead-sm">Emparejamiento exacto de secciones censales entre ciclos</h3>
+                <div class="crosswalk-row" id="bt-crosswalk-row"></div>
               </article>
 
-              <article class="panel">
-                <div class="panel-head">
+              <article class="card">
+                <div class="card-head">
                   <div>
-                    <h2>Crosswalk interanual de secciones y house effects pre-23-J</h2>
-                    <p class="panel-sub">Tasa de emparejamiento exacto de las ~36.500 secciones censales entre convocatorias.</p>
+                    <h2 class="card-title">Sesgos empíricos por encuestadora</h2>
+                    <p class="card-sub">Desviación media firmada pre-23-J (encuesta menos escrutinio oficial en pp)</p>
                   </div>
                 </div>
-                <div id="bt-crosswalk-strip" class="kv-grid" style="margin-bottom:12px"></div>
-                <div class="table-scroll table-compact" tabindex="0" role="region" aria-label="Tabla de sesgos empíricos por encuestadora">
+                <div class="table-scroll table-compact" tabindex="0" role="region" aria-label="Sesgos empíricos por encuestadora">
                   <table class="data-table">
                     <thead>
                       <tr>
@@ -594,365 +510,44 @@
                         <th scope="col" class="num">Sumar</th>
                       </tr>
                     </thead>
-                    <tbody id="mc-he-tbody"></tbody>
+                    <tbody id="bt-he-tbody"></tbody>
                   </table>
                 </div>
               </article>
             </div>
-          </div>
-        </section>
-
-        <!-- ================================================================
-             MÓDULO 3: INFERENCIA ECOLÓGICA Y VOLATILIDAD
-             ============================================================== -->
-        <section class="module-view" id="view-ecology" hidden>
-          <div class="subbar">
-            <div class="control-row">
-              <label class="ctrl">
-                <span>Par electoral y resolución</span>
-                <select id="eco-pair">
-                  <option value="19N-23J-munis" selected>10-N 2019 → 23-J 2023 (8.183 municipios)</option>
-                  <option value="19N-23J-valencia">10-N 2019 → 23-J 2023 (584 secciones València)</option>
-                  <option value="19N-23J-provs">10-N 2019 → 23-J 2023 (52 provincias)</option>
-                  <option value="19A-19N-provs">28-A 2019 → 10-N 2019 (52 provincias)</option>
-                  <option value="16-19A-provs">26-J 2016 → 28-A 2019 (52 provincias)</option>
-                  <option value="15-16-provs">20-D 2015 → 26-J 2016 (52 provincias)</option>
-                </select>
-              </label>
-            </div>
-          </div>
-
-          <div class="kpi-strip" id="eco-kpis"></div>
-
-          <div class="grid-main-inspector">
-            <article class="panel">
-              <div class="panel-head">
-                <div>
-                  <h2 id="eco-matrix-title">Matriz de transferencias de voto (Goodman ponderado + IPF)</h2>
-                  <p class="panel-sub">Cada fila suma 100% del electorado origen y conserva exactamente los votos reales en origen y destino.</p>
-                </div>
-              </div>
-              <div id="eco-matrix"></div>
-            </article>
-
-            <aside class="panel">
-              <div class="panel-head">
-                <div>
-                  <h2>Nacionalización territorial (Jones &amp; Mainwaring)</h2>
-                  <p class="panel-sub">1,00 indica implantación homogénea en las 52 provincias; cercano a 0 indica partido territorial.</p>
-                </div>
-              </div>
-              <div id="eco-pns-list"></div>
-            </aside>
-          </div>
-
-          <div class="grid-two-col">
-            <article class="panel">
-              <div class="panel-head">
-                <div>
-                  <h2>Brecha urbano–rural en España (23-J · 8.183 municipios)</h2>
-                  <p class="panel-sub">Cuota media agregada por tamaño de hábitat municipal (datos reales Ministerio del Interior + INE 2024).</p>
-                </div>
-              </div>
-              <div id="eco-urban-rural"></div>
-            </article>
-
-            <article class="panel">
-              <div class="panel-head">
-                <div>
-                  <h2>Serie histórica de volatilidad y fragmentación (2011–2023)</h2>
-                  <p class="panel-sub">Índice de Pedersen (pp entre convocatorias consecutivas), NEP electoral y participación.</p>
-                </div>
-              </div>
-              <div class="table-scroll" tabindex="0" role="region" aria-label="Serie histórica de volatilidad electoral en España">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Ciclo electoral</th>
-                      <th scope="col" class="num">Pedersen</th>
-                      <th scope="col" class="num">Part. destino</th>
-                      <th scope="col" class="num">NEPv</th>
-                      <th scope="col" class="num">PSNS</th>
-                    </tr>
-                  </thead>
-                  <tbody id="eco-history-tbody"></tbody>
-                </table>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <!-- ================================================================
-             MÓDULO 4: INGENIERÍA ELECTORAL Y PODER DE COALICIÓN
-             ============================================================== -->
-        <section class="module-view" id="view-engineering" hidden>
-          <div class="subbar">
-            <div class="control-row">
-              <label class="ctrl">
-                <span>Circunscripción</span>
-                <select id="eng-district">
-                  <option value="provinces" selected>52 provincias (LOREG)</option>
-                  <option value="ccaa">19 CC. AA. y ciudades</option>
-                  <option value="national">Circunscripción única</option>
-                </select>
-              </label>
-
-              <label class="ctrl">
-                <span>Fórmula</span>
-                <select id="eng-method">
-                  <option value="dhondt" selected>D'Hondt</option>
-                  <option value="sainte-lague">Sainte-Laguë puro</option>
-                  <option value="sainte-lague-mod">Sainte-Laguë mod. (1,4)</option>
-                  <option value="hare">Resto mayor (Hare)</option>
-                  <option value="droop">Resto mayor (Droop)</option>
-                  <option value="fptp">Mayoritario (FPTP)</option>
-                </select>
-              </label>
-
-              <label class="ctrl-range">
-                <span>Barrera: <strong id="eng-thr-val">3,0%</strong></span>
-                <input type="range" id="eng-threshold" min="0" max="5" step="0.5" value="3" />
-              </label>
-
-              <label class="ctrl-range">
-                <span>Escaños: <strong id="eng-seats-val">350</strong></span>
-                <input type="range" id="eng-seats" min="300" max="450" step="10" value="350" />
-              </label>
-
-              <label class="ctrl">
-                <span>Mín. prov.</span>
-                <select id="eng-minprov">
-                  <option value="2" selected>2 (LOREG)</option>
-                  <option value="1">1 mínimo</option>
-                  <option value="0">0 (proporcional)</option>
-                </select>
-              </label>
-
-              <button type="button" class="btn btn-ghost" id="eng-reset">Restaurar LOREG</button>
-            </div>
-          </div>
-
-          <div class="kpi-strip" id="eng-kpis"></div>
-
-          <div class="grid-two-col">
-            <article class="panel">
-              <div class="panel-head">
-                <div>
-                  <h2>Hemiciclo simulado</h2>
-                  <p class="panel-sub" id="eng-hemi-sub">Ordenado de izquierda a derecha según eje ideológico.</p>
-                </div>
-              </div>
-              <div id="eng-hemicycle"></div>
-            </article>
-
-            <article class="panel">
-              <div class="panel-head">
-                <div>
-                  <h2>Poder real de coalición (Banzhaf &amp; Shapley-Shubik)</h2>
-                  <p class="panel-sub">Compara el peso parlamentario en escaños con la capacidad real de ser partido pivote.</p>
-                </div>
-              </div>
-              <div id="eng-power-chart"></div>
-            </article>
-          </div>
-
-          <div class="grid-two-col">
-            <article class="panel">
-              <div class="panel-head">
-                <div>
-                  <h2>Desglose por candidatura y diferencial frente a LOREG</h2>
-                  <p class="panel-sub">Sesgo en puntos porcentuales (% escaños menos % voto válido) y coste en votos por escaño.</p>
-                </div>
-              </div>
-              <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de reparto de escaños por candidatura">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Partido</th>
-                      <th scope="col" class="num">Votos</th>
-                      <th scope="col" class="num">% Voto</th>
-                      <th scope="col" class="num">Escaños</th>
-                      <th scope="col" class="num">Δ LOREG</th>
-                      <th scope="col" class="num">Sesgo (pp)</th>
-                      <th scope="col" class="num">Votos/esc.</th>
-                    </tr>
-                  </thead>
-                  <tbody id="eng-seats-tbody"></tbody>
-                </table>
-              </div>
-            </article>
-
-            <article class="panel">
-              <div class="panel-head">
-                <div>
-                  <h2>Coaliciones Mínimas Ganadoras (MWC) y espacio 2D</h2>
-                  <p class="panel-sub">Haz clic en cualquier coalición viable para proyectar su centroide y cohesión en el plano ideológico.</p>
-                </div>
-              </div>
-              <div id="eng-ideology-2d"></div>
-              <div class="table-scroll table-compact" tabindex="0" role="region" aria-label="Coaliciones mínimas ganadoras">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Coalición (MWC)</th>
-                      <th scope="col" class="num">Esc.</th>
-                      <th scope="col" class="num">Socios</th>
-                      <th scope="col" class="num">Dispersión 2D</th>
-                    </tr>
-                  </thead>
-                  <tbody id="eng-mwc-tbody"></tbody>
-                </table>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <!-- ================================================================
-             MÓDULO 5: AUDITORÍA FORENSE ELECTORAL
-             ============================================================== -->
-        <section class="module-view" id="view-forensics" hidden>
-          <div class="subbar">
-            <div class="control-row">
-              <label class="ctrl">
-                <span>Conjunto auditado</span>
-                <select id="for-dataset">
-                  <option value="spain_munis" selected>España · 8.183 municipios (23-J)</option>
-                  <option value="valencia_mesas">València · 955 mesas electorales (23-J)</option>
-                  <option value="valencia_secciones">València · 584 secciones censales (23-J)</option>
-                </select>
-              </label>
-
-              <label class="ctrl">
-                <span>Partido para Benford 2BL</span>
-                <select id="for-party">
-                  <option value="PP" selected>PP</option>
-                  <option value="PSOE">PSOE</option>
-                  <option value="VOX">VOX</option>
-                  <option value="SUMAR">Sumar</option>
-                </select>
-              </label>
-
-              <button type="button" class="btn btn-secondary" id="for-btn-upload">Auditar CSV propio</button>
-            </div>
-          </div>
-
-          <div class="kpi-strip" id="for-kpis"></div>
-          <div class="method-notice" id="for-notice" hidden></div>
-
-          <div class="grid-two-col">
-            <article class="panel">
-              <div class="panel-head">
-                <div>
-                  <h2>Ley de Benford del segundo dígito (2BL · Mebane)</h2>
-                  <p class="panel-sub" id="for-benford-sub">Contraste χ² (9 g.l.) sobre recuentos ≥ 10 votos.</p>
-                </div>
-              </div>
-              <div id="for-benford-chart"></div>
-            </article>
-
-            <article class="panel">
-              <div class="panel-head">
-                <div>
-                  <h2>Huella forense de Klimek et al. (PNAS)</h2>
-                  <p class="panel-sub">Participación frente a cuota del ganador; el cuadrante superior derecho señala anomalías de relleno de urnas.</p>
-                </div>
-              </div>
-              <div id="for-klimek-chart"></div>
-            </article>
-          </div>
-
-          <article class="panel">
-            <div class="panel-head">
-              <div>
-                <h2>Registro de unidades estadísticamente atípicas (Z contextual intra-ámbito)</h2>
-                <p class="panel-sub">Z-scores calculados dentro de cada provincia o distrito para aislar anomalías reales de diferencias sociodemográficas.</p>
-              </div>
-            </div>
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de unidades estadísticamente atípicas">
-              <table class="data-table">
-                <thead>
-                  <tr id="for-outliers-head"></tr>
-                </thead>
-                <tbody id="for-outliers-tbody"></tbody>
-              </table>
-            </div>
-          </article>
-        </section>
+          </section>
+        </div>
       </main>
     </div>
   </div>
 
-  <!-- ====================================================================
-       DIÁLOGO NATIVO: IMPORTADOR CSV / JSON
-       ================================================================== -->
-  <dialog id="dialog-import" class="modal" closedby="any" aria-labelledby="dialog-import-title">
-    <div class="modal-head">
-      <div>
-        <h2 id="dialog-import-title">Importar recuento electoral propio (CSV)</h2>
-        <p class="panel-sub">Audita cualquier elección municipal, mesa electoral o circunscripción extranjera con Benford 2BL, Klimek y Z-scores.</p>
-      </div>
-      <button type="button" class="icon-close" data-close-dialog aria-label="Cerrar diálogo">×</button>
-    </div>
-
-    <div class="modal-body">
-      <div class="dropzone" id="csv-dropzone">
-        <input type="file" id="csv-file-input" accept=".csv,.txt,.tsv" hidden />
-        <p class="drop-title">Arrastra un archivo CSV o haz clic para seleccionarlo</p>
-        <p class="drop-sub">Admite delimitadores coma, punto y coma o tabulador · UTF-8 · Columnas de partidos numéricas</p>
-        <div class="drop-actions">
-          <button type="button" class="btn btn-primary" id="btn-pick-csv">Seleccionar archivo</button>
-          <button type="button" class="btn btn-secondary" id="btn-load-sample-csv">Cargar ejemplo (52 prov. 23-J)</button>
-          <button type="button" class="btn btn-ghost" id="btn-download-template">Descargar plantilla CSV</button>
-        </div>
-      </div>
-
-      <div id="csv-preview-box" hidden>
-        <div class="preview-summary" id="csv-preview-summary"></div>
-        <div class="mapping-grid" id="csv-mapping-grid"></div>
-        <div class="table-scroll table-compact" tabindex="0" role="region" aria-label="Vista previa CSV importado">
-          <table class="data-table" id="csv-preview-table"></table>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal-foot">
-      <button type="button" class="btn btn-ghost" id="btn-clear-custom" hidden>Quitar dataset importado</button>
-      <div class="foot-right">
-        <button type="button" class="btn btn-secondary" data-close-dialog>Cancelar</button>
-        <button type="button" class="btn btn-primary" id="btn-apply-csv" disabled>Activar y auditar dataset</button>
-      </div>
-    </div>
-  </dialog>
-
-  <!-- ====================================================================
-       DIÁLOGO NATIVO: METODOLOGÍA Y FUENTES OFICIALES
-       ================================================================== -->
+  <!-- Diálogo nativo de metodología y fuentes -->
   <dialog id="dialog-methods" class="modal" closedby="any" aria-labelledby="dialog-methods-title">
     <div class="modal-head">
       <div>
-        <h2 id="dialog-methods-title">Metodología estadística y fuentes oficiales</h2>
-        <p class="panel-sub">Trazabilidad completa de datos, fórmulas electorales y supuestos de estimación.</p>
+        <h2 id="dialog-methods-title">Metodología del motor predictivo</h2>
+        <p class="card-sub">Arquitectura por sección censal, fuentes oficiales y validación fuera de muestra</p>
       </div>
       <button type="button" class="icon-close" data-close-dialog aria-label="Cerrar diálogo">×</button>
     </div>
 
     <div class="modal-body prose-methods">
-      <h3>Fuentes de datos (100% reales y verificadas)</h3>
+      <h3>Datos oficiales de entrada</h3>
       <ul>
-        <li><strong>Resultados electorales (2011–2023):</strong> Ministerio del Interior (Infoelectoral, recopilación abierta <code>pollspaindata</code>): 52 provincias en 6 generales, 8.183 municipios (10-N y 23-J) y 955 mesas electorales de València con avances de las 14h y 18h.</li>
-        <li><strong>Socioeconomía municipal y censal:</strong> INE · Atlas de Distribución de Renta de los Hogares (ADRH 2024 vía <code>ineAtlas</code>): renta media por hogar y persona, edad media, porcentaje ≥ 65 años, población extranjera e índice de Gini.</li>
-        <li><strong>Cartografía oficial:</strong> TopoJSON provincial de España (<code>es-atlas</code> / IGN) y 584 secciones censales de València (Geoportal del Ayuntamiento de València).</li>
-        <li><strong>Sondeos electorales:</strong> 334 encuestas publicadas en España (julio 2023 – julio 2025) y 927 encuestas previas al 23-J para la calibración empírica de <em>house effects</em> por encuestadora.</li>
+        <li><strong>Escrutinios por mesa y sección censal:</strong> Ministerio del Interior (vía <code>pollspaindata</code>) para las elecciones generales de 2016-J, 2019-A, 2019-N y 2023-J (~36.500 secciones por ciclo, 145.480 observaciones).</li>
+        <li><strong>Estratificación social por sección censal:</strong> INE ADRH (2015–2024: renta por hogar y persona, fuentes de ingreso, Gini y P80/P20), Padrón continuo y Censo 2021 (estudios superiores, paro censal, actividad y tenencia de vivienda en alquiler).</li>
+        <li><strong>Sondeos electorales:</strong> 2.379 encuestas históricas (2011–2023) para calibrar sesgos por encuestadora sin fuga futura y 334 encuestas publicadas entre julio de 2023 y julio de 2025.</li>
       </ul>
 
-      <h3>Modelos y fórmulas implementadas</h3>
+      <h3>Ensemble en dos etapas</h3>
       <ul>
-        <li><strong>Ingeniería electoral:</strong> Reparto exacto por circunscripción (D'Hondt, Sainte-Laguë puro/modificado, Hare, Droop, FPTP), desproporcionalidad de Gallagher (LSq), Loosemore-Hanby, número efectivo de partidos de Laakso-Taagepera (NEP) y malapportionment de Samuels &amp; Snyder.</li>
-        <li><strong>Teoría de juegos parlamentaria:</strong> Cálculo combinatorio exacto de los índices de poder de Banzhaf y Shapley-Shubik, enumeración de todas las Coaliciones Mínimas Ganadoras (MWC) y cohesión espacial bidimensional (eje izquierda–derecha × eje territorial).</li>
-        <li><strong>Pronóstico Monte Carlo:</strong> Web Worker con 5.000–10.000 simulaciones correlacionadas (choque común entre bloques, trasvase intra-bloque, error muestral histórico y ruido provincial heterocedástico) proyectadas con reparto D'Hondt en las 52 provincias.</li>
-        <li><strong>Inferencia ecológica:</strong> Regresión ecológica ponderada de Goodman con regularización Ridge combinada con Iterative Proportional Fitting (Deming–Stephan) para garantizar la conservación exacta de los votos reales en origen y destino.</li>
-        <li><strong>Auditoría forense:</strong> Test χ² de Benford del segundo dígito (2BL, Mebane 2006) con verificación automática de rango logarítmico (cautela de Deckert, Myagkov &amp; Ordeshook 2011 en mesas urbanas de tamaño acotado), huella de Klimek et al. (PNAS 2012) y Z-scores contextuales intra-ámbito.</li>
+        <li><strong>Etapa 1 (participación):</strong> predice la participación por sección censal a partir del historial previo, la estructura demográfica del INE y el contexto de convocatoria.</li>
+        <li><strong>Etapa 2 (voto condicionado a votar):</strong> combina tres modelos independientes sobre el residuo espacial neto respecto al swing proporcional —Estructural jerárquico (36,3 %), MRP censal INE/CIS (25,2 %) y Gradient Boosting ML (38,5 %)— con pesos aprendidos estrictamente fuera de muestra mediante backtesting temporal.</li>
+        <li><strong>Incertidumbre y reparto LOREG:</strong> 4.000 simulaciones Monte Carlo correlacionadas sobre las 52 provincias con fórmula D'Hondt y barrera legal del 3 % para estimar intervalos IC 90 %, mayorías y poder coalicional (Shapley-Shubik).</li>
       </ul>
+
+      <h3>Microdatos individuales del CIS</h3>
+      <p>Si se depositan ficheros oficiales de barómetros del CIS (<code>.csv</code> o <code>.sav</code>) en <code>engine/data/raw/cis/</code>, el pipeline cambia automáticamente de postestratificación censal INE a MRP individual sobre entrevistas del CIS.</p>
     </div>
 
     <div class="modal-foot">
@@ -960,6 +555,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=3"></script>
+  <script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>

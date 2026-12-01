@@ -1,8 +1,8 @@
-# ESCRUTINIO · Software algorítmico de inteligencia electoral para España
+# ESCRUTINIO · Software algorítmico de predicción electoral para España
 
-**Escrutinio** combina un motor predictivo en Python (`/engine`) entrenado sobre las **~36.500 secciones censales de España** con una estación analítica web estática (`/web`) sin backend, desplegable en GitHub Pages.
+**Escrutinio** es un motor algorítmico de predicción electoral en Python (`/engine`) entrenado sobre las **36.512 secciones censales de España**, estratos sociales del INE y encuestas históricas y vigentes, acompañado de una interfaz analítica estática (`/web`) desplegada en GitHub Pages.
 
-- **Aplicación web:** [hector-tajahuerce.github.io/escrutinio-espana](https://hector-tajahuerce.github.io/escrutinio-espana/)
+- **Aplicación en vivo:** [hector-tajahuerce.github.io/escrutinio-espana](https://hector-tajahuerce.github.io/escrutinio-espana/)
 
 ## Arquitectura del repositorio
 
@@ -20,18 +20,18 @@ escrutinio-espana/
 │   │   ├── backtest.py           # Backtesting temporal estricto (leave-one-election-out)
 │   │   └── pipeline.py           # Orquestador que exporta web/data/forecast_bundle.json
 │   └── tests/                    # Pruebas unitarias pytest
-├── web/                          # Estación analítica estática (HTML5 + CSS + ES Modules + Web Worker)
-│   ├── data/                     # Datasets oficiales verificados + forecast_bundle.json
-│   └── js/                       # Cartografía SVG, gráficos analíticos, motor matemático y CSV importer
-├── scripts/                      # ETL reproducible y pruebas unitarias Node.js (test_math.mjs)
+├── web/                          # Interfaz estática del motor de predicción (HTML5 + CSS + ES Modules + Web Worker)
+│   ├── data/                     # forecast_bundle.json + cartografía oficial (España y València) + encuestas
+│   └── js/                       # Vistas de pronóstico, mapas SVG, gráficos y simulador Monte Carlo
+├── scripts/                      # ETL reproducible y pruebas matemáticas Node.js
 └── .github/workflows/            # CI (pytest + test_math.mjs) y despliegue automático de /web
 ```
 
 ## Validación fuera de muestra (Backtesting temporal estricto)
 
-Cada convocatoria histórica (`2019-A`, `2019-N`, `2023-J`) se predijo utilizando **exclusivamente** elecciones anteriores, encuestas anteriores a la votación (con *house effects* calibrados solo sobre ciclos previos) y datos del INE anteriores o coetáneos:
+Cada convocatoria histórica (`2019-A`, `2019-N`, `2023-J`) se predice usando **exclusivamente** elecciones anteriores, encuestas previas a la votación (con *house effects* calibrados solo sobre ciclos previos) y datos del INE anteriores o coetáneos:
 
-| Modelo | Peso OOS | MAE sección (pp) | MAE provincia (pp) | MAE escaños | Cobertura IC 90% |
+| Modelo | Peso OOS | MAE sección (pp) | MAE provincia (pp) | MAE escaños | Cobertura IC 90 % |
 |---|---:|---:|---:|---:|---:|
 | Baseline (encuestas + swing uniforme) | Referencia | 3,09 | 2,45 | 8,42 | 91,0 % |
 | Modelo 1 · Estructural jerárquico | 36,3 % | 3,07 | 2,40 | 8,00 | 90,8 % |
@@ -39,33 +39,27 @@ Cada convocatoria histórica (`2019-A`, `2019-N`, `2023-J`) se predijo utilizand
 | Modelo 3 · ML Gradient Boosting | 38,5 % | 3,06 | 2,39 | 7,83 | 90,8 % |
 | **Ensemble ponderado OOS** | **100,0 %** | **3,04** | **2,40** | **8,13** | **91,2 %** |
 
-## Los 5 módulos de la estación web (`/web`)
+## Las 5 vistas de la interfaz de predicción (`/web`)
 
-1. **Territorio y targeting:** Mapa interactivo de 52 provincias (con recuadro de Canarias y Ceuta/Melilla), zoom pan/zoom a las **584 secciones censales de València** y buscador de los **8.183 municipios de España**, cruzados con INE ADRH 2024, regresión lineal OLS y Targeting Score.
-2. **Predicción algorítmica (Ensemble · 8 salidas):** Predicción central con IC 90%, mapa predictivo e incertidumbre por provincia y sección censal de València, probabilidades de mayorías enlazadas al Módulo 4, explicabilidad direccional SHAP, perfiles de votante MRP, panel de backtesting y pesos OOS, serie temporal 2023–2025 y simulador de escenarios en vivo (movilización por estratos + choques de encuesta en Web Worker).
-3. **Inferencia ecológica y volatilidad:** Matrices de transferencia de voto (Goodman ponderado + IPF restringido), volatilidad de Pedersen, nacionalización territorial de Jones & Mainwaring y curva urbano–rural real sobre 8.183 municipios.
-4. **Ingeniería electoral y poder de coalición:** Simulador de reformas LOREG (D'Hondt, Sainte-Laguë, Hare, Droop, FPTP; 52 provincias / 19 CC. AA. / circunscripción única; barrera 0–5 %; 300–450 escaños) con índices de Gallagher, Loosemore-Hanby, Laakso-Taagepera y malapportionment, junto con **Banzhaf, Shapley-Shubik, Coaliciones Mínimas Ganadoras (MWC)** y plano ideológico 2D.
-5. **Auditoría forense electoral + importador CSV:** Test χ² de Benford del segundo dígito (2BL, Mebane) con verificación automática de rango logarítmico (cautela de Deckert et al., 2011), huella de Klimek et al. (PNAS), Z-scores contextuales intra-ámbito e importador CSV para auditar cualquier recuento propio + exportación de informe técnico en Markdown.
+1. **Pronóstico:** hemiciclo previsto (350 escaños) y evolución temporal 2023–2025, tabla de escaños con regleta de intervalo IC 90 %, aportación por modelo del ensemble, distribuciones Monte Carlo de mayorías y coaliciones viables con poder pivote de Shapley-Shubik.
+2. **Mapa predictivo:** proyección interactiva sobre las 52 provincias (con Canarias, Ceuta y Melilla) y las 584 secciones censales de València con capas de ganador previsto, incertidumbre de vuelco, participación y cuota de partido.
+3. **Simulador:** movilización diferencial por estrato social (±10 pp) y choques de encuestas (±5 pp) recalculados en vivo sobre 5.000 elecciones D'Hondt mediante Web Worker, comparando cada escenario frente al pronóstico base.
+4. **Estratos y SHAP:** explicabilidad direccional SHAP de las 21 variables socioeconómicas del INE (Censo 2021 + ADRH 2024 + Padrón), matriz de clivajes entre partidos y perfiles sociodemográficos de votante (MRP).
+5. **Backtesting:** pesos aprendidos fuera de muestra, comparativa de todos los modelos frente al baseline, desglose por ciclo histórico, emparejamiento exacto del crosswalk censal (98,8 %–99,96 %) y sesgos empíricos por encuestadora.
 
 ## Ejecución local
 
 ```bash
-# 1. Pruebas matemáticas JS (Node >= 20)
+# Pruebas del motor web (Node >= 20)
 node scripts/test_math.mjs
 
-# 2. Pruebas y ejecución del motor Python
+# Pruebas y ejecución del motor Python
 pip install -e ./engine[dev]
 pytest -q engine/tests
 escrutinio-engine run --raw-dir /ruta/datos_raw --json-dir /ruta/encuestas_json
 
-# 3. Servir la interfaz web localmente
-python3 -m http.server 8441 --directory web
+# Servir la interfaz localmente
+python3 -m http.server 8442 --directory web
 ```
 
-Para activar el modo MRP individual con microdatos oficiales del CIS, descarga los ficheros de barómetros del Banco de Datos del CIS (`.csv` o `.sav`) y deposítalos en `engine/data/raw/cis/`.
-
-## Fuentes oficiales
-
-- **Ministerio del Interior (Infoelectoral vía `pollspaindata`):** escrutinios oficiales por mesa y provincia (2011–2023) y serie histórica de sondeos.
-- **INE (ADRH 2015–2024, Padrón y Censo 2021 vía `ineAtlas`):** renta, fuentes de ingreso, desigualdad (Gini/P80-P20), estructura de edad, educación superior, tasa de paro censal y régimen de tenencia de vivienda por sección censal.
-- **Ayuntamiento de València (Geoportal) e IGN (`es-atlas`):** cartografía oficial de 52 provincias y 584 secciones censales.
+Para activar el modo MRP individual con microdatos oficiales del CIS, deposita los ficheros de barómetros del Banco de Datos del CIS (`.csv` o `.sav`) en `engine/data/raw/cis/`.
