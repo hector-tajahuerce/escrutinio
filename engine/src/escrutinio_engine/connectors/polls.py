@@ -84,7 +84,12 @@ class SpanishPollsConnector:
         if live_polls_json.exists():
             live_data = json.loads(live_polls_json.read_text(encoding="utf-8"))
             self.live_polls = live_data.get("polls", [])
-            self.house_effects_23j = live_data.get("house_effects", {})
+            self.house_effects_23j = live_data.get("house_effects_23j", live_data.get("house_effects", {}))
+            self.house_effects_29n = live_data.get("house_effects_29n", {})
+            self.actual_29n = live_data.get("actual_29n", {})
+        else:
+            self.house_effects_29n = {}
+            self.actual_29n = {}
 
     def calibrate_house_effects(
         self,

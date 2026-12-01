@@ -3,7 +3,7 @@
 # =============================================================================
 
 election_type: congress_general
-version: "2.0.0"
+version: "2.1.0"
 
 veda_electoral:
   enabled: false
@@ -74,15 +74,16 @@ elections:
       repeat_election: 0
 
 live_context:
-  reference_date: "2025-07-18"
+  reference_date: "2026-11-29"
+  base_election_id: "2026N"
   ine_year: 2024
   incumbent_space: "socialdemocracia"
   incumbent_party: "PSOE"
   macro:
-    gdp_yoy: 2.8
-    cpi_yoy: 2.4
-    unemp_rate: 10.9
-    housing_yoy: 8.1
+    gdp_yoy: 2.6
+    cpi_yoy: 2.2
+    unemp_rate: 10.4
+    housing_yoy: 7.4
     repeat_election: 0
 
 paths:

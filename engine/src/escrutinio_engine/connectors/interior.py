@@ -13,7 +13,7 @@ from ..lineage import PartyLineage
 from .base import ElectionConnector, ElectionSpec
 
 CORE_TRACKED_PARTIES = [
-    "PP", "PSOE", "VOX", "SUMAR", "PODEMOS", "UP", "MP", "CS", "SALF",
+    "PP", "PSOE", "VOX", "FA", "COMPROMIS", "ADELANTE", "SUMAR", "PODEMOS", "UP", "MP", "CS", "SALF",
     "ERC", "JUNTS", "BILDU", "PNV", "BNG", "CC", "UPN", "NA+", "CUP", "TE", "PRC",
 ]
 

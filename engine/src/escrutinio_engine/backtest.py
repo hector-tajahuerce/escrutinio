@@ -347,8 +347,9 @@ def run_temporal_backtest(
         }
 
     default_sd = {
-        "PP": 2.15, "PSOE": 2.10, "VOX": 1.60, "SUMAR": 1.20, "PODEMOS": 1.10, "SALF": 0.90,
-        "ERC": 0.40, "JUNTS": 0.40, "BILDU": 0.30, "PNV": 0.28, "BNG": 0.28, "CC": 0.16, "UPN": 0.12,
+        "PP": 2.15, "PSOE": 2.10, "VOX": 1.60, "FA": 0.95, "SUMAR": 1.20,
+        "ADELANTE": 0.45, "COMPROMIS": 0.35, "PODEMOS": 0.40, "SALF": 0.65,
+        "ERC": 0.42, "JUNTS": 0.40, "BILDU": 0.32, "PNV": 0.28, "BNG": 0.28, "CC": 0.16, "UPN": 0.12,
     }
     calibrated_sd = {}
     for p, fallback in default_sd.items():

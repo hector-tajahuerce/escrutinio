@@ -1188,7 +1188,7 @@ export function aggregatePolls(polls, houseEffects, opts = {}) {
     return true;
   });
 
-  const parties = ['PP', 'PSOE', 'VOX', 'SUMAR', 'PODEMOS', 'SALF', 'ERC', 'JUNTS', 'BILDU', 'PNV', 'BNG', 'CC', 'UPN'];
+  const parties = ['PP', 'PSOE', 'VOX', 'FA', 'COMPROMIS', 'ADELANTE', 'SUMAR', 'PODEMOS', 'SALF', 'ERC', 'JUNTS', 'BILDU', 'PNV', 'BNG', 'CC', 'UPN'];
   const means = {};
   const stds = {};
   const sampleCounts = {};

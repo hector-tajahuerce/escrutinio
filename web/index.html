@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <div class="app-shell">
@@ -90,7 +90,7 @@
           <div class="meta-row"><span>Secciones</span><strong id="meta-sections">36.512</strong></div>
           <div class="meta-row"><span>Entrenam.</span><strong id="meta-train">145.480</strong></div>
           <div class="meta-row"><span>MAE OOS</span><strong id="meta-oos">—</strong></div>
-          <div class="meta-row"><span>Ref.</span><strong id="meta-date">18 jul 2025</strong></div>
+          <div class="meta-row"><span>Ref.</span><strong id="meta-date">29 nov 2026</strong></div>
         </div>
 
         <button type="button" class="sidebar-link" id="btn-open-methods">
@@ -133,7 +133,7 @@
               </div>
               <div class="segmented" role="tablist" aria-label="Gráfico principal" id="hero-chart-switch">
                 <button type="button" role="tab" class="seg-btn" aria-selected="true" data-hero="hemicycle">Hemiciclo</button>
-                <button type="button" role="tab" class="seg-btn" aria-selected="false" data-hero="timeseries">Serie 23–25</button>
+                <button type="button" role="tab" class="seg-btn" aria-selected="false" data-hero="timeseries">Serie 23–26</button>
               </div>
             </div>
 
@@ -228,9 +228,11 @@
                     <option value="PP">PP</option>
                     <option value="PSOE">PSOE</option>
                     <option value="VOX">VOX</option>
-                    <option value="SUMAR">Sumar</option>
-                    <option value="PODEMOS">Podemos</option>
+                    <option value="FA">Frente Amplio</option>
+                    <option value="COMPROMIS">Compromís</option>
+                    <option value="ADELANTE">Adelante</option>
                     <option value="SALF">SALF</option>
+                    <option value="PODEMOS">Podemos</option>
                   </select>
                 </label>
               </div>
@@ -340,8 +342,9 @@
                     <option value="PP" selected>PP</option>
                     <option value="PSOE">PSOE</option>
                     <option value="VOX">VOX</option>
-                    <option value="SUMAR">Sumar</option>
-                    <option value="PODEMOS">Podemos</option>
+                    <option value="FA">Frente Amplio</option>
+                    <option value="COMPROMIS">Compromís</option>
+                    <option value="ADELANTE">Adelante</option>
                     <option value="SALF">SALF</option>
                     <option value="ERC">ERC</option>
                     <option value="JUNTS">Junts</option>
@@ -374,8 +377,8 @@
                         <th scope="col" class="num">PP</th>
                         <th scope="col" class="num">PSOE</th>
                         <th scope="col" class="num">VOX</th>
-                        <th scope="col" class="num">Sumar</th>
-                        <th scope="col" class="num">Pod.</th>
+                        <th scope="col" class="num">FA</th>
+                        <th scope="col" class="num">Comp.</th>
                       </tr>
                     </thead>
                     <tbody id="shap-matrix-tbody"></tbody>
@@ -483,7 +486,7 @@
 
               <article class="card">
                 <div class="card-head">
-                  <h2 class="card-title">House effects (23-J)</h2>
+                  <h2 class="card-title">House effects (29-N 2026)</h2>
                   <span class="card-spec">sondeo − urna (pp)</span>
                 </div>
                 <div class="table-scroll table-compact" tabindex="0" role="region" aria-label="House effects por encuestadora">
@@ -495,7 +498,7 @@
                         <th scope="col" class="num">PP</th>
                         <th scope="col" class="num">PSOE</th>
                         <th scope="col" class="num">VOX</th>
-                        <th scope="col" class="num">Sumar</th>
+                        <th scope="col" class="num">FA</th>
                       </tr>
                     </thead>
                     <tbody id="bt-he-tbody"></tbody>
@@ -512,16 +515,16 @@
   <!-- Especificación técnica (<dialog> nativo) -->
   <dialog id="dialog-methods" class="modal" closedby="any" aria-labelledby="dialog-methods-title">
     <div class="modal-head">
-      <h2 id="dialog-methods-title">Especificación técnica · ESCRUTINIO v2.0</h2>
+      <h2 id="dialog-methods-title">Especificación técnica · ESCRUTINIO v2.1 (post-29-N)</h2>
       <button type="button" class="icon-close" data-close-dialog aria-label="Cerrar">×</button>
     </div>
 
     <div class="modal-body prose-methods">
-      <h3>1. Corpus oficial (~181.748 secciones)</h3>
+      <h3>1. Corpus oficial (base 29-N 2026 + 5 generales)</h3>
       <ul>
-        <li><strong>Interior (5 generales):</strong> 2015-D, 2016-J, 2019-A, 2019-N y 2023-J por mesa electoral agregadas a sección censal (10 dígitos) con crosswalk jerárquico y momentum a 2 ciclos.</li>
-        <li><strong>INE (21 variables censales):</strong> ADRH (renta, Gini, P80/P20, fuentes de ingreso), Padrón continuo y Censo 2021 (estudios superiores, paro, tenencia de vivienda) + posición relativa intraprovincial e intramunicipal.</li>
-        <li><strong>Sondeos:</strong> 2.379 históricos (2011–2023) y 334 recientes (2023–2025). House effects calibrados exclusivamente sobre ventana preelectoral (&le;60 días) de elecciones anteriores.</li>
+        <li><strong>Interior (5 generales censales + 29-N 2026):</strong> 2015-D..2023-J por mesa electoral agregadas a sección censal (181.748 secciones) + escrutinio 29-N 2026 (52 provincias, 99,99 %) desagregado en espacio Log-Odds sobre las 36.512 secciones hasta la publicación de mesas definitivas.</li>
+        <li><strong>INE (21 variables censales):</strong> ADRH (renta, Gini, P80/P20, fuentes de ingreso), Padrón continuo y Censo 2021 (estudios superiores, paro, alquiler) + posición relativa intraprovincial e intramunicipal.</li>
+        <li><strong>Sondeos:</strong> 2.379 históricos (2011–2023) + 681 reales del ciclo 2023–2026 hasta el 29-N, con <em>house effects</em> calibrados en ventana preelectoral (&le;60 días) sobre 28 encuestadoras.</li>
       </ul>
 
       <h3>2. Arquitectura Ensemble v2.0 (Log-Odds + Flujos)</h3>
@@ -541,6 +544,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=7"></script>
+  <script type="module" src="js/app.js?v=8"></script>
 </body>
 </html>

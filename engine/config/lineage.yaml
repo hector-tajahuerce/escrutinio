@@ -24,7 +24,7 @@ spaces:
     label: "Izquierda alternativa"
     ideology_lr: 2.1
     ideology_terr: 6.5
-    members: [SUMAR, PODEMOS, UP, MP, IU]
+    members: [FA, COMPROMIS, ADELANTE, SUMAR, PODEMOS, UP, MP, IU]
   centro_liberal:
     label: "Centro liberal"
     ideology_lr: 6.2
@@ -75,6 +75,20 @@ aliases:
     - "COMPROMÍS-SUMAR"
     - "COMPROMIS-SUMAR"
     - "SUMAR - EN COMÚ PODEM"
+  FA:
+    - "FA"
+    - "FRENTE AMPLIO"
+  COMPROMIS:
+    - "COMPROMIS"
+    - "COMPROMÍS"
+    - "FRONT VALENCIA"
+    - "FRONT VALENCIÀ"
+    - "FV"
+    - "COMPROMIS-EUPV-PODEM"
+  ADELANTE:
+    - "ADELANTE"
+    - "ADELANTE ANDALUCIA"
+    - "ADELANTE ANDALUCÍA"
   PODEMOS:
     - "PODEMOS"
   UP:
@@ -169,11 +183,22 @@ lineage:
   UP:
     parents: { UP: 0.50, PODEMOS: 0.50 }
     space: izquierda_alternativa
+  FA:
+    parents: { FA: 0.85, SUMAR: 0.15 }
+    space: izquierda_alternativa
+  COMPROMIS:
+    parents: { COMPROMIS: 0.85, SUMAR: 0.15 }
+    space: izquierda_alternativa
+    provinces: ["03", "12", "46"]
+  ADELANTE:
+    parents: { ADELANTE: 0.85, SUMAR: 0.15 }
+    space: izquierda_alternativa
+    provinces: ["04", "11", "14", "18", "21", "23", "29", "41"]
   PODEMOS:
-    parents: { UP: 0.72, SUMAR: 0.28 }
+    parents: { PODEMOS: 0.85, UP: 0.15 }
     space: izquierda_alternativa
   SALF:
-    parents: { VOX: 0.75, PP: 0.25 }
+    parents: { SALF: 0.85, VOX: 0.15 }
     space: derecha_radical
   ERC:
     parents: { ERC: 1.0 }
@@ -204,18 +229,20 @@ lineage:
     space: derecha_tradicional
     provinces: ["31"]
 
-# Partidos objetivo para la predicción en vivo (próximas generales)
+# Partidos objetivo post-29-N 2026 (siglas reales del Congreso)
 forecast_parties:
   - PP
   - PSOE
   - VOX
-  - SUMAR
-  - PODEMOS
-  - SALF
+  - FA
   - ERC
-  - JUNTS
   - BILDU
-  - PNV
+  - JUNTS
+  - ADELANTE
+  - COMPROMIS
   - BNG
+  - PNV
   - CC
   - UPN
+  - SALF
+  - PODEMOS

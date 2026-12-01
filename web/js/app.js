@@ -14,9 +14,9 @@ import {
 } from './charts.js';
 
 const VIEW_CRUMBS = {
-  overview:  'CONGRESO 350 · ENSEMBLE LOG-ODDS + ML · OOS',
+  overview:  'CONGRESO 350 · BASE 29-N 2026 · ENSEMBLE LOG-ODDS + ML',
   map:       'MAPA PREDICTIVO · 52 PROVINCIAS · 584 SECCIONES VALÈNCIA',
-  simulator: 'SIMULADOR · MOVILIZACIÓN ESTRATOS + WEB WORKER 5.000 MC',
+  simulator: 'SIMULADOR · BASE 29-N 2026 + WEB WORKER 5.000 MC',
   explain:   'SHAP + MRP CENSAL · 36.512 SECCIONES INE',
   backtest:  'BACKTESTING OOS · 2015-D..2023-J + VALIDACIÓN 29-N 2026'
 };
@@ -43,7 +43,7 @@ const state = {
   simHouseEffects: true,
   simExcludeCIS: false,
   simMobDelta: { jovenes: 0, mayores_65: 0, renta_baja: 0, renta_alta: 0, rural: 0, urbano: 0 },
-  simPollDelta: { PP: 0, PSOE: 0, VOX: 0, SUMAR: 0, PODEMOS: 0, SALF: 0 },
+  simPollDelta: { PP: 0, PSOE: 0, VOX: 0, FA: 0, COMPROMIS: 0, ADELANTE: 0, SALF: 0 },
   simDirty: false,
   simWorker: null,
   simRunId: 0,
@@ -319,12 +319,12 @@ function renderOverviewHero() {
   const b = state.bundle;
   if (state.heroMode === 'hemicycle') {
     $('#hero-card-title').textContent = 'Congreso · 350';
-    $('#hero-card-sub').textContent = 'p50 · 5.000 MC · D\'Hondt';
+    $('#hero-card-sub').textContent = 'p50 · 5.000 MC · base 29-N';
     renderHemicycle($('#ov-hero-visual'), normalizeSeatsTo350(b.national.parties), 350);
   } else {
-    $('#hero-card-title').textContent = 'Serie · 2023–2025';
-    $('#hero-card-sub').textContent = `${b.forecast_timeseries.length} cortes · house effects`;
-    renderForecastSeriesChart($('#ov-hero-visual'), b.forecast_timeseries, ['PP', 'PSOE', 'VOX', 'SUMAR', 'PODEMOS']);
+    $('#hero-card-title').textContent = 'Serie · 2023–2026';
+    $('#hero-card-sub').textContent = `${b.forecast_timeseries.length} cortes · ${formatInt(b.meta.n_polls_live)} sondeos`;
+    renderForecastSeriesChart($('#ov-hero-visual'), b.forecast_timeseries, ['PP', 'PSOE', 'VOX', 'SUMAR', 'PODEMOS', 'SALF']);
   }
 
   const bc = b.national.by_component;
@@ -338,7 +338,7 @@ function renderOverviewHero() {
     <div class="comp-cell${c.final ? ' is-final' : ''}">
       <span class="comp-name">${c.name}</span>
       <span class="comp-vals">PP ${formatDec(c.v.PP, 1)} · PSOE ${formatDec(c.v.PSOE, 1)}</span>
-      <span class="comp-vals" style="color:var(--ink-3)">VOX ${formatDec(c.v.VOX, 1)} · SUM ${formatDec(c.v.SUMAR, 1)}</span>
+      <span class="comp-vals" style="color:var(--ink-3)">VOX ${formatDec(c.v.VOX, 1)} · FA ${formatDec(c.v.FA ?? c.v.SUMAR, 1)}</span>
     </div>
   `).join('');
 }
@@ -533,7 +533,7 @@ function buildSimulatorSliders() {
     });
   });
 
-  const parties = ['PP', 'PSOE', 'VOX', 'SUMAR', 'PODEMOS', 'SALF'];
+  const parties = ['PP', 'PSOE', 'VOX', 'FA', 'COMPROMIS', 'ADELANTE', 'SALF'];
   $('#sim-poll-sliders').innerHTML = parties.map(p => {
     const val = state.simPollDelta[p] || 0;
     return `
@@ -586,24 +586,46 @@ function computeMobilizationAdjustedMeans(baseMeans) {
 }
 
 function runSimulator() {
-  if (!state.polls || !state.elections || !state.simWorker) return;
+  if (!state.polls || !state.elections || !state.simWorker || !state.bundle) return;
+
+  // Base post-29-N 2026: parte de la predicción base del Ensemble (anclada al 29-N) + choques de usuario;
+  // si el usuario cambia house effects o excluye CIS, refleja la desviación de la media de encuestas 2026.
+  const baseMeans = Object.fromEntries(state.bundle.national.parties.map(p => [p.party, p.vote_mean]));
+  const baseStds = state.bundle.backtest?.calibrated_party_sd || {};
 
   state.simAgg = aggregatePolls(state.polls.polls, state.polls.house_effects, {
-    halfLifeDays: 45,
+    halfLifeDays: 30,
     applyHouseEffects: state.simHouseEffects,
     excludeCIS: state.simExcludeCIS,
-    windowDays: 180,
-    customAdjust: state.simPollDelta
+    windowDays: 90,
+    customAdjust: {}
+  });
+  const refAgg = aggregatePolls(state.polls.polls, state.polls.house_effects, {
+    halfLifeDays: 30,
+    applyHouseEffects: true,
+    excludeCIS: false,
+    windowDays: 90,
+    customAdjust: {}
   });
 
-  const { means } = computeMobilizationAdjustedMeans(state.simAgg.means);
+  const shifted = {};
+  for (const [p, v] of Object.entries(baseMeans)) {
+    const filterShift = (state.simAgg.means[p] != null && refAgg.means[p] != null)
+      ? (state.simAgg.means[p] - refAgg.means[p])
+      : 0;
+    const shock = state.simPollDelta[p] || 0;
+    shifted[p] = Math.max(0.05, v + filterShift + shock);
+  }
+
+  const { means } = computeMobilizationAdjustedMeans(shifted);
   state.simRunId += 1;
   state.simWorker.postMessage({
     runId: state.simRunId,
     iterations: 5000,
     means,
-    stds: state.simAgg.stds,
+    stds: baseStds,
     provinces: state.elections.provinces,
+    base26: state.elections.elections['2026N'],
     base23: state.elections.elections['2023J'],
     base19: state.elections.elections['2019N'],
     pollingErrorScale: 1.0
@@ -686,7 +708,7 @@ function renderExplainView() {
   $('#shap-title').textContent = `SHAP · ${partyLabel(p)}`;
   renderShapChart($('#shap-chart'), b.explainability[p] || [], p);
 
-  const cmp = ['PP', 'PSOE', 'VOX', 'SUMAR', 'PODEMOS'];
+  const cmp = ['PP', 'PSOE', 'VOX', 'FA', 'COMPROMIS'];
   const fMap = new Map();
   for (const cp of cmp) {
     for (const it of (b.explainability[cp] || [])) {
@@ -715,7 +737,7 @@ function renderExplainView() {
     : 'INE ADRH + Censo 2021 · 36.512 secciones (sin microdatos CIS)';
 
   const base = b.voter_profiles._ELECTORADO;
-  const order = ['PP', 'PSOE', 'VOX', 'SUMAR', 'PODEMOS', 'SALF', 'ERC', 'JUNTS', 'BILDU', 'PNV']
+  const order = ['PP', 'PSOE', 'VOX', 'FA', 'COMPROMIS', 'ADELANTE', 'SALF', 'ERC', 'JUNTS', 'BILDU', 'PNV']
     .filter(k => b.voter_profiles[k]);
 
   $('#mrp-profiles-grid').innerHTML = order.map(code => {
@@ -876,7 +898,10 @@ function renderBacktestView() {
     </div>
   `).join('');
 
-  const heRows = Object.entries(state.polls.house_effects).sort((a, b2) => (b2[1].n || 0) - (a[1].n || 0));
+  const heSource = (state.polls.house_effects_29n && Object.keys(state.polls.house_effects_29n).length)
+    ? state.polls.house_effects_29n
+    : state.polls.house_effects;
+  const heRows = Object.entries(heSource).sort((a, b2) => (b2[1].n || 0) - (a[1].n || 0));
   $('#bt-he-tbody').innerHTML = heRows.map(([firm, d]) => `
     <tr>
       <td>${firm}</td>
@@ -884,7 +909,7 @@ function renderBacktestView() {
       <td class="num ${biasClass(d.PP)}">${formatSigned(d.PP, 2, '')}</td>
       <td class="num ${biasClass(d.PSOE)}">${formatSigned(d.PSOE, 2, '')}</td>
       <td class="num ${biasClass(d.VOX)}">${formatSigned(d.VOX, 2, '')}</td>
-      <td class="num ${biasClass(d.SUMAR)}">${formatSigned(d.SUMAR, 2, '')}</td>
+      <td class="num ${biasClass(d.FA ?? d.SUMAR)}">${formatSigned(d.FA ?? d.SUMAR, 2, '')}</td>
     </tr>
   `).join('');
 }

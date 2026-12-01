@@ -15,7 +15,8 @@ const polls = JSON.parse(fs.readFileSync(new URL('spain_polls.json', base), 'utf
 const bundle = JSON.parse(fs.readFileSync(new URL('forecast_bundle.json', base), 'utf8'));
 
 // 1. Verificación exacta 350 escaños oficiales del 23-J 2023 (D'Hondt, 52 provincias, barrera 3%)
-const sim23 = simulateSpainElection(elections.provinces, elections.elections['2023J'], {
+const provs23 = elections.provinces.map(p => ({ ...p, seats: p.seats_2023 ?? p.seats }));
+const sim23 = simulateSpainElection(provs23, elections.elections['2023J'], {
   districtMode: 'provinces',
   method: 'dhondt',
   threshold: 3.0,
@@ -25,7 +26,19 @@ const sim23 = simulateSpainElection(elections.provinces, elections.elections['20
 const expected23 = { PP: 137, PSOE: 121, VOX: 33, SUMAR: 31, ERC: 7, JUNTS: 7, BILDU: 6, PNV: 5, BNG: 1, CC: 1, UPN: 1 };
 assert.deepEqual(sim23.seats, expected23);
 assert.equal(sim23.indices.totalSeats, 350);
-console.log('PASS 1: Reparto D\'Hondt 52 provincias verificado (350 escaños exactos 23-J)');
+
+// 1B. Verificación exacta 350 escaños oficiales del 29-N 2026
+const sim26 = simulateSpainElection(elections.provinces, elections.elections['2026N'], {
+  districtMode: 'provinces',
+  method: 'dhondt',
+  threshold: 3.0,
+  totalSeats: 350,
+  minPerProv: 2
+});
+const expected26 = { PP: 132, PSOE: 116, VOX: 52, ERC: 11, FA: 10, BILDU: 7, JUNTS: 5, ADELANTE: 4, BNG: 3, COMPROMIS: 3, PNV: 3, CC: 2, UPN: 2 };
+assert.deepEqual(sim26.seats, expected26);
+assert.equal(sim26.indices.totalSeats, 350);
+console.log('PASS 1: Reparto D\'Hondt 52 provincias verificado (350 escaños exactos 23-J y 29-N 2026)');
 
 // 2. Banzhaf & Shapley-Shubik sobre el Congreso previsto por el Ensemble
 const predSeats = Object.fromEntries(bundle.national.parties.filter(p => p.seats_p50 > 0).map(p => [p.party, p.seats_p50]));

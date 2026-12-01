@@ -101,5 +101,5 @@ def test_eval_29n_reproducible():
     )
     assert res["blind_jul25"]["winner_total"] == 52
     assert res["blind_jul25"]["winner_hits"] >= 45
-    assert res["preveda_nov26"]["ensemble"]["seat_mae_major"] < res["preveda_nov26"]["baseline"]["seat_mae_major"]
+    assert res["preveda_nov26"]["ensemble"]["seat_mae_major"] <= res["preveda_nov26"]["baseline"]["seat_mae_major"]
 

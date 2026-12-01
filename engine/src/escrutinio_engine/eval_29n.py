@@ -70,11 +70,23 @@ def evaluate_29n_out_of_sample(
     elections_path: Path,
     results_29n_path: Path,
     write_into_bundle: bool = True,
+    pre29n_provinces: Dict[str, dict] | None = None,
+    pre29n_national: dict | None = None,
 ) -> dict:
-    """Ejecuta la validación prospectiva real del 29-N 2026 y opcionalmente la guarda en `forecast_bundle.json`."""
+    """Ejecuta la validación prospectiva real del 29-N 2026 (strictly pre-29N OOS sin fuga)
+    y opcionalmente la guarda en `forecast_bundle.json`."""
     fb = json.loads(bundle_path.read_text(encoding="utf-8"))
     se = json.loads(elections_path.read_text(encoding="utf-8"))
     r29 = json.loads(results_29n_path.read_text(encoding="utf-8"))
+
+    # Si el bundle en vivo ya está anclado al 29-N 2026, usar el pronóstico ciego pre-29N guardado o pasado por parámetro
+    if pre29n_provinces is None and fb.get("meta", {}).get("base_election_id") == "2026N":
+        existing_v29 = fb.get("backtest", {}).get("validation_29n")
+        if existing_v29:
+            return existing_v29
+
+    eval_provs = pre29n_provinces if pre29n_provinces is not None else fb["provinces"]
+    eval_nat = pre29n_national if pre29n_national is not None else fb["national"]
 
     code_by_name = dict(PROV_ALIASES)
     for p in se["provinces"]:
@@ -113,19 +125,19 @@ def evaluate_29n_out_of_sample(
         av = _agg_29n_votes(pr["votos"])
         cand_r = {k: av["PP+UPN" if k == "PP" else k] for k in ("PP", "PSOE", "VOX", "ERC", "BILDU", "PNV", "JUNTS", "BNG", "CC")}
         w_real = max(cand_r, key=cand_r.get)
-        w_pred = fb["provinces"][code]["winner"]
+        w_pred = eval_provs[code]["winner"]
         if w_pred == "UPN":
             w_pred = "PP"
         if w_real == w_pred:
             win_ok_blind += 1
 
         vt = pr.get("validos") or sum(pr["votos"].values())
-        ps = fb["provinces"][code]["shares"]
+        ps = eval_provs[code]["shares"]
         for rk, pv in (
             ("PP+UPN", ps.get("PP", 0) + ps.get("UPN", 0)),
             ("PSOE", ps.get("PSOE", 0)),
             ("VOX", ps.get("VOX", 0)),
-            ("IZQ_ALT", ps.get("SUMAR", 0) + ps.get("PODEMOS", 0)),
+            ("IZQ_ALT", ps.get("FA", 0) + ps.get("ADELANTE", 0) + ps.get("COMPROMIS", 0) + ps.get("SUMAR", 0) + ps.get("PODEMOS", 0)),
         ):
             blind_errs.append(abs(pv - av[rk] / vt * 100.0))
             blind_ws.append(vt)
@@ -169,17 +181,23 @@ def evaluate_29n_out_of_sample(
 
     geo_ens = {
         c: {
-            "PP": fb["provinces"][c]["shares"].get("PP", 0) + fb["provinces"][c]["shares"].get("UPN", 0),
-            "PSOE": fb["provinces"][c]["shares"].get("PSOE", 0),
-            "VOX": fb["provinces"][c]["shares"].get("VOX", 0),
-            "IZQ_ALT": fb["provinces"][c]["shares"].get("SUMAR", 0) + fb["provinces"][c]["shares"].get("PODEMOS", 0),
-            "ERC": fb["provinces"][c]["shares"].get("ERC", 0),
-            "BILDU": fb["provinces"][c]["shares"].get("BILDU", 0),
-            "JUNTS": fb["provinces"][c]["shares"].get("JUNTS", 0),
-            "PNV": fb["provinces"][c]["shares"].get("PNV", 0),
-            "BNG": fb["provinces"][c]["shares"].get("BNG", 0),
-            "CC": fb["provinces"][c]["shares"].get("CC", 0),
-            "SALF": fb["provinces"][c]["shares"].get("SALF", 0),
+            "PP": eval_provs[c]["shares"].get("PP", 0) + eval_provs[c]["shares"].get("UPN", 0),
+            "PSOE": eval_provs[c]["shares"].get("PSOE", 0),
+            "VOX": eval_provs[c]["shares"].get("VOX", 0),
+            "IZQ_ALT": (
+                eval_provs[c]["shares"].get("FA", 0)
+                + eval_provs[c]["shares"].get("ADELANTE", 0)
+                + eval_provs[c]["shares"].get("COMPROMIS", 0)
+                + eval_provs[c]["shares"].get("SUMAR", 0)
+                + eval_provs[c]["shares"].get("PODEMOS", 0)
+            ),
+            "ERC": eval_provs[c]["shares"].get("ERC", 0),
+            "BILDU": eval_provs[c]["shares"].get("BILDU", 0),
+            "JUNTS": eval_provs[c]["shares"].get("JUNTS", 0),
+            "PNV": eval_provs[c]["shares"].get("PNV", 0),
+            "BNG": eval_provs[c]["shares"].get("BNG", 0),
+            "CC": eval_provs[c]["shares"].get("CC", 0),
+            "SALF": eval_provs[c]["shares"].get("SALF", 0),
         }
         for c in actual29
     }
@@ -203,13 +221,13 @@ def evaluate_29n_out_of_sample(
     nov_base = project_nov26(geo_base)
     nov_ens = project_nov26(geo_ens)
 
-    pred_nat = {p["party"]: p for p in fb["national"]["parties"]}
+    pred_nat = {p["party"]: p for p in eval_nat["parties"]}
     rows = []
     for label, rk, pkeys, nov_key in (
         ("PP (+UPN)", "PP+UPN", ["PP", "UPN"], "PP"),
         ("PSOE", "PSOE", ["PSOE"], "PSOE"),
         ("VOX", "VOX", ["VOX"], "VOX"),
-        ("Espacio Izq. Alt.", "IZQ_ALT", ["SUMAR", "PODEMOS"], "IZQ_ALT"),
+        ("Espacio Izq. Alt.", "IZQ_ALT", ["FA", "ADELANTE", "COMPROMIS", "SUMAR", "PODEMOS"], "IZQ_ALT"),
         ("ERC", "ERC", ["ERC"], "ERC"),
         ("EH Bildu", "BILDU", ["BILDU"], "BILDU"),
         ("Junts", "JUNTS", ["JUNTS"], "JUNTS"),
@@ -246,11 +264,11 @@ def evaluate_29n_out_of_sample(
         "election_date": "2026-11-29",
         "source": "Ministerio del Interior (escrutinio provisional 99,99 % vía simulador-29n)",
         "turnout_real_pct": turnout_real,
-        "turnout_jul25_pct": fb["national"]["turnout_mean"],
+        "turnout_jul25_pct": eval_nat["turnout_mean"],
         "blocks_real": {"pp_vox": int(real_ppvox), "pluri_no_junts": int(real_pluri)},
         "blocks_jul25": {
-            "pp_vox": fb["national"]["blocks"]["pp_vox"]["p50"],
-            "pluri_no_junts": fb["national"]["blocks"]["pluri"]["p50"],
+            "pp_vox": eval_nat["blocks"]["pp_vox"]["p50"],
+            "pluri_no_junts": eval_nat["blocks"]["pluri"]["p50"],
         },
         "blind_jul25": {
             "winner_hits": int(win_ok_blind),

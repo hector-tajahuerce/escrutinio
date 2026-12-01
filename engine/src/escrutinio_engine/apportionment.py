@@ -21,6 +21,13 @@ OFFICIAL_SEATS_2019: Dict[str, int] = {
     "46": 15, # Valencia tenía 15 (16 en 2023)
 }
 
+# Escaños oficiales en 29-N 2026 (art. 162 LOREG: Madrid +1 -> 38, Cádiz -1 -> 8)
+OFFICIAL_SEATS_2026: Dict[str, int] = {
+    **OFFICIAL_SEATS_2023,
+    "11": 8,  # Cádiz: 9 -> 8
+    "28": 38, # Madrid: 37 -> 38
+}
+
 
 def dhondt_district(
     votes: Mapping[str, float],

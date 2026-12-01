@@ -150,10 +150,12 @@ def run_correlated_monte_carlo(
                 delta += 0.14 * block_swing - 0.15 * right_shift
             elif p == "PSOE":
                 delta -= 0.65 * block_swing - 0.45 * left_shift
-            elif p == "SUMAR":
+            elif p in ("SUMAR", "FA"):
                 delta -= 0.22 * block_swing + 0.30 * left_shift
+            elif p in ("ADELANTE", "COMPROMIS"):
+                delta -= 0.08 * block_swing + 0.14 * left_shift
             elif p == "PODEMOS":
-                delta -= 0.18 * block_swing + 0.22 * left_shift
+                delta -= 0.12 * block_swing + 0.16 * left_shift
             sim_nat[j] = max(0.03, nat_sh[j] + delta)
 
         s_tot = float(sim_nat.sum())
@@ -219,7 +221,7 @@ def run_correlated_monte_carlo(
     s_pp = col("PP")
     s_psoe = col("PSOE")
     s_vox = col("VOX")
-    s_sum = col("SUMAR")
+    s_sum = col("SUMAR") + col("FA") + col("ADELANTE") + col("COMPROMIS")
     s_pod = col("PODEMOS")
     s_salf = col("SALF")
     s_erc = col("ERC")
@@ -227,6 +229,7 @@ def run_correlated_monte_carlo(
     s_bildu = col("BILDU")
     s_pnv = col("PNV")
     s_bng = col("BNG")
+    s_upn = col("UPN")
 
     pp_vox = s_pp + s_vox
     pluri_no_junts = s_psoe + s_sum + s_pod + s_erc + s_bildu + s_pnv + s_bng

@@ -1,6 +1,6 @@
-# ESCRUTINIO · Software algorítmico de predicción electoral para España (v2.0)
+# ESCRUTINIO · Software algorítmico de predicción electoral para España (v2.1 · base 29-N 2026)
 
-**Escrutinio** es un motor algorítmico de predicción electoral en Python (`/engine`) entrenado sobre **5 convocatorias generales completas a nivel sección censal (`2015-D`..`2023-J`, 181.748 secciones)**, 21 variables socioeconómicas del INE y 2.713 encuestas, acompañado de un terminal analítico estático (`/web`) desplegado en GitHub Pages.
+**Escrutinio** es un motor algorítmico de predicción electoral en Python (`/engine`) entrenado sobre **5 convocatorias generales completas a nivel sección censal (`2015-D`..`2023-J`, 181.748 secciones)**, actualizado a la **nueva base del 29-N 2026** (52 provincias desagregadas en espacio Log-Odds sobre las 36.512 secciones censales, reparto LOREG 2026 con Madrid 38 y Cádiz 8), 21 variables socioeconómicas del INE y **3.060 encuestas reales** (2.379 históricas 2011–2023 + 681 del ciclo 2023–2026 hasta el 29-N), con terminal analítico oscuro grafito (`/web`) desplegado en GitHub Pages.
 
 - **Aplicación en vivo:** [hector-tajahuerce.github.io/escrutinio-espana](https://hector-tajahuerce.github.io/escrutinio-espana/)
 

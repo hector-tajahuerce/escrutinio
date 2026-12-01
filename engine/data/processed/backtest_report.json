@@ -2,8 +2,8 @@
   "protocol": "leave-one-election-out temporal estricto (2015-D..2023-J · cero fuga futura)",
   "ensemble_weights": {
     "structural": 0.1,
-    "mrp": 0.6608,
-    "ml": 0.2392
+    "mrp": 0.6613,
+    "ml": 0.2387
   },
   "summary": {
     "baseline": {
@@ -36,7 +36,7 @@
       "province_mae_pp": 2.042,
       "seat_mae_major": 5.8,
       "seat_misallocated_avg": 17.3,
-      "ci90_coverage_pct": 88.6
+      "ci90_coverage_pct": 88.5
     },
     "ensemble": {
       "section_mae_pp": 2.76,
@@ -142,10 +142,10 @@
         "ml": {
           "section_mae_pp": 2.984,
           "section_rmse_pp": 3.931,
-          "province_mae_pp": 2.192,
+          "province_mae_pp": 2.194,
           "seat_mae_major": 8.0,
           "seat_misallocated": 23,
-          "ci90_coverage_pct": 84.2,
+          "ci90_coverage_pct": 83.8,
           "pred_seats": {
             "PSOE": 119,
             "PP": 79,
@@ -500,12 +500,15 @@
     "PP": 1.952,
     "PSOE": 1.971,
     "VOX": 1.801,
+    "FA": 0.95,
     "SUMAR": 1.2,
-    "PODEMOS": 1.1,
-    "SALF": 0.9,
-    "ERC": 0.46,
+    "ADELANTE": 0.45,
+    "COMPROMIS": 0.35,
+    "PODEMOS": 0.4,
+    "SALF": 0.65,
+    "ERC": 0.47,
     "JUNTS": 0.449,
-    "BILDU": 0.237,
+    "BILDU": 0.247,
     "PNV": 0.226,
     "BNG": 0.326,
     "CC": 0.171,
@@ -521,24 +524,24 @@
       "pluri_no_junts": 157
     },
     "blocks_jul25": {
-      "pp_vox": 194,
-      "pluri_no_junts": 147
+      "pp_vox": 195,
+      "pluri_no_junts": 146
     },
     "blind_jul25": {
       "winner_hits": 48,
       "winner_total": 52,
-      "province_mae_pp": 2.27
+      "province_mae_pp": 2.47
     },
     "preveda_nov26": {
       "ensemble": {
-        "province_mae_pp": 2.67,
+        "province_mae_pp": 2.87,
         "winner_hits": 47,
-        "seat_mae_major": 4.75,
+        "seat_mae_major": 5.25,
         "seats": {
-          "PP": 129,
-          "PSOE": 115,
-          "VOX": 63,
-          "IZQ_ALT": 15,
+          "PP": 128,
+          "PSOE": 116,
+          "VOX": 64,
+          "IZQ_ALT": 14,
           "ERC": 11,
           "BILDU": 7,
           "JUNTS": 4,
@@ -574,15 +577,15 @@
         "jul25_pct": 32.4,
         "jul25_vote_ci": [
           29.4,
-          35.3
+          35.2
         ],
-        "jul25_seats": 141,
+        "jul25_seats": 142,
         "jul25_seats_ci": [
-          127,
-          154
+          128,
+          155
         ],
         "in_vote_ci90": true,
-        "nov26_ens_seats": 129,
+        "nov26_ens_seats": 128,
         "nov26_base_seats": 127
       },
       {
@@ -590,18 +593,18 @@
         "code": "PSOE",
         "real_pct": 28.88,
         "real_seats": 116,
-        "jul25_pct": 27.8,
+        "jul25_pct": 27.9,
         "jul25_vote_ci": [
           25.2,
-          30.4
+          30.5
         ],
-        "jul25_seats": 115,
+        "jul25_seats": 116,
         "jul25_seats_ci": [
-          102,
-          129
+          103,
+          130
         ],
         "in_vote_ci90": true,
-        "nov26_ens_seats": 115,
+        "nov26_ens_seats": 116,
         "nov26_base_seats": 114
       },
       {
@@ -620,26 +623,26 @@
           66
         ],
         "in_vote_ci90": true,
-        "nov26_ens_seats": 63,
+        "nov26_ens_seats": 64,
         "nov26_base_seats": 63
       },
       {
         "label": "Espacio Izq. Alt.",
-        "code": "SUMAR",
+        "code": "FA",
         "real_pct": 8.71,
         "real_seats": 17,
         "jul25_pct": 10.3,
         "jul25_vote_ci": [
-          7.2,
-          13.3
+          8.1,
+          12.4
         ],
-        "jul25_seats": 11,
+        "jul25_seats": 8,
         "jul25_seats_ci": [
           6,
-          19
+          16
         ],
         "in_vote_ci90": true,
-        "nov26_ens_seats": 15,
+        "nov26_ens_seats": 14,
         "nov26_base_seats": 18
       },
       {
@@ -649,12 +652,12 @@
         "real_seats": 11,
         "jul25_pct": 1.9,
         "jul25_vote_ci": [
-          1.3,
+          1.2,
           2.4
         ],
         "jul25_seats": 7,
         "jul25_seats_ci": [
-          5,
+          4,
           9
         ],
         "in_vote_ci90": false,
@@ -728,7 +731,7 @@
           0.2,
           1.0
         ],
-        "jul25_seats": 2,
+        "jul25_seats": 1,
         "jul25_seats_ci": [
           0,
           2

@@ -7,7 +7,10 @@ export const PARTIES = {
   PP:      { name: 'PP',            full: 'Partido Popular',                   color: '#3b8eea', lr: 7.4, terr: 2.3, block: 'derecha' },
   PSOE:    { name: 'PSOE',          full: 'Partido Socialista Obrero Español', color: '#e0484d', lr: 3.8, terr: 4.9, block: 'izquierda' },
   VOX:     { name: 'VOX',           full: 'Vox',                               color: '#6cb83e', lr: 9.2, terr: 1.0, block: 'derecha' },
-  SUMAR:   { name: 'Sumar',         full: 'Movimiento Sumar / Confluencias',   color: '#e04684', lr: 2.2, terr: 6.4, block: 'izquierda' },
+  FA:      { name: 'Frente Amplio', full: 'Frente Amplio',                     color: '#e04684', lr: 2.1, terr: 6.5, block: 'izquierda' },
+  COMPROMIS:{ name: 'Compromís',    full: 'Compromís-EUPV-Podem',              color: '#f08c24', lr: 2.4, terr: 7.4, block: 'izquierda' },
+  ADELANTE:{ name: 'Adelante',      full: 'Adelante Andalucía',                color: '#2fb878', lr: 1.9, terr: 7.2, block: 'izquierda' },
+  SUMAR:   { name: 'Sumar / FA',    full: 'Movimiento Sumar / Frente Amplio',  color: '#e04684', lr: 2.2, terr: 6.4, block: 'izquierda' },
   PODEMOS: { name: 'Podemos',       full: 'Podemos',                           color: '#9a6be0', lr: 1.8, terr: 6.8, block: 'izquierda' },
   UP:      { name: 'Unidas Podemos',full: 'Unidas Podemos',                    color: '#9a6be0', lr: 2.0, terr: 6.7, block: 'izquierda' },
   CS:      { name: 'Ciudadanos',    full: 'Ciudadanos',                        color: '#eb8234', lr: 6.3, terr: 2.4, block: 'derecha' },
@@ -85,11 +88,11 @@ export const SOCIO_METRICS = {
 };
 
 export const MAJOR_PARTIES_POLL = [
-  'PP', 'PSOE', 'VOX', 'SUMAR', 'PODEMOS', 'SALF',
+  'PP', 'PSOE', 'VOX', 'FA', 'COMPROMIS', 'ADELANTE', 'SUMAR', 'PODEMOS', 'SALF',
   'ERC', 'JUNTS', 'BILDU', 'PNV', 'BNG', 'CC', 'UPN'
 ];
 
-export const REGIONAL_PARTIES = new Set(['ERC', 'JUNTS', 'BILDU', 'PNV', 'BNG', 'CC', 'UPN', 'CUP', 'TE', 'PRC', 'NA+']);
+export const REGIONAL_PARTIES = new Set(['ERC', 'JUNTS', 'BILDU', 'PNV', 'BNG', 'CC', 'UPN', 'COMPROMIS', 'ADELANTE', 'CUP', 'TE', 'PRC', 'NA+']);
 
 export const CCAA_SHORT = {
   'Andalucía': 'Andalucía',
