@@ -10,6 +10,7 @@ from escrutinio_engine.connectors.interior import align_sections_crosswalk
 from escrutinio_engine.eval_29n import evaluate_29n_out_of_sample
 from escrutinio_engine.lineage import PartyLineage
 from escrutinio_engine.models.ensemble import optimize_ensemble_weights
+from escrutinio_engine.models.features import solve_logit_shift
 from escrutinio_engine.models.turnout import TurnoutStageModel
 
 ENGINE_DIR = Path(__file__).resolve().parents[1]
@@ -79,6 +80,15 @@ def test_ensemble_optimizer_prefers_better_model():
     assert abs(sum(weights.values()) - 1.0) < 1e-3
     assert weights["structural"] > weights["mrp"]
     assert weights["structural"] > weights["ml"]
+
+
+def test_solve_logit_shift_preserves_target_mean_and_bounds():
+    prior = np.array([5.0, 20.0, 50.0, 80.0])
+    w = np.array([1000.0, 2000.0, 2000.0, 1000.0])
+    mask = np.ones(4, dtype=bool)
+    shifted = solve_logit_shift(prior, w, target_nat_pct=45.0, mask=mask)
+    assert np.all(shifted > 0.0) and np.all(shifted < 95.0)
+    assert abs(float(np.dot(shifted, w) / w.sum()) - 45.0) < 0.05
 
 
 def test_eval_29n_reproducible():

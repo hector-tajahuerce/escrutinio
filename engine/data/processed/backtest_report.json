@@ -1,45 +1,50 @@
 {
-  "protocol": "leave-one-election-out temporal estricto (sin fuga futura en encuestas ni INE)",
+  "protocol": "leave-one-election-out temporal estricto (2015-D..2023-J · cero fuga futura)",
   "ensemble_weights": {
-    "structural": 0.3633,
-    "mrp": 0.2521,
-    "ml": 0.3846
+    "structural": 0.1,
+    "mrp": 0.6608,
+    "ml": 0.2392
   },
   "summary": {
     "baseline": {
-      "section_mae_pp": 3.087,
-      "province_mae_pp": 2.446,
-      "seat_mae_major": 8.42,
-      "seat_misallocated_avg": 24.0,
-      "ci90_coverage_pct": 91.0
+      "section_mae_pp": 2.979,
+      "section_rmse_pp": 4.065,
+      "province_mae_pp": 2.258,
+      "seat_mae_major": 6.82,
+      "seat_misallocated_avg": 19.7,
+      "ci90_coverage_pct": 84.5
     },
     "structural": {
-      "section_mae_pp": 3.073,
-      "province_mae_pp": 2.405,
-      "seat_mae_major": 8.0,
-      "seat_misallocated_avg": 23.7,
-      "ci90_coverage_pct": 90.8
+      "section_mae_pp": 2.874,
+      "section_rmse_pp": 3.843,
+      "province_mae_pp": 2.13,
+      "seat_mae_major": 5.77,
+      "seat_misallocated_avg": 17.3,
+      "ci90_coverage_pct": 87.9
     },
     "mrp": {
-      "section_mae_pp": 3.14,
-      "province_mae_pp": 2.49,
-      "seat_mae_major": 7.88,
-      "seat_misallocated_avg": 23.0,
-      "ci90_coverage_pct": 89.7
+      "section_mae_pp": 2.772,
+      "section_rmse_pp": 3.751,
+      "province_mae_pp": 2.026,
+      "seat_mae_major": 6.3,
+      "seat_misallocated_avg": 18.7,
+      "ci90_coverage_pct": 89.6
     },
     "ml": {
-      "section_mae_pp": 3.056,
-      "province_mae_pp": 2.39,
-      "seat_mae_major": 7.83,
-      "seat_misallocated_avg": 23.0,
-      "ci90_coverage_pct": 90.8
+      "section_mae_pp": 2.803,
+      "section_rmse_pp": 3.782,
+      "province_mae_pp": 2.042,
+      "seat_mae_major": 5.8,
+      "seat_misallocated_avg": 17.3,
+      "ci90_coverage_pct": 88.6
     },
     "ensemble": {
-      "section_mae_pp": 3.039,
-      "province_mae_pp": 2.401,
-      "seat_mae_major": 8.13,
-      "seat_misallocated_avg": 23.7,
-      "ci90_coverage_pct": 91.2
+      "section_mae_pp": 2.76,
+      "section_rmse_pp": 3.735,
+      "province_mae_pp": 2.032,
+      "seat_mae_major": 6.2,
+      "seat_misallocated_avg": 18.3,
+      "ci90_coverage_pct": 89.1
     }
   },
   "folds": [
@@ -47,21 +52,22 @@
       "election_id": "2019A",
       "date": "2019-04-28",
       "n_sections": 36369,
-      "n_polls_used": 150,
-      "turnout_mae_pp": 6.65,
+      "n_polls_used": 111,
+      "turnout_mae_pp": 7.67,
       "models": {
         "baseline": {
-          "section_mae_pp": 3.207,
-          "province_mae_pp": 2.343,
+          "section_mae_pp": 3.162,
+          "section_rmse_pp": 4.119,
+          "province_mae_pp": 2.332,
           "seat_mae_major": 6.8,
           "seat_misallocated": 20,
-          "ci90_coverage_pct": 89.6,
+          "ci90_coverage_pct": 86.5,
           "pred_seats": {
-            "PSOE": 121,
-            "PP": 78,
-            "CS": 51,
+            "PSOE": 124,
+            "PP": 77,
+            "CS": 48,
             "UP": 38,
-            "VOX": 33,
+            "VOX": 34,
             "ERC": 14,
             "PNV": 6,
             "JUNTS": 5
@@ -78,17 +84,18 @@
           }
         },
         "structural": {
-          "section_mae_pp": 3.213,
-          "province_mae_pp": 2.332,
-          "seat_mae_major": 6.8,
-          "seat_misallocated": 20,
-          "ci90_coverage_pct": 89.6,
+          "section_mae_pp": 3.0,
+          "section_rmse_pp": 3.932,
+          "province_mae_pp": 2.239,
+          "seat_mae_major": 8.2,
+          "seat_misallocated": 24,
+          "ci90_coverage_pct": 85.0,
           "pred_seats": {
-            "PSOE": 122,
-            "PP": 78,
-            "CS": 51,
-            "UP": 37,
-            "VOX": 33,
+            "PSOE": 120,
+            "PP": 79,
+            "CS": 47,
+            "UP": 40,
+            "VOX": 36,
             "ERC": 14,
             "PNV": 6,
             "JUNTS": 5
@@ -105,17 +112,18 @@
           }
         },
         "mrp": {
-          "section_mae_pp": 3.204,
-          "province_mae_pp": 2.356,
-          "seat_mae_major": 6.8,
-          "seat_misallocated": 20,
-          "ci90_coverage_pct": 89.2,
+          "section_mae_pp": 2.977,
+          "section_rmse_pp": 3.906,
+          "province_mae_pp": 2.17,
+          "seat_mae_major": 8.4,
+          "seat_misallocated": 24,
+          "ci90_coverage_pct": 85.8,
           "pred_seats": {
             "PSOE": 120,
             "PP": 79,
-            "CS": 52,
+            "CS": 48,
             "UP": 38,
-            "VOX": 32,
+            "VOX": 36,
             "ERC": 14,
             "PNV": 6,
             "JUNTS": 5
@@ -132,17 +140,18 @@
           }
         },
         "ml": {
-          "section_mae_pp": 3.213,
-          "province_mae_pp": 2.332,
-          "seat_mae_major": 6.8,
-          "seat_misallocated": 20,
-          "ci90_coverage_pct": 89.6,
+          "section_mae_pp": 2.984,
+          "section_rmse_pp": 3.931,
+          "province_mae_pp": 2.192,
+          "seat_mae_major": 8.0,
+          "seat_misallocated": 23,
+          "ci90_coverage_pct": 84.2,
           "pred_seats": {
-            "PSOE": 122,
-            "PP": 78,
-            "CS": 51,
-            "UP": 37,
-            "VOX": 33,
+            "PSOE": 119,
+            "PP": 79,
+            "CS": 47,
+            "UP": 41,
+            "VOX": 35,
             "ERC": 14,
             "PNV": 6,
             "JUNTS": 5
@@ -159,17 +168,18 @@
           }
         },
         "ensemble": {
-          "section_mae_pp": 3.193,
-          "province_mae_pp": 2.338,
-          "seat_mae_major": 6.4,
-          "seat_misallocated": 19,
-          "ci90_coverage_pct": 89.6,
+          "section_mae_pp": 2.966,
+          "section_rmse_pp": 3.897,
+          "province_mae_pp": 2.179,
+          "seat_mae_major": 8.4,
+          "seat_misallocated": 24,
+          "ci90_coverage_pct": 85.0,
           "pred_seats": {
-            "PSOE": 122,
-            "PP": 77,
-            "CS": 51,
-            "UP": 38,
-            "VOX": 33,
+            "PSOE": 120,
+            "PP": 79,
+            "CS": 47,
+            "UP": 39,
+            "VOX": 36,
             "ERC": 14,
             "PNV": 6,
             "JUNTS": 5
@@ -191,22 +201,23 @@
       "election_id": "2019N",
       "date": "2019-11-10",
       "n_sections": 36354,
-      "n_polls_used": 158,
-      "turnout_mae_pp": 4.12,
+      "n_polls_used": 129,
+      "turnout_mae_pp": 3.02,
       "models": {
         "baseline": {
-          "section_mae_pp": 2.551,
-          "province_mae_pp": 2.292,
-          "seat_mae_major": 10.2,
-          "seat_misallocated": 31,
-          "ci90_coverage_pct": 93.5,
+          "section_mae_pp": 2.344,
+          "section_rmse_pp": 3.205,
+          "province_mae_pp": 1.894,
+          "seat_mae_major": 6.4,
+          "seat_misallocated": 21,
+          "ci90_coverage_pct": 77.7,
           "pred_seats": {
-            "PSOE": 139,
-            "PP": 75,
-            "VOX": 44,
-            "UP": 32,
-            "ERC": 17,
-            "CS": 17,
+            "PSOE": 124,
+            "PP": 91,
+            "UP": 37,
+            "VOX": 37,
+            "CS": 19,
+            "ERC": 16,
             "PNV": 7,
             "JUNTS": 7
           },
@@ -222,18 +233,19 @@
           }
         },
         "structural": {
-          "section_mae_pp": 2.648,
-          "province_mae_pp": 2.372,
-          "seat_mae_major": 11.2,
-          "seat_misallocated": 35,
-          "ci90_coverage_pct": 91.9,
+          "section_mae_pp": 2.115,
+          "section_rmse_pp": 2.75,
+          "province_mae_pp": 1.537,
+          "seat_mae_major": 4.6,
+          "seat_misallocated": 17,
+          "ci90_coverage_pct": 92.3,
           "pred_seats": {
-            "PSOE": 140,
-            "PP": 75,
-            "VOX": 45,
-            "UP": 30,
-            "CS": 20,
-            "ERC": 17,
+            "PSOE": 125,
+            "PP": 87,
+            "VOX": 44,
+            "UP": 38,
+            "ERC": 16,
+            "CS": 15,
             "PNV": 7,
             "JUNTS": 7
           },
@@ -249,18 +261,19 @@
           }
         },
         "mrp": {
-          "section_mae_pp": 2.612,
-          "province_mae_pp": 2.283,
-          "seat_mae_major": 9.6,
-          "seat_misallocated": 30,
-          "ci90_coverage_pct": 93.5,
+          "section_mae_pp": 2.093,
+          "section_rmse_pp": 2.769,
+          "province_mae_pp": 1.573,
+          "seat_mae_major": 5.0,
+          "seat_misallocated": 18,
+          "ci90_coverage_pct": 93.1,
           "pred_seats": {
-            "PSOE": 138,
-            "PP": 77,
-            "VOX": 44,
-            "UP": 32,
-            "ERC": 17,
-            "CS": 17,
+            "PSOE": 126,
+            "PP": 91,
+            "VOX": 41,
+            "UP": 37,
+            "ERC": 16,
+            "CS": 14,
             "PNV": 7,
             "JUNTS": 7
           },
@@ -276,18 +289,19 @@
           }
         },
         "ml": {
-          "section_mae_pp": 2.619,
-          "province_mae_pp": 2.363,
-          "seat_mae_major": 10.2,
-          "seat_misallocated": 32,
-          "ci90_coverage_pct": 92.3,
+          "section_mae_pp": 2.212,
+          "section_rmse_pp": 2.912,
+          "province_mae_pp": 1.6,
+          "seat_mae_major": 4.4,
+          "seat_misallocated": 16,
+          "ci90_coverage_pct": 93.1,
           "pred_seats": {
-            "PSOE": 140,
-            "PP": 78,
+            "PSOE": 125,
+            "PP": 88,
             "VOX": 44,
-            "UP": 30,
-            "ERC": 17,
-            "CS": 17,
+            "UP": 39,
+            "ERC": 15,
+            "CS": 14,
             "PNV": 7,
             "JUNTS": 7
           },
@@ -303,18 +317,19 @@
           }
         },
         "ensemble": {
-          "section_mae_pp": 2.58,
-          "province_mae_pp": 2.321,
-          "seat_mae_major": 11.0,
-          "seat_misallocated": 34,
-          "ci90_coverage_pct": 94.2,
+          "section_mae_pp": 2.066,
+          "section_rmse_pp": 2.738,
+          "province_mae_pp": 1.559,
+          "seat_mae_major": 5.2,
+          "seat_misallocated": 18,
+          "ci90_coverage_pct": 93.5,
           "pred_seats": {
-            "PSOE": 140,
-            "PP": 75,
-            "VOX": 45,
-            "UP": 30,
-            "CS": 19,
-            "ERC": 17,
+            "PSOE": 126,
+            "PP": 90,
+            "VOX": 41,
+            "UP": 38,
+            "ERC": 15,
+            "CS": 15,
             "PNV": 7,
             "JUNTS": 7
           },
@@ -335,22 +350,23 @@
       "election_id": "2023J",
       "date": "2023-07-23",
       "n_sections": 36512,
-      "n_polls_used": 247,
-      "turnout_mae_pp": 4.35,
+      "n_polls_used": 189,
+      "turnout_mae_pp": 4.33,
       "models": {
         "baseline": {
-          "section_mae_pp": 3.504,
-          "province_mae_pp": 2.704,
-          "seat_mae_major": 8.25,
-          "seat_misallocated": 21,
-          "ci90_coverage_pct": 89.9,
+          "section_mae_pp": 3.432,
+          "section_rmse_pp": 4.87,
+          "province_mae_pp": 2.547,
+          "seat_mae_major": 7.25,
+          "seat_misallocated": 18,
+          "ci90_coverage_pct": 89.4,
           "pred_seats": {
-            "PP": 126,
-            "PSOE": 112,
-            "VOX": 42,
+            "PP": 136,
+            "PSOE": 105,
+            "VOX": 41,
             "SUMAR": 35,
-            "ERC": 10,
-            "JUNTS": 10,
+            "JUNTS": 11,
+            "ERC": 8,
             "PNV": 6,
             "BILDU": 6
           },
@@ -366,20 +382,21 @@
           }
         },
         "structural": {
-          "section_mae_pp": 3.359,
-          "province_mae_pp": 2.512,
-          "seat_mae_major": 6.0,
-          "seat_misallocated": 16,
-          "ci90_coverage_pct": 90.9,
+          "section_mae_pp": 3.506,
+          "section_rmse_pp": 4.848,
+          "province_mae_pp": 2.615,
+          "seat_mae_major": 4.5,
+          "seat_misallocated": 11,
+          "ci90_coverage_pct": 86.5,
           "pred_seats": {
-            "PP": 129,
-            "PSOE": 114,
-            "VOX": 40,
-            "SUMAR": 33,
-            "ERC": 10,
-            "JUNTS": 9,
-            "PNV": 6,
-            "BILDU": 6
+            "PP": 140,
+            "PSOE": 111,
+            "VOX": 37,
+            "SUMAR": 32,
+            "ERC": 8,
+            "JUNTS": 8,
+            "BILDU": 6,
+            "PNV": 5
           },
           "actual_seats": {
             "PP": 137,
@@ -393,18 +410,19 @@
           }
         },
         "mrp": {
-          "section_mae_pp": 3.604,
-          "province_mae_pp": 2.831,
-          "seat_mae_major": 7.25,
-          "seat_misallocated": 19,
-          "ci90_coverage_pct": 86.5,
+          "section_mae_pp": 3.246,
+          "section_rmse_pp": 4.578,
+          "province_mae_pp": 2.334,
+          "seat_mae_major": 5.5,
+          "seat_misallocated": 14,
+          "ci90_coverage_pct": 89.9,
           "pred_seats": {
-            "PP": 126,
-            "PSOE": 114,
-            "VOX": 42,
+            "PP": 138,
+            "PSOE": 109,
+            "VOX": 40,
             "SUMAR": 33,
-            "ERC": 10,
-            "JUNTS": 10,
+            "ERC": 8,
+            "JUNTS": 8,
             "PNV": 6,
             "BILDU": 6
           },
@@ -420,17 +438,18 @@
           }
         },
         "ml": {
-          "section_mae_pp": 3.337,
-          "province_mae_pp": 2.475,
-          "seat_mae_major": 6.5,
-          "seat_misallocated": 17,
-          "ci90_coverage_pct": 90.4,
+          "section_mae_pp": 3.212,
+          "section_rmse_pp": 4.502,
+          "province_mae_pp": 2.333,
+          "seat_mae_major": 5.0,
+          "seat_misallocated": 13,
+          "ci90_coverage_pct": 88.5,
           "pred_seats": {
-            "PP": 131,
-            "PSOE": 112,
-            "VOX": 41,
-            "SUMAR": 34,
-            "ERC": 10,
+            "PP": 138,
+            "PSOE": 110,
+            "VOX": 40,
+            "SUMAR": 32,
+            "ERC": 8,
             "JUNTS": 8,
             "PNV": 6,
             "BILDU": 6
@@ -447,18 +466,19 @@
           }
         },
         "ensemble": {
-          "section_mae_pp": 3.345,
-          "province_mae_pp": 2.543,
-          "seat_mae_major": 7.0,
-          "seat_misallocated": 18,
-          "ci90_coverage_pct": 89.9,
+          "section_mae_pp": 3.249,
+          "section_rmse_pp": 4.57,
+          "province_mae_pp": 2.357,
+          "seat_mae_major": 5.0,
+          "seat_misallocated": 13,
+          "ci90_coverage_pct": 88.9,
           "pred_seats": {
-            "PP": 128,
-            "PSOE": 113,
-            "VOX": 42,
-            "SUMAR": 33,
-            "ERC": 10,
-            "JUNTS": 9,
+            "PP": 138,
+            "PSOE": 110,
+            "VOX": 40,
+            "SUMAR": 32,
+            "ERC": 8,
+            "JUNTS": 8,
             "PNV": 6,
             "BILDU": 6
           },
@@ -477,18 +497,265 @@
     }
   ],
   "calibrated_party_sd": {
-    "PP": 3.067,
-    "PSOE": 2.219,
-    "VOX": 1.998,
-    "SUMAR": 1.25,
-    "PODEMOS": 1.15,
-    "SALF": 0.95,
-    "ERC": 0.566,
-    "JUNTS": 0.456,
-    "BILDU": 0.212,
-    "PNV": 0.242,
-    "BNG": 0.332,
-    "CC": 0.164,
+    "PP": 1.952,
+    "PSOE": 1.971,
+    "VOX": 1.801,
+    "SUMAR": 1.2,
+    "PODEMOS": 1.1,
+    "SALF": 0.9,
+    "ERC": 0.46,
+    "JUNTS": 0.449,
+    "BILDU": 0.237,
+    "PNV": 0.226,
+    "BNG": 0.326,
+    "CC": 0.171,
     "UPN": 0.12
+  },
+  "validation_29n": {
+    "election_date": "2026-11-29",
+    "source": "Ministerio del Interior (escrutinio provisional 99,99 % vía simulador-29n)",
+    "turnout_real_pct": 79.53,
+    "turnout_jul25_pct": 67.4,
+    "blocks_real": {
+      "pp_vox": 186,
+      "pluri_no_junts": 157
+    },
+    "blocks_jul25": {
+      "pp_vox": 194,
+      "pluri_no_junts": 147
+    },
+    "blind_jul25": {
+      "winner_hits": 48,
+      "winner_total": 52,
+      "province_mae_pp": 2.27
+    },
+    "preveda_nov26": {
+      "ensemble": {
+        "province_mae_pp": 2.67,
+        "winner_hits": 47,
+        "seat_mae_major": 4.75,
+        "seats": {
+          "PP": 129,
+          "PSOE": 115,
+          "VOX": 63,
+          "IZQ_ALT": 15,
+          "ERC": 11,
+          "BILDU": 7,
+          "JUNTS": 4,
+          "PNV": 3,
+          "BNG": 2,
+          "CC": 1
+        }
+      },
+      "baseline": {
+        "province_mae_pp": 2.62,
+        "winner_hits": 47,
+        "seat_mae_major": 5.25,
+        "seats": {
+          "PP": 127,
+          "PSOE": 114,
+          "VOX": 63,
+          "IZQ_ALT": 18,
+          "ERC": 11,
+          "BILDU": 7,
+          "JUNTS": 4,
+          "PNV": 3,
+          "BNG": 2,
+          "CC": 1
+        }
+      }
+    },
+    "rows": [
+      {
+        "label": "PP (+UPN)",
+        "code": "PP",
+        "real_pct": 32.95,
+        "real_seats": 134,
+        "jul25_pct": 32.4,
+        "jul25_vote_ci": [
+          29.4,
+          35.3
+        ],
+        "jul25_seats": 141,
+        "jul25_seats_ci": [
+          127,
+          154
+        ],
+        "in_vote_ci90": true,
+        "nov26_ens_seats": 129,
+        "nov26_base_seats": 127
+      },
+      {
+        "label": "PSOE",
+        "code": "PSOE",
+        "real_pct": 28.88,
+        "real_seats": 116,
+        "jul25_pct": 27.8,
+        "jul25_vote_ci": [
+          25.2,
+          30.4
+        ],
+        "jul25_seats": 115,
+        "jul25_seats_ci": [
+          102,
+          129
+        ],
+        "in_vote_ci90": true,
+        "nov26_ens_seats": 115,
+        "nov26_base_seats": 114
+      },
+      {
+        "label": "VOX",
+        "code": "VOX",
+        "real_pct": 16.1,
+        "real_seats": 52,
+        "jul25_pct": 15.8,
+        "jul25_vote_ci": [
+          13.5,
+          18.2
+        ],
+        "jul25_seats": 54,
+        "jul25_seats_ci": [
+          41,
+          66
+        ],
+        "in_vote_ci90": true,
+        "nov26_ens_seats": 63,
+        "nov26_base_seats": 63
+      },
+      {
+        "label": "Espacio Izq. Alt.",
+        "code": "SUMAR",
+        "real_pct": 8.71,
+        "real_seats": 17,
+        "jul25_pct": 10.3,
+        "jul25_vote_ci": [
+          7.2,
+          13.3
+        ],
+        "jul25_seats": 11,
+        "jul25_seats_ci": [
+          6,
+          19
+        ],
+        "in_vote_ci90": true,
+        "nov26_ens_seats": 15,
+        "nov26_base_seats": 18
+      },
+      {
+        "label": "ERC",
+        "code": "ERC",
+        "real_pct": 3.0,
+        "real_seats": 11,
+        "jul25_pct": 1.9,
+        "jul25_vote_ci": [
+          1.3,
+          2.4
+        ],
+        "jul25_seats": 7,
+        "jul25_seats_ci": [
+          5,
+          9
+        ],
+        "in_vote_ci90": false,
+        "nov26_ens_seats": 11,
+        "nov26_base_seats": 11
+      },
+      {
+        "label": "EH Bildu",
+        "code": "BILDU",
+        "real_pct": 1.82,
+        "real_seats": 7,
+        "jul25_pct": 1.3,
+        "jul25_vote_ci": [
+          1.0,
+          1.6
+        ],
+        "jul25_seats": 6,
+        "jul25_seats_ci": [
+          5,
+          8
+        ],
+        "in_vote_ci90": false,
+        "nov26_ens_seats": 7,
+        "nov26_base_seats": 7
+      },
+      {
+        "label": "Junts",
+        "code": "JUNTS",
+        "real_pct": 1.52,
+        "real_seats": 5,
+        "jul25_pct": 1.8,
+        "jul25_vote_ci": [
+          1.2,
+          2.4
+        ],
+        "jul25_seats": 8,
+        "jul25_seats_ci": [
+          5,
+          11
+        ],
+        "in_vote_ci90": true,
+        "nov26_ens_seats": 4,
+        "nov26_base_seats": 4
+      },
+      {
+        "label": "EAJ-PNV",
+        "code": "PNV",
+        "real_pct": 0.91,
+        "real_seats": 3,
+        "jul25_pct": 1.1,
+        "jul25_vote_ci": [
+          0.8,
+          1.4
+        ],
+        "jul25_seats": 6,
+        "jul25_seats_ci": [
+          3,
+          6
+        ],
+        "in_vote_ci90": true,
+        "nov26_ens_seats": 3,
+        "nov26_base_seats": 3
+      },
+      {
+        "label": "BNG",
+        "code": "BNG",
+        "real_pct": 1.01,
+        "real_seats": 3,
+        "jul25_pct": 0.6,
+        "jul25_vote_ci": [
+          0.2,
+          1.0
+        ],
+        "jul25_seats": 2,
+        "jul25_seats_ci": [
+          0,
+          2
+        ],
+        "in_vote_ci90": false,
+        "nov26_ens_seats": 2,
+        "nov26_base_seats": 2
+      },
+      {
+        "label": "CC",
+        "code": "CC",
+        "real_pct": 0.46,
+        "real_seats": 2,
+        "jul25_pct": 0.3,
+        "jul25_vote_ci": [
+          0.1,
+          0.6
+        ],
+        "jul25_seats": 1,
+        "jul25_seats_ci": [
+          0,
+          2
+        ],
+        "in_vote_ci90": true,
+        "nov26_ens_seats": 1,
+        "nov26_base_seats": 1
+      }
+    ]
   }
 }

@@ -58,11 +58,11 @@ export function renderHemicycle(container, seatsMap, totalSeats = 350) {
 
   container.innerHTML = `
     <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Hemiciclo previsto de ${actualTotal} escaños">
-      <line x1="${cx}" y1="${cy - rMax - 12}" x2="${cx}" y2="${cy - rMin + 12}" stroke="rgba(26,24,22,0.22)" stroke-dasharray="3 3" />
-      <text x="${cx}" y="${cy - rMax - 16}" text-anchor="middle" class="axis-note">Mayoría absoluta · ${majority}</text>
+      <line x1="${cx}" y1="${cy - rMax - 12}" x2="${cx}" y2="${cy - rMin + 12}" stroke="rgba(236,240,246,0.22)" stroke-dasharray="3 3" />
+      <text x="${cx}" y="${cy - rMax - 16}" text-anchor="middle" class="axis-note">MAYORÍA ${majority}</text>
       <g>${dots.join('')}</g>
-      <text x="${cx}" y="${cy - 32}" text-anchor="middle" class="hemi-total">${actualTotal}</text>
-      <text x="${cx}" y="${cy - 12}" text-anchor="middle" class="hemi-sub">escaños previstos</text>
+      <text x="${cx}" y="${cy - 30}" text-anchor="middle" class="hemi-total">${actualTotal}</text>
+      <text x="${cx}" y="${cy - 12}" text-anchor="middle" class="hemi-sub">escaños</text>
     </svg>
     <div class="hemi-legend">
       ${entries.map(([p, s]) => `
@@ -170,8 +170,8 @@ export function renderMCHistogram(container, blockHist, opts = {}) {
   const bw = Math.max(3, (2 / (xMax - xMin)) * pw - 1.5);
   const bars = entries.map(([bin, count]) => {
     const above = bin >= majorityLine;
-    const fill = above ? color : 'rgba(26, 24, 22, 0.16)';
-    return `<rect x="${sx(bin).toFixed(1)}" y="${sy(count).toFixed(1)}" width="${bw.toFixed(1)}" height="${(m.t + ph - sy(count)).toFixed(1)}" fill="${fill}" rx="1.5"><title>${title}: ${bin}–${bin + 1} escaños (${count} sim.)</title></rect>`;
+    const fill = above ? color : 'rgba(236, 240, 246, 0.14)';
+    return `<rect x="${sx(bin).toFixed(1)}" y="${sy(count).toFixed(1)}" width="${bw.toFixed(1)}" height="${(m.t + ph - sy(count)).toFixed(1)}" fill="${fill}" rx="1"><title>${title}: ${bin}–${bin + 1} esc. (${count})</title></rect>`;
   }).join('');
 
   const xMaj = sx(majorityLine);
@@ -181,13 +181,13 @@ export function renderMCHistogram(container, blockHist, opts = {}) {
   container.innerHTML = `
     <div class="mc-hist-head">
       <span>${title}</span>
-      <span class="mono-muted">Mediana ${blockHist.p50} · IC 90 %: ${blockHist.p5}–${blockHist.p95}</span>
+      <span class="mono-muted">p50 ${blockHist.p50} · [${blockHist.p5}–${blockHist.p95}]</span>
     </div>
     <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Distribución Monte Carlo ${title}">
       <line x1="${m.l}" y1="${m.t + ph}" x2="${W - m.r}" y2="${m.t + ph}" class="axis-baseline" />
       ${bars}
-      <line x1="${xMaj.toFixed(1)}" y1="${m.t - 6}" x2="${xMaj.toFixed(1)}" y2="${m.t + ph}" stroke="#1a1816" stroke-width="1.4" stroke-dasharray="3 2" />
-      <text x="${xMajLabel.toFixed(1)}" y="${m.t - 11}" text-anchor="middle" class="axis-note">176 mayoría</text>
+      <line x1="${xMaj.toFixed(1)}" y1="${m.t - 6}" x2="${xMaj.toFixed(1)}" y2="${m.t + ph}" stroke="#edf0f5" stroke-width="1.2" stroke-dasharray="3 2" />
+      <text x="${xMajLabel.toFixed(1)}" y="${m.t - 11}" text-anchor="middle" class="axis-note">176</text>
       ${ticks.map(v => `<text x="${sx(v).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="axis-tick">${Math.round(v)}</text>`).join('')}
     </svg>
   `;
@@ -209,12 +209,12 @@ export function renderShapChart(container, items, partyCode) {
     const dir = it.directional_pp;
     const isPos = dir >= 0;
     const pctW = Math.min(100, (Math.abs(dir) / maxAbs) * 100);
-    const col = isPos ? '#1b4d3e' : '#a63232';
+    const col = isPos ? '#3fb950' : '#f85149';
     return `
-      <div class="shap-row" title="${it.label}: |SHAP| medio ${formatDec(it.importance_pp, 2)} pp · p75 vs p25 = ${dir > 0 ? '+' : ''}${formatDec(dir, 2)} pp">
+      <div class="shap-row" title="${it.label}: |SHAP| ${formatDec(it.importance_pp, 2)} pp · p75-p25 = ${dir > 0 ? '+' : ''}${formatDec(dir, 2)} pp">
         <div class="shap-label">
           <span>${it.label}</span>
-          <span class="mono-muted">|SHAP| ${formatDec(it.importance_pp, 2)} pp</span>
+          <span class="mono-muted">|SHAP| ${formatDec(it.importance_pp, 2)}</span>
         </div>
         <div class="shap-track-split">
           <div class="shap-half shap-neg">
@@ -225,15 +225,15 @@ export function renderShapChart(container, items, partyCode) {
             ${isPos ? `<span class="shap-bar" style="width:${pctW.toFixed(1)}%;background:${col}"></span>` : ''}
           </div>
         </div>
-        <div class="shap-val ${isPos ? 'delta-pos' : 'delta-neg'}">${dir > 0 ? '+' : ''}${formatDec(dir, 2)} pp</div>
+        <div class="shap-val ${isPos ? 'delta-pos' : 'delta-neg'}">${dir > 0 ? '+' : ''}${formatDec(dir, 2)}</div>
       </div>
     `;
   }).join('');
 
   container.innerHTML = `
     <div class="inline-legend">
-      <span class="legend-chip"><i style="background:#1b4d3e"></i>Impulsa voto al subir la variable</span>
-      <span class="legend-chip"><i style="background:#a63232"></i>Reduce voto al subir la variable</span>
+      <span class="legend-chip"><i style="background:#3fb950"></i>+ voto (p75 vs p25)</span>
+      <span class="legend-chip"><i style="background:#f85149"></i>− voto (p75 vs p25)</span>
     </div>
     <div class="shap-list">${rows}</div>
   `;

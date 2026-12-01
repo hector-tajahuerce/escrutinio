@@ -32,11 +32,20 @@ HIST_COL_MAP = {
 
 ELEC_ID_MAP = {
     "02-2011-11-20": "2011",
-    "02-2015-12-20": "2015",
+    "02-2015-12-20": "2015D",
     "02-2016-06-26": "2016J",
     "02-2019-04-28": "2019A",
     "02-2019-11-10": "2019N",
     "02-2023-07-24": "2023J",
+}
+
+ELEC_DATES_DEFAULT = {
+    "2011": "2011-11-20",
+    "2015D": "2015-12-20",
+    "2016J": "2016-06-26",
+    "2019A": "2019-04-28",
+    "2019N": "2019-11-10",
+    "2023J": "2023-07-23",
 }
 
 
@@ -81,13 +90,23 @@ class SpanishPollsConnector:
         self,
         prior_actuals: Dict[str, Dict[str, float]],
         prior_election_ids: List[str],
+        max_days_before_election: int = 60,
     ) -> Dict[str, Dict[str, float]]:
-        """Calibra el sesgo empírico por encuestadora usando EXCLUSIVAMENTE elecciones anteriores al objetivo."""
+        """Calibra el sesgo empírico por encuestadora usando EXCLUSIVAMENTE sondeos preelectorales
+        (<= 60 días antes de la urna) de elecciones estrictamente anteriores al objetivo."""
         diffs: Dict[str, Dict[str, List[float]]] = {}
         for p in self.hist_polls:
             eid = p["election_id"]
             if eid not in prior_election_ids or eid not in prior_actuals:
                 continue
+            edate = ELEC_DATES_DEFAULT.get(eid)
+            if edate:
+                try:
+                    age = (pd.Timestamp(edate) - pd.Timestamp(p["date"])).days
+                    if age < 0 or age > max_days_before_election:
+                        continue
+                except Exception:
+                    continue
             actual = prior_actuals[eid]
             firm = p["firm"]
             for party, poll_val in p["v"].items():
@@ -100,10 +119,10 @@ class SpanishPollsConnector:
             max_n = 0
             for party, vals in pmap.items():
                 max_n = max(max_n, len(vals))
-                # Shrinkage bayesiano hacia 0 para encuestadoras con pocas muestras
+                # Shrinkage bayesiano empírico hacia 0 (acotado a ±2.5 pp para evitar sobrecorrección)
                 k = len(vals)
                 mean_bias = float(np.mean(vals))
-                entry[party] = round(mean_bias * (k / (k + 6.0)), 3)
+                entry[party] = round(float(np.clip(mean_bias * (k / (k + 4.0)), -2.5, 2.5)), 3)
             entry["n"] = max_n
             out[firm] = entry
         return out
@@ -114,15 +133,17 @@ class SpanishPollsConnector:
         cutoff_date: str,
         parties: List[str],
         house_effects: Optional[Dict[str, Dict[str, float]]] = None,
-        half_life_days: int = 45,
-        window_days: int = 180,
+        half_life_days: int = 16,
+        window_days: int = 90,
+        apply_momentum: bool = True,
     ) -> Tuple[Dict[str, float], Dict[str, float], int]:
-        """Agrega encuestas estrictamente anteriores a `cutoff_date` con decaimiento exponencial y tamaño muestral."""
+        """Agrega encuestas estrictamente anteriores a `cutoff_date` con decaimiento exponencial rápido,
+        ponderación muestral sqrt(n), house effects y momentum de última quincena (sin fuga futura)."""
         source = self.live_polls if election_id == "LIVE" else [
             p for p in self.hist_polls if p["election_id"] == election_id
         ]
         cutoff_ts = pd.Timestamp(cutoff_date)
-        lam = math.log(2.0) / max(5.0, float(half_life_days))
+        lam = math.log(2.0) / max(4.0, float(half_life_days))
 
         valid_polls = []
         for p in source:
@@ -134,15 +155,14 @@ class SpanishPollsConnector:
             if 0 <= age <= window_days:
                 valid_polls.append((age, p))
 
-        # Si hay menos de 8 encuestas en ventana corta, ampliar ventana histórica sin tocar futuro
-        if len(valid_polls) < 8:
+        if len(valid_polls) < 10:
             valid_polls = []
             for p in source:
                 try:
                     age = (cutoff_ts - pd.Timestamp(p["date"])).days
                 except Exception:
                     continue
-                if 0 <= age <= 365:
+                if 0 <= age <= 240:
                     valid_polls.append((age, p))
 
         means: Dict[str, float] = {}
@@ -153,6 +173,8 @@ class SpanishPollsConnector:
             sv = 0.0
             vals = []
             ws = []
+            recent_vals, older_vals = [], []
+
             for age, p in valid_polls:
                 raw = p["v"].get(party)
                 if raw is None or raw <= 0.0:
@@ -167,12 +189,20 @@ class SpanishPollsConnector:
                 sv += w * val
                 vals.append(val)
                 ws.append(w)
+                if age <= 14:
+                    recent_vals.append(val)
+                elif age <= 45:
+                    older_vals.append(val)
 
             if sw > 0:
                 mu = sv / sw
+                # Momentum conservador de cierre de campaña (acotado a ±0.8 pp para no sobre-reaccionar a ruido)
+                if apply_momentum and len(recent_vals) >= 4 and len(older_vals) >= 4:
+                    mom = float(np.mean(recent_vals) - np.mean(older_vals))
+                    mu = max(0.05, mu + float(np.clip(0.22 * mom, -0.8, 0.8)))
                 means[party] = mu
                 if len(vals) >= 2:
-                    var = sum(w * (x - mu) ** 2 for x, w in zip(vals, ws)) / sw
+                    var = sum(w * (x - (sv / sw)) ** 2 for x, w in zip(vals, ws)) / sw
                     stds[party] = max(0.25, math.sqrt(var))
                 else:
                     stds[party] = max(0.35, mu * 0.08)

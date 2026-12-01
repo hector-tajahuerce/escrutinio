@@ -14,11 +14,11 @@ import {
 } from './charts.js';
 
 const VIEW_CRUMBS = {
-  overview:  'Congreso de los Diputados · 350 escaños · Ensemble OOS',
-  map:       'Proyección territorial · 52 provincias y 584 secciones censales de València',
-  simulator: 'Simulador de escenarios · Movilización por estratos + Web Worker',
-  explain:   'Explicabilidad SHAP y perfiles sociodemográficos MRP · 36.512 secciones INE',
-  backtest:  'Validación temporal estricta · 2019-A, 2019-N y 2023-J sin fuga futura'
+  overview:  'CONGRESO 350 · ENSEMBLE LOG-ODDS + ML · OOS',
+  map:       'MAPA PREDICTIVO · 52 PROVINCIAS · 584 SECCIONES VALÈNCIA',
+  simulator: 'SIMULADOR · MOVILIZACIÓN ESTRATOS + WEB WORKER 5.000 MC',
+  explain:   'SHAP + MRP CENSAL · 36.512 SECCIONES INE',
+  backtest:  'BACKTESTING OOS · 2015-D..2023-J + VALIDACIÓN 29-N 2026'
 };
 
 const state = {
@@ -100,8 +100,11 @@ async function fetchJSON(url) {
 function populateSidebarMeta() {
   const m = state.bundle.meta;
   const bt = state.bundle.backtest.summary.ensemble;
+  const verEl = $('#brand-ver');
+  if (verEl) verEl.textContent = `v${m.version || '2.0'} · OOS`;
   $('#meta-sections').textContent = formatInt(m.n_sections_live);
-  $('#meta-polls').textContent = formatInt(m.n_polls_live);
+  const trEl = $('#meta-train');
+  if (trEl) trEl.textContent = formatInt(m.n_train_rows || 145480);
   $('#meta-oos').textContent = `${formatDec(bt.section_mae_pp, 2)} pp`;
   const dt = new Date(m.reference_date + 'T12:00:00Z');
   $('#meta-date').textContent = dt.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -256,11 +259,14 @@ function renderOverviewView() {
   const btBase = b.backtest.summary.baseline;
 
   $('#ov-stats').innerHTML = [
-    statCard('Mayoría PP + VOX', formatPct(pr.pp_vox, 1), `Mediana ${b.national.blocks.pp_vox.p50} esc. · IC 90 %: ${b.national.blocks.pp_vox.p5}–${b.national.blocks.pp_vox.p95}`, true),
-    statCard('Bloque plurinacional', formatPct(pr.pluri_no_junts, 1), `Con Junts: ${formatPct(pr.pluri_with_junts, 1)} · Mediana ${b.national.blocks.pluri.p50} esc.`),
-    statCard('Participación prevista', formatPct(b.national.turnout_mean, 1), `IC 90 %: ${formatDec(b.national.turnout_p5, 1)}–${formatDec(b.national.turnout_p95, 1)} %`),
-    statCard('Error OOS (backtesting)', `${formatDec(btEns.section_mae_pp, 2)} pp`, `vs. baseline ${formatDec(btBase.section_mae_pp, 2)} pp · IC 90 %: ${formatDec(btEns.ci90_coverage_pct, 1)} %`)
+    statCard('Mayoría PP + VOX', formatPct(pr.pp_vox, 1), `p50 ${b.national.blocks.pp_vox.p50} · [${b.national.blocks.pp_vox.p5}–${b.national.blocks.pp_vox.p95}]`, true),
+    statCard('Bloque plurinacional', formatPct(pr.pluri_no_junts, 1), `c/ Junts ${formatPct(pr.pluri_with_junts, 1)} · p50 ${b.national.blocks.pluri.p50}`),
+    statCard('Participación', formatPct(b.national.turnout_mean, 1), `IC 90 % [${formatDec(b.national.turnout_p5, 1)}–${formatDec(b.national.turnout_p95, 1)}]`),
+    statCard('MAE OOS (sección)', `${formatDec(btEns.section_mae_pp, 2)} pp`, `base ${formatDec(btBase.section_mae_pp, 2)} · esc ${formatDec(btEns.seat_mae_major, 2)}`)
   ].join('');
+
+  const subEl = $('#ov-subtitle');
+  if (subEl) subEl.textContent = `${formatInt(b.meta.n_sections_live)} secciones · ${formatInt(b.meta.n_polls_live)} sondeos · ref. ${b.meta.reference_date}`;
 
   renderOverviewHero();
 
@@ -276,8 +282,8 @@ function renderOverviewView() {
   `).join('');
 
   // Distribuciones probabilísticas de bloques
-  renderMCHistogram($('#ov-hist-right'), b.national.blocks.pp_vox, { title: 'Bloque PP + VOX', color: '#1b6ca8', majorityLine: 176 });
-  renderMCHistogram($('#ov-hist-left'), b.national.blocks.pluri, { title: 'Bloque plurinacional sin Junts', color: '#c93338', majorityLine: 176 });
+  renderMCHistogram($('#ov-hist-right'), b.national.blocks.pp_vox, { title: 'PP + VOX', color: '#3b8eea', majorityLine: 176 });
+  renderMCHistogram($('#ov-hist-left'), b.national.blocks.pluri, { title: 'Plurinacional (sin Junts)', color: '#e0484d', majorityLine: 176 });
 
   // Coaliciones viables y poder pivote del Congreso previsto (mediana normalizada a 350)
   const seatsMap = normalizeSeatsTo350(b.national.parties);
@@ -288,7 +294,7 @@ function renderOverviewView() {
       <div class="coalition-members">
         ${c.members.map(m => `<span class="party-name"><i class="party-dot" style="background:${partyColor(m)}"></i>${partyLabel(m)}</span>`).join('')}
       </div>
-      <span class="coalition-seats">${c.seats} esc.</span>
+      <span class="coalition-seats">${c.seats}</span>
     </div>
   `).join('');
 
@@ -300,7 +306,7 @@ function renderOverviewView() {
       <div class="pivot-row">
         <span class="party-name"><i class="party-dot" style="background:${partyColor(p.code)}"></i>${partyLabel(p.code)}</span>
         <div class="pivot-tracks">
-          <div class="pivot-track"><div class="pivot-fill" style="width:${(p.seatShare / maxP * 100).toFixed(1)}%;background:rgba(26,24,22,0.22)"></div></div>
+          <div class="pivot-track"><div class="pivot-fill" style="width:${(p.seatShare / maxP * 100).toFixed(1)}%;background:rgba(236,240,246,0.24)"></div></div>
           <div class="pivot-track"><div class="pivot-fill" style="width:${(p.shapley / maxP * 100).toFixed(1)}%;background:${partyColor(p.code)}"></div></div>
         </div>
         <span class="pivot-meta">${formatDec(p.shapley, 1)} % ${Math.abs(diff) >= 1.5 ? `(${diff > 0 ? '+' : ''}${formatDec(diff, 1)})` : ''}</span>
@@ -312,27 +318,27 @@ function renderOverviewView() {
 function renderOverviewHero() {
   const b = state.bundle;
   if (state.heroMode === 'hemicycle') {
-    $('#hero-card-title').textContent = 'Composición prevista del Congreso';
-    $('#hero-card-sub').textContent = 'Mediana de 4.000 simulaciones correlacionadas en las 52 provincias con reparto D\'Hondt';
+    $('#hero-card-title').textContent = 'Congreso · 350';
+    $('#hero-card-sub').textContent = 'p50 · 5.000 MC · D\'Hondt';
     renderHemicycle($('#ov-hero-visual'), normalizeSeatsTo350(b.national.parties), 350);
   } else {
-    $('#hero-card-title').textContent = 'Evolución del pronóstico (2023–2025)';
-    $('#hero-card-sub').textContent = `${b.forecast_timeseries.length} cortes quincenales calibrados por sesgos empíricos de encuestadoras`;
+    $('#hero-card-title').textContent = 'Serie · 2023–2025';
+    $('#hero-card-sub').textContent = `${b.forecast_timeseries.length} cortes · house effects`;
     renderForecastSeriesChart($('#ov-hero-visual'), b.forecast_timeseries, ['PP', 'PSOE', 'VOX', 'SUMAR', 'PODEMOS']);
   }
 
   const bc = b.national.by_component;
   const w = b.backtest.ensemble_weights;
   $('#ov-components').innerHTML = [
-    { name: `Estructural · ${formatPct(w.structural * 100, 1)}`, v: bc.structural, final: false },
-    { name: `MRP censal · ${formatPct(w.mrp * 100, 1)}`, v: bc.mrp, final: false },
+    { name: `ESTRUCTURAL · ${formatPct(w.structural * 100, 1)}`, v: bc.structural, final: false },
+    { name: `MRP · ${formatPct(w.mrp * 100, 1)}`, v: bc.mrp, final: false },
     { name: `ML GBDT · ${formatPct(w.ml * 100, 1)}`, v: bc.ml, final: false },
-    { name: 'Ensemble · 100,0 %', v: bc.ensemble, final: true }
+    { name: 'ENSEMBLE · 100 %', v: bc.ensemble, final: true }
   ].map(c => `
     <div class="comp-cell${c.final ? ' is-final' : ''}">
       <span class="comp-name">${c.name}</span>
       <span class="comp-vals">PP ${formatDec(c.v.PP, 1)} · PSOE ${formatDec(c.v.PSOE, 1)}</span>
-      <span class="comp-vals" style="color:var(--ink-3)">VOX ${formatDec(c.v.VOX, 1)} · Sumar ${formatDec(c.v.SUMAR, 1)}</span>
+      <span class="comp-vals" style="color:var(--ink-3)">VOX ${formatDec(c.v.VOX, 1)} · SUM ${formatDec(c.v.SUMAR, 1)}</span>
     </div>
   `).join('');
 }
@@ -413,11 +419,10 @@ function renderMapView() {
   const u = byId.get(activeId) || units[0];
 
   $('#fmap-title').textContent = isVal
-    ? 'Predicción censal de València (584 secciones)'
-    : 'Predicción por provincia en España (52 circunscripciones)';
-  $('#fmap-sub').textContent = isVal
-    ? 'Arrastra para desplazar, usa la rueda para zoom y selecciona una sección'
-    : 'Selecciona cualquier provincia, Canarias, Ceuta o Melilla para inspeccionar el pronóstico';
+    ? 'València · 584 secciones'
+    : 'España · 52 circunscripciones';
+  const fspec = $('#fmap-spec');
+  if (fspec) fspec.textContent = isVal ? 'arrastrar / rueda = zoom' : 'clic = inspeccionar';
 
   const opts = {
     mode: state.fmapMode,
@@ -624,7 +629,7 @@ function renderSimulatorView() {
       statCard('Simulaciones activas', formatInt(r.iterations), `Recalculado en ${r.elapsedMs} ms`)
     ].join('');
 
-    $('#sim-runtime').textContent = `Escenario personalizado · ${formatInt(r.iterations)} elecciones D'Hondt en ${r.elapsedMs} ms`;
+    $('#sim-runtime').textContent = `Escenario activo · ${formatInt(r.iterations)} MC en ${r.elapsedMs} ms`;
     const list = [...r.partySummaries].filter(p => p.voteMean >= 0.1 || p.p95 > 0).sort((a, b2) => b2.mean - a.mean);
     const maxS = Math.max(175, ...list.map(p => p.p95));
 
@@ -643,19 +648,19 @@ function renderSimulatorView() {
       `;
     }).join('');
 
-    renderMCHistogram($('#sim-hist-block'), r.blocks.ppVox, { title: 'Bloque PP + VOX (escenario activo)', color: '#1b4d3e', majorityLine: 176 });
+    renderMCHistogram($('#sim-hist-block'), r.blocks.ppVox, { title: 'PP + VOX (escenario)', color: '#58a6ff', majorityLine: 176 });
     return;
   }
 
   const pr = b.national.probabilities;
   $('#sim-stats').innerHTML = [
-    statCard('Base · PP + VOX', formatPct(pr.pp_vox, 1), `Mediana ${b.national.blocks.pp_vox.p50} esc.`, true),
-    statCard('Bloque plurinacional', formatPct(pr.pluri_no_junts, 1), `Con Junts: ${formatPct(pr.pluri_with_junts, 1)}`),
-    statCard('Participación base', formatPct(b.national.turnout_mean, 1), 'Etapa 1 sobre 36.512 secciones'),
-    statCard('Estado del simulador', 'Base OOS', 'Mueve un control para simular')
+    statCard('Base · PP + VOX', formatPct(pr.pp_vox, 1), `p50 ${b.national.blocks.pp_vox.p50}`, true),
+    statCard('Plurinacional', formatPct(pr.pluri_no_junts, 1), `c/ Junts ${formatPct(pr.pluri_with_junts, 1)}`),
+    statCard('Participación', formatPct(b.national.turnout_mean, 1), 'Etapa 1 · 36.512 sec.'),
+    statCard('Modo', 'Base OOS', '5.000 MC listo')
   ].join('');
 
-  $('#sim-runtime').textContent = 'Mostrando el pronóstico base del ensemble (mueve cualquier control para simular)';
+  $('#sim-runtime').textContent = 'Base OOS · Web Worker 5.000 MC';
   const maxS = Math.max(175, ...b.national.parties.map(p => p.seats_p95));
   $('#sim-tbody').innerHTML = b.national.parties.map(p => `
     <tr>
@@ -667,7 +672,7 @@ function renderSimulatorView() {
     </tr>
   `).join('');
 
-  renderMCHistogram($('#sim-hist-block'), b.national.blocks.pp_vox, { title: 'Bloque PP + VOX (pronóstico base)', color: '#1b6ca8', majorityLine: 176 });
+  renderMCHistogram($('#sim-hist-block'), b.national.blocks.pp_vox, { title: 'PP + VOX (base)', color: '#3b8eea', majorityLine: 176 });
 }
 
 /* ============================================================================
@@ -678,7 +683,7 @@ function renderExplainView() {
   const b = state.bundle;
   const p = state.shapParty;
 
-  $('#shap-title').textContent = `Factores determinantes · ${partyLabel(p)}`;
+  $('#shap-title').textContent = `SHAP · ${partyLabel(p)}`;
   renderShapChart($('#shap-chart'), b.explainability[p] || [], p);
 
   const cmp = ['PP', 'PSOE', 'VOX', 'SUMAR', 'PODEMOS'];
@@ -706,8 +711,8 @@ function renderExplainView() {
   // Perfiles MRP
   const cis = b.meta.cis_mrp;
   $('#mrp-mode-note').textContent = cis.mode === 'cis_individual_mrp'
-    ? `MRP individual entrenado sobre ${formatInt(cis.n_respondents)} entrevistas del CIS y 36.512 secciones INE`
-    : 'Postestratificación multinivel sobre 36.512 secciones del INE (sin microdatos CIS en data/raw/cis/)';
+    ? `CIS MRP (${formatInt(cis.n_respondents)} obs.) · 36.512 secciones INE`
+    : 'INE ADRH + Censo 2021 · 36.512 secciones (sin microdatos CIS)';
 
   const base = b.voter_profiles._ELECTORADO;
   const order = ['PP', 'PSOE', 'VOX', 'SUMAR', 'PODEMOS', 'SALF', 'ERC', 'JUNTS', 'BILDU', 'PNV']
@@ -721,34 +726,34 @@ function renderExplainView() {
       <div class="profile-card">
         <div class="profile-head">
           <strong><i class="party-dot" style="background:${partyColor(code)}"></i>${partyLabel(code)}</strong>
-          <span class="mono-muted">${formatInt(pr.renta_media_hogar)} € (${dRenta >= 0 ? '+' : ''}${formatInt(dRenta)} €) · ${formatDec(pr.edad_media, 1)} a.</span>
+          <span class="mono-muted">${formatInt(pr.renta_media_hogar)} € (${dRenta >= 0 ? '+' : ''}${formatInt(dRenta)}) · ${formatDec(pr.edad_media, 1)} a.</span>
         </div>
         <div class="stacked-mini">
-          <div class="stacked-mini-label"><span>Edad (18–34 / 35–64 / ≥65)</span><span>${formatDec(pr.edad.jovenes_18_34, 0)} / ${formatDec(pr.edad.adultos_35_64, 0)} / ${formatDec(pr.edad.mayores_65, 0)} %</span></div>
+          <div class="stacked-mini-label"><span>Edad 18–34 / 35–64 / ≥65</span><span>${formatDec(pr.edad.jovenes_18_34, 0)} / ${formatDec(pr.edad.adultos_35_64, 0)} / ${formatDec(pr.edad.mayores_65, 0)} %</span></div>
           <div class="stacked-bar">
-            <span style="width:${pr.edad.jovenes_18_34}%;background:#84a397"></span>
-            <span style="width:${pr.edad.adultos_35_64}%;background:#476e60"></span>
-            <span style="width:${pr.edad.mayores_65}%;background:#1b4d3e"></span>
+            <span style="width:${pr.edad.jovenes_18_34}%;background:#58a6ff"></span>
+            <span style="width:${pr.edad.adultos_35_64}%;background:#3a5674"></span>
+            <span style="width:${pr.edad.mayores_65}%;background:#263445"></span>
           </div>
         </div>
         <div class="stacked-mini">
-          <div class="stacked-mini-label"><span>Renta (Baja / Media / Alta)</span><span>${formatDec(pr.renta.baja, 0)} / ${formatDec(pr.renta.media, 0)} / ${formatDec(pr.renta.alta, 0)} %</span></div>
+          <div class="stacked-mini-label"><span>Renta T1 / T2 / T3</span><span>${formatDec(pr.renta.baja, 0)} / ${formatDec(pr.renta.media, 0)} / ${formatDec(pr.renta.alta, 0)} %</span></div>
           <div class="stacked-bar">
-            <span style="width:${pr.renta.baja}%;background:#c2955e"></span>
-            <span style="width:${pr.renta.media}%;background:#969188"></span>
-            <span style="width:${pr.renta.alta}%;background:#4a5e56"></span>
+            <span style="width:${pr.renta.baja}%;background:#d29922"></span>
+            <span style="width:${pr.renta.media}%;background:#545d6c"></span>
+            <span style="width:${pr.renta.alta}%;background:#3fb950"></span>
           </div>
         </div>
         <div class="stacked-mini">
-          <div class="stacked-mini-label"><span>Hábitat (Rural / Interm. / Ciudad)</span><span>${formatDec(pr.habitat.rural, 0)} / ${formatDec(pr.habitat.intermedio, 0)} / ${formatDec(pr.habitat.gran_ciudad, 0)} %</span></div>
+          <div class="stacked-mini-label"><span>Rural / Interm. / Ciudad</span><span>${formatDec(pr.habitat.rural, 0)} / ${formatDec(pr.habitat.intermedio, 0)} / ${formatDec(pr.habitat.gran_ciudad, 0)} %</span></div>
           <div class="stacked-bar">
-            <span style="width:${pr.habitat.rural}%;background:#79936d"></span>
-            <span style="width:${pr.habitat.intermedio}%;background:#a8a298"></span>
-            <span style="width:${pr.habitat.gran_ciudad}%;background:#494540"></span>
+            <span style="width:${pr.habitat.rural}%;background:#4d8b55"></span>
+            <span style="width:${pr.habitat.intermedio}%;background:#4b5563"></span>
+            <span style="width:${pr.habitat.gran_ciudad}%;background:#8b949e"></span>
           </div>
         </div>
         <div class="stacked-mini">
-          <div class="stacked-mini-label"><span>Estudios superiores (Censo 2021)</span><span>${formatDec(pr.estudios.superiores, 1)} % (${dEdu >= 0 ? '+' : ''}${formatDec(dEdu, 1)} pp)</span></div>
+          <div class="stacked-mini-label"><span>Estudios sup.</span><span>${formatDec(pr.estudios.superiores, 1)} % (${dEdu >= 0 ? '+' : ''}${formatDec(dEdu, 1)})</span></div>
           <div class="stacked-bar">
             <span style="width:${Math.min(100, pr.estudios.superiores)}%;background:${partyColor(code)}"></span>
           </div>
@@ -770,22 +775,21 @@ function renderBacktestView() {
   const base = bt.summary.baseline;
 
   $('#bt-stats').innerHTML = [
-    statCard('MAE sección (Ensemble)', `${formatDec(ens.section_mae_pp, 2)} pp`, `vs. baseline ${formatDec(base.section_mae_pp, 2)} pp`, true),
-    statCard('MAE provincia', `${formatDec(ens.province_mae_pp, 2)} pp`, `vs. baseline ${formatDec(base.province_mae_pp, 2)} pp`),
-    statCard('MAE escaños Congreso', formatDec(ens.seat_mae_major, 2), `vs. baseline ${formatDec(base.seat_mae_major, 2)} escaños`),
-    statCard('Calibración IC 90 %', formatPct(ens.ci90_coverage_pct, 1), 'Objetivo nominal: 90,0 %')
+    statCard('MAE sección', `${formatDec(ens.section_mae_pp, 3)} pp`, `base ${formatDec(base.section_mae_pp, 3)} · Δ ${formatSigned(ens.section_mae_pp - base.section_mae_pp, 3)}`, true),
+    statCard('MAE provincia', `${formatDec(ens.province_mae_pp, 3)} pp`, `base ${formatDec(base.province_mae_pp, 3)} · Δ ${formatSigned(ens.province_mae_pp - base.province_mae_pp, 3)}`),
+    statCard('MAE escaños', formatDec(ens.seat_mae_major, 2), `base ${formatDec(base.seat_mae_major, 2)} · Δ ${formatSigned(ens.seat_mae_major - base.seat_mae_major, 2, '')}`),
+    statCard('Cobertura IC 90 %', formatPct(ens.ci90_coverage_pct, 1), `base ${formatPct(base.ci90_coverage_pct, 1)} · nom. 90,0 %`)
   ].join('');
 
-  // Bloque de validación prospectiva real 29-N 2026
   const v29 = bt.validation_29n;
   const card29 = $('#bt-29n-card');
   if (v29 && card29) {
     card29.hidden = false;
     $('#bt-29n-kpis').innerHTML = [
-      { name: 'Bloque PP + VOX (+UPN)', v1: `${v29.blocks_jul25.pp_vox} pred. · ${v29.blocks_real.pp_vox} real`, v2: 'Pronóstico ciego a 16 meses', accent: true },
-      { name: 'Ganador provincial (52)', v1: `${v29.blind_jul25.winner_hits} / 52 (${formatPct(v29.blind_jul25.winner_hits / 52 * 100, 1)})`, v2: `MAE prov. Jul-25: ${formatDec(v29.blind_jul25.province_mae_pp, 2)} pp`, accent: false },
-      { name: 'MAE escaños (sondeos Nov-26)', v1: `${formatDec(v29.preveda_nov26.ensemble.seat_mae_major, 2)} Ensemble`, v2: `vs. ${formatDec(v29.preveda_nov26.baseline.seat_mae_major, 2)} Baseline 23-J`, accent: true },
-      { name: 'Participación real 29-N', v1: `${formatPct(v29.turnout_real_pct, 1)} real`, v2: `vs. ${formatPct(v29.turnout_jul25_pct, 1)} estructural sin campaña`, accent: false }
+      { name: 'BLOQUE PP + VOX (+UPN)', v1: `${v29.blocks_jul25.pp_vox} pred · ${v29.blocks_real.pp_vox} real`, v2: 'Ciego 16m (Jul-25)', accent: true },
+      { name: 'GANADOR PROV. (52)', v1: `${v29.blind_jul25.winner_hits}/52 (${formatPct(v29.blind_jul25.winner_hits / 52 * 100, 1)})`, v2: `MAE Jul-25: ${formatDec(v29.blind_jul25.province_mae_pp, 2)} pp`, accent: false },
+      { name: 'MAE ESC. (NOV-26)', v1: `${formatDec(v29.preveda_nov26.ensemble.seat_mae_major, 2)} Ens.`, v2: `vs ${formatDec(v29.preveda_nov26.baseline.seat_mae_major, 2)} Base 23-J`, accent: true },
+      { name: 'PARTICIPACIÓN 29-N', v1: `${formatPct(v29.turnout_real_pct, 1)} real`, v2: `pred ${formatPct(v29.turnout_jul25_pct, 1)}`, accent: false }
     ].map(c => `
       <div class="comp-cell${c.accent ? ' is-final' : ''}">
         <span class="comp-name">${c.name}</span>
@@ -812,21 +816,23 @@ function renderBacktestView() {
     }).join('');
   }
 
+  const segLabel = (full, short, pct) => (pct >= 18 ? `${full} ${formatPct(pct, 1)}` : `${short} ${formatPct(pct, 1)}`);
+  const wS = w.structural * 100, wM = w.mrp * 100, wG = w.ml * 100;
   $('#bt-weights-bar').innerHTML = `
-    <div class="weights-seg" style="width:${(w.structural * 100).toFixed(1)}%;background:#1b4d3e">Estructural ${formatPct(w.structural * 100, 1)}</div>
-    <div class="weights-seg" style="width:${(w.mrp * 100).toFixed(1)}%;background:#4c6e62">MRP ${formatPct(w.mrp * 100, 1)}</div>
-    <div class="weights-seg" style="width:${(w.ml * 100).toFixed(1)}%;background:#8f6532">ML GBDT ${formatPct(w.ml * 100, 1)}</div>
+    <div class="weights-seg" title="Estructural Log-Odds: ${formatPct(wS, 1)}" style="width:${wS.toFixed(1)}%;background:#264c73">${segLabel('Estructural', 'M1', wS)}</div>
+    <div class="weights-seg" title="MRP censal Log-Odds: ${formatPct(wM, 1)}" style="width:${wM.toFixed(1)}%;background:#265b4a">${segLabel('MRP', 'M2', wM)}</div>
+    <div class="weights-seg" title="ML GBDT Log-Odds: ${formatPct(wG, 1)}" style="width:${wG.toFixed(1)}%;background:#755226">${segLabel('ML GBDT', 'M3', wG)}</div>
   `;
 
   const labels = {
-    baseline: 'Baseline (encuestas + swing uniforme)',
-    structural: 'Modelo 1 · Estructural jerárquico',
-    mrp: 'Modelo 2 · MRP censal (INE / CIS)',
-    ml: 'Modelo 3 · ML Gradient Boosting',
-    ensemble: 'Ensemble ponderado OOS'
+    baseline: 'Baseline (45d + swing prop.)',
+    structural: 'M1 · Estructural Log-Odds',
+    mrp: 'M2 · MRP censal Log-Odds',
+    ml: 'M3 · ML GBDT Log-Odds',
+    ensemble: 'Ensemble v2.0 OOS'
   };
   const wMap = {
-    baseline: 'Referencia',
+    baseline: 'Ref.',
     structural: formatPct(w.structural * 100, 1),
     mrp: formatPct(w.mrp * 100, 1),
     ml: formatPct(w.ml * 100, 1),
@@ -840,9 +846,10 @@ function renderBacktestView() {
       <tr class="${k === 'ensemble' ? 'is-highlight' : ''}">
         <td>${labels[k]}</td>
         <td class="num">${wMap[k]}</td>
-        <td class="num ${beats ? 'delta-pos' : ''}"><strong>${formatDec(s.section_mae_pp, 2)} pp</strong></td>
-        <td class="num">${formatDec(s.province_mae_pp, 2)} pp</td>
-        <td class="num">${formatDec(s.seat_mae_major, 2)}</td>
+        <td class="num ${beats ? 'delta-pos' : ''}"><strong>${formatDec(s.section_mae_pp, 3)}</strong></td>
+        <td class="num mono-muted">${s.section_rmse_pp != null ? formatDec(s.section_rmse_pp, 3) : '—'}</td>
+        <td class="num ${k !== 'baseline' && s.province_mae_pp < base.province_mae_pp ? 'delta-pos' : ''}">${formatDec(s.province_mae_pp, 3)}</td>
+        <td class="num ${k !== 'baseline' && s.seat_mae_major < base.seat_mae_major ? 'delta-pos' : ''}">${formatDec(s.seat_mae_major, 2)}</td>
         <td class="num">${formatDec(s.seat_misallocated_avg, 1)}</td>
         <td class="num">${formatPct(s.ci90_coverage_pct, 1)}</td>
       </tr>
@@ -853,10 +860,11 @@ function renderBacktestView() {
     <tr>
       <td>${f.election_id} <span class="mono-muted">${f.date}</span></td>
       <td class="num">${formatInt(f.n_polls_used)}</td>
-      <td class="num">${formatDec(f.turnout_mae_pp, 2)} pp</td>
-      <td class="num">${formatDec(f.models.baseline.section_mae_pp, 2)} pp</td>
-      <td class="num"><strong>${formatDec(f.models.ensemble.section_mae_pp, 2)} pp</strong></td>
-      <td class="num">${formatDec(f.models.ensemble.seat_mae_major, 2)}</td>
+      <td class="num">${formatDec(f.turnout_mae_pp, 2)}</td>
+      <td class="num mono-muted">${formatDec(f.models.baseline.section_mae_pp, 2)}</td>
+      <td class="num ${f.models.ensemble.section_mae_pp < f.models.baseline.section_mae_pp ? 'delta-pos' : ''}"><strong>${formatDec(f.models.ensemble.section_mae_pp, 2)}</strong></td>
+      <td class="num mono-muted">${formatDec(f.models.baseline.seat_mae_major, 2)}</td>
+      <td class="num ${f.models.ensemble.seat_mae_major < f.models.baseline.seat_mae_major ? 'delta-pos' : ''}"><strong>${formatDec(f.models.ensemble.seat_mae_major, 2)}</strong></td>
     </tr>
   `).join('');
 

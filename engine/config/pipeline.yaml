@@ -1,19 +1,29 @@
 # =============================================================================
-# ESCRUTINIO · Configuración del motor predictivo genérico
+# ESCRUTINIO · Configuración del motor predictivo genérico (v2.0)
 # =============================================================================
 
 election_type: congress_general
-version: "1.0.0"
+version: "2.0.0"
 
-# Control opcional de veda electoral (art. 69.7 LOREG: 5 días previos a votación).
-# Desactivado por defecto según configuración del usuario.
 veda_electoral:
   enabled: false
   next_election_date: null
   blackout_days: 5
 
-# Convocatorias oficiales utilizadas en entrenamiento y backtesting temporal estricto
+# 5 convocatorias generales completas a nivel sección censal (~182.000 observaciones)
 elections:
+  - id: "2015D"
+    code: "2015_12"
+    date: "2015-12-20"
+    ine_year: 2015
+    incumbent_space: "derecha_tradicional"
+    incumbent_party: "PP"
+    macro:
+      gdp_yoy: 3.8
+      cpi_yoy: 0.0
+      unemp_rate: 20.9
+      housing_yoy: 4.2
+      repeat_election: 0
   - id: "2016J"
     code: "2016_06"
     date: "2016-06-26"
@@ -21,11 +31,11 @@ elections:
     incumbent_space: "derecha_tradicional"
     incumbent_party: "PP"
     macro:
-      gdp_yoy: 3.0       # INE Contabilidad Nacional (crecimiento interanual PIB %)
-      cpi_yoy: -0.8      # INE IPC interanual junio 2016 (%)
-      unemp_rate: 20.0   # INE EPA / SEPE paro nacional (%)
-      housing_yoy: 3.9   # INE IPV variación anual vivienda (%)
-      repeat_election: 1 # Repetición electoral (6 meses tras 20-D 2015)
+      gdp_yoy: 3.0
+      cpi_yoy: -0.8
+      unemp_rate: 20.0
+      housing_yoy: 3.9
+      repeat_election: 1
   - id: "2019A"
     code: "2019_04"
     date: "2019-04-28"
@@ -63,7 +73,6 @@ elections:
       housing_yoy: 3.6
       repeat_election: 0
 
-# Contexto actual para la predicción en vivo (próxima convocatoria)
 live_context:
   reference_date: "2025-07-18"
   ine_year: 2024
@@ -76,22 +85,23 @@ live_context:
     housing_yoy: 8.1
     repeat_election: 0
 
-# Rutas de datos (los conectores buscan en raw_dir y en rutas locales opcionales)
 paths:
   cis_microdata_dir: "data/raw/cis"
   sepe_csv: "data/raw/sepe_paro_municipal.csv"
   mitma_csv: "data/raw/mitma_vivienda_municipal.csv"
   digital_signals_csv: "data/raw/digital_signals.csv"
+  results_29n_json: "data/processed/resultados_29n_2026.json"
   output_bundle: "../web/data/forecast_bundle.json"
   output_backtest: "data/processed/backtest_report.json"
 
-# Parámetros de modelado y simulación
 modeling:
-  poll_halflife_days: 45
-  poll_window_days: 180
-  monte_carlo_draws: 4000
-  random_seed: 20260723
-  ml_max_iter: 140
+  campaign_poll_halflife_days: 16
+  campaign_poll_window_days: 90
+  live_poll_halflife_days: 30
+  live_poll_window_days: 150
+  monte_carlo_draws: 5000
+  random_seed: 20261129
+  ml_max_iter: 160
   ml_max_depth: 5
-  ml_learning_rate: 0.06
+  ml_learning_rate: 0.05
   ci_level: 0.90

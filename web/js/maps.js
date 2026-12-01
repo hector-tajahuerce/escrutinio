@@ -76,33 +76,32 @@ function mixHex(hexA, hexB, t) {
 }
 
 /**
- * Escala secuencial de 5 paradas sobria (papel -> azul acero profundo o tono partido).
+ * Escala secuencial calibrada para fondo oscuro grafito.
  */
 export function sequentialColor(t, palette = 'slate') {
   const c = Math.max(0, Math.min(1, t));
   if (palette === 'slate') {
-    const stops = ['#eef1f4', '#c5d2e0', '#84a3c2', '#446d96', '#1e3a5f'];
+    const stops = ['#1d232c', '#263850', '#315780', '#447db8', '#58a6ff'];
     return multiStop(stops, c);
   }
   if (palette === 'teal') {
-    const stops = ['#edf3f1', '#bdd8d0', '#7bb3a4', '#3f8373', '#1d5448'];
+    const stops = ['#1a2422', '#214039', '#296656', '#339072', '#3fb950'];
     return multiStop(stops, c);
   }
   if (palette === 'amber') {
-    const stops = ['#f5f1e8', '#e5d1a7', '#d2a85f', '#b47b2a', '#7c4d12'];
+    const stops = ['#231f19', '#4a3820', '#7c5823', '#b87d24', '#f0a83a'];
     return multiStop(stops, c);
   }
-  // Tinte basado en color de partido
-  return mixHex('#f0f1ee', palette, 0.16 + c * 0.82);
+  return mixHex('#1e232c', palette, 0.22 + c * 0.78);
 }
 
 /**
- * Escala divergente (negativo rojo terracota <-> neutro marfil <-> positivo azul acero).
+ * Escala divergente en modo oscuro (rojo negativo <-> grafito neutro <-> azul positivo).
  */
 export function divergingColor(val, maxAbs = 12) {
   const t = Math.max(-1, Math.min(1, val / Math.max(0.5, maxAbs)));
-  if (t >= 0) return mixHex('#f2f1ec', '#1e4e79', t);
-  return mixHex('#f2f1ec', '#b03a37', -t);
+  if (t >= 0) return mixHex('#232933', '#58a6ff', t);
+  return mixHex('#232933', '#f85149', -t);
 }
 
 function multiStop(stops, t) {
@@ -122,10 +121,9 @@ function resolveChoropleth(units, mode, focusParty, socioKey) {
   if (mode === 'winner') {
     const counts = new Map();
     for (const u of units) {
-      const col = u.winner ? partyColor(u.winner) : '#d5d8dc';
-      // Modular suavemente por margen de victoria (35%–95% intensidad para distinguir fortalezas)
-      const strength = Math.max(0.42, Math.min(0.96, 0.42 + (u.margin || 0) / 35));
-      colors.set(u.id, u.winner ? mixHex('#f4f4f1', col, strength) : '#e4e6e8');
+      const col = u.winner ? partyColor(u.winner) : '#2a303a';
+      const strength = Math.max(0.45, Math.min(0.96, 0.45 + (u.margin || 0) / 34));
+      colors.set(u.id, u.winner ? mixHex('#1d222b', col, strength) : '#242933');
       if (u.winner) counts.set(u.winner, (counts.get(u.winner) || 0) + 1);
     }
     const topParties = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7);
@@ -306,7 +304,7 @@ export function renderSpainMap(container, legendContainer, topology, units, opts
     if (feat.id === '51' || feat.id === '52') continue; // Ceuta y Melilla con marcadores legibles abajo
     const proj = isCanary(feat.id) ? projCan : projPen;
     const d = polygonsToPath(feat.polygons, proj);
-    const fill = colors.get(feat.id) || '#e4e6e8';
+    const fill = colors.get(feat.id) || '#242933';
     const isSel = feat.id === selectedId;
     pathsHtml.push(
       `<path class="map-feature${isSel ? ' is-selected' : ''}" data-id="${feat.id}" d="${d}" fill="${fill}" />`
@@ -319,11 +317,11 @@ export function renderSpainMap(container, legendContainer, topology, units, opts
     { id: '52', label: 'Melilla', x: 378, y: H - 24 }
   ];
   const enclavesHtml = enclaves.map(e => {
-    const fill = colors.get(e.id) || '#e4e6e8';
+    const fill = colors.get(e.id) || '#242933';
     const isSel = e.id === selectedId;
     return `
       <g class="map-enclave${isSel ? ' is-selected' : ''}" data-id="${e.id}" transform="translate(${e.x},${e.y})">
-        <rect x="-32" y="-11" width="64" height="22" rx="4" fill="${fill}" stroke="${isSel ? '#131820' : 'rgba(19,24,32,0.28)'}" stroke-width="${isSel ? 1.8 : 1}" />
+        <rect x="-32" y="-11" width="64" height="22" rx="3" fill="${fill}" stroke="${isSel ? '#edf0f5' : 'rgba(236,240,246,0.28)'}" stroke-width="${isSel ? 1.6 : 1}" />
         <text x="0" y="3.5" text-anchor="middle" class="enclave-label">${e.label}</text>
       </g>
     `;
@@ -332,7 +330,7 @@ export function renderSpainMap(container, legendContainer, topology, units, opts
   container.innerHTML = `
     <svg class="geo-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa electoral de las 52 provincias de España">
       <g class="canary-inset">
-        <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="4" fill="#fafaf8" stroke="rgba(19,24,32,0.14)" stroke-dasharray="3 2" />
+        <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="3" fill="#0f1216" stroke="rgba(236,240,246,0.14)" stroke-dasharray="3 2" />
         <text x="${boxX + 8}" y="${boxY + 13}" class="inset-label">Canarias</text>
       </g>
       <g class="map-layer">${pathsHtml.join('')}</g>
@@ -419,7 +417,7 @@ export function renderValenciaMap(container, legendContainer, valData, units, op
   const pathsHtml = valData.sections.map(s => {
     const d = geomToPath(s.g);
     const dimmed = districtFilter !== 'ALL' && s.d !== districtFilter;
-    const fill = dimmed ? '#ecece8' : (colors.get(s.t) || '#e4e6e8');
+    const fill = dimmed ? '#1b1f27' : (colors.get(s.t) || '#242933');
     const isSel = s.t === selectedId;
     return `<path class="map-feature map-section${isSel ? ' is-selected' : ''}${dimmed ? ' is-dimmed' : ''}" data-id="${s.t}" d="${d}" fill="${fill}" />`;
   });
@@ -584,15 +582,15 @@ function renderLegend(el, legend) {
 
   let grad = '';
   if (legend.type === 'diverging') {
-    grad = 'linear-gradient(90deg, #b03a37 0%, #f2f1ec 50%, #1e4e79 100%)';
+    grad = 'linear-gradient(90deg, #f85149 0%, #232933 50%, #58a6ff 100%)';
   } else if (legend.palette === 'slate') {
-    grad = 'linear-gradient(90deg, #eef1f4, #84a3c2, #1e3a5f)';
+    grad = 'linear-gradient(90deg, #1d232c, #315780, #58a6ff)';
   } else if (legend.palette === 'teal') {
-    grad = 'linear-gradient(90deg, #edf3f1, #7bb3a4, #1d5448)';
+    grad = 'linear-gradient(90deg, #1a2422, #296656, #3fb950)';
   } else if (legend.palette === 'amber') {
-    grad = 'linear-gradient(90deg, #f5f1e8, #d2a85f, #7c4d12)';
+    grad = 'linear-gradient(90deg, #231f19, #7c5823, #f0a83a)';
   } else {
-    grad = `linear-gradient(90deg, #f0f1ee, ${legend.palette})`;
+    grad = `linear-gradient(90deg, #1e232c, ${legend.palette})`;
   }
 
   el.innerHTML = `

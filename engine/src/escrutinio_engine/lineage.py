@@ -128,8 +128,10 @@ class PartyLineage:
             for parent, weight in parents.items():
                 col = f"sh_{parent}"
                 if col in prev_shares_df.columns:
-                    acc += prev_shares_df[col].to_numpy(dtype=np.float64) * float(weight)
-                    w_used += float(weight)
+                    vals = prev_shares_df[col].to_numpy(dtype=np.float64)
+                    if float(np.max(vals)) > 1e-6:
+                        acc += vals * float(weight)
+                        w_used += float(weight)
 
             # Si ninguno de los padres existe en la tabla previa, heredar del espacio político estable
             if w_used == 0.0:

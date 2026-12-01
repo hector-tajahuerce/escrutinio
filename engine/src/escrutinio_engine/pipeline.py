@@ -1,12 +1,12 @@
-"""Orquestador principal del motor predictivo ESCRUTINIO Engine.
+"""Orquestador principal del motor predictivo ESCRUTINIO Engine v2.0.
 
 Ejecuta el pipeline completo por capas verificables:
-  1. Ingesta canónica de secciones censales (~36.000 × 4 generales) + crosswalk longitudinal
-  2. Capas de estratificación social INE (ADRH + Padrón + Censo 2021 + fuentes de ingreso) sin fuga temporal
-  3. Encuestas históricas (2.379) y recientes (334) + conector opcional CIS (MRP)
-  4. Backtesting temporal estricto (leave-one-election-out) y aprendizaje de pesos del ensemble
-  5. Entrenamiento final (Etapa 1 participación + Estructural + MRP + ML + Ensemble + Monte Carlo 52 prov.)
-  6. Exportación del bundle completo a `web/data/forecast_bundle.json` (8 salidas acordadas)
+  1. Ingesta canónica de 5 generales (~182.000 secciones censales: 2015-D..2023-J) + crosswalk + momentum 2 ciclos
+  2. Capas de estratificación social INE (ADRH + Padrón + Censo 2021 + Gini + fuentes de ingreso) sin fuga temporal
+  3. Encuestas históricas (2.379) y recientes (334) + house effects preelectorales + conector opcional CIS (MRP)
+  4. Backtesting temporal estricto (leave-one-election-out 2019-A, 2019-N, 2023-J) y pesos óptimos OOS
+  5. Entrenamiento final (Etapa 1 participación + Estructural Log-Odds + MRP Log-Odds + ML GBDT + Monte Carlo 52 prov.)
+  6. Exportación del bundle completo a `web/data/forecast_bundle.json` + validación real OOS 29-N 2026
 """
 
 from __future__ import annotations
@@ -22,12 +22,18 @@ import pandas as pd
 import yaml
 
 from .apportionment import OFFICIAL_SEATS_2023
-from .backtest import BACKTEST_PARTIES_BY_ELEC, compute_national_actuals, run_temporal_backtest
+from .backtest import (
+    BACKTEST_PARTIES_BY_ELEC,
+    build_pre_election_expected_map,
+    compute_national_actuals,
+    run_temporal_backtest,
+)
 from .connectors.base import ElectionSpec
 from .connectors.cis_mrp import CISMicrodataConnector, build_census_poststrat_cells
 from .connectors.ine_strata import INESocialStrataConnector
 from .connectors.interior import CORE_TRACKED_PARTIES, InteriorCongressConnector, align_sections_crosswalk
 from .connectors.polls import SpanishPollsConnector
+from .eval_29n import evaluate_29n_out_of_sample
 from .lineage import PartyLineage
 from .models.ensemble import (
     aggregate_sections_to_provinces,
@@ -41,7 +47,7 @@ from .models.turnout import TurnoutStageModel
 
 
 class EscrutinioPipeline:
-    """Pipeline reproducible del motor algorítmico de predicción electoral."""
+    """Pipeline reproducible del motor algorítmico de predicción electoral (v2.0)."""
 
     def __init__(self, engine_dir: Path, raw_data_dir: Path, json_data_dir: Path):
         self.engine_dir = Path(engine_dir)
@@ -69,7 +75,7 @@ class EscrutinioPipeline:
         )
 
     def _build_historical_panels(self) -> tuple[Dict[str, pd.DataFrame], Dict[str, dict], Dict[str, dict]]:
-        """Construye los paneles canónicos por sección censal para 2016-J, 2019-A, 2019-N y 2023-J."""
+        """Construye los paneles canónicos por sección censal (2015-D..2023-J) + lags y momentum 2 ciclos."""
         specs_by_id: Dict[str, dict] = {}
         raw_sections: Dict[str, pd.DataFrame] = {}
 
@@ -95,7 +101,6 @@ class EscrutinioPipeline:
                 merged[mk] = float(mv)
             raw_sections[spec.election_id] = merged
 
-        # Construir lags longitudinales mediante crosswalk de secciones censales
         ordered = [e["id"] for e in self.cfg["elections"]]
         panels: Dict[str, pd.DataFrame] = {}
         crosswalk_stats: Dict[str, dict] = {}
@@ -121,7 +126,18 @@ class EscrutinioPipeline:
             for sp_c in sp_cols:
                 cur[f"prev_{sp_c}"] = aligned[sp_c].to_numpy(dtype=np.float64)
 
-            # Priors heredados por grafo de linaje para TODAS las siglas canónicas (evita NaN al concatenar elecciones)
+            # Momentum longitudinal de 2 ciclos (t-1 menos t-2) cuando existen >= 2 elecciones previas
+            if idx >= 2:
+                prev2 = raw_sections[ordered[idx - 2]]
+                aligned2, _ = align_sections_crosswalk(prev2, cur, sp_cols)
+                for sp_c in sp_cols:
+                    sp_name = sp_c.replace("space_", "")
+                    cur[f"mom_space_{sp_name}"] = cur[f"prev_{sp_c}"].to_numpy(dtype=np.float64) - aligned2[sp_c].to_numpy(dtype=np.float64)
+            else:
+                for sp_c in sp_cols:
+                    sp_name = sp_c.replace("space_", "")
+                    cur[f"mom_space_{sp_name}"] = 0.0
+
             prior_df = self.lineage.inherited_prior_shares(
                 aligned, CORE_TRACKED_PARTIES, prov_col="prov_code"
             )
@@ -132,24 +148,30 @@ class EscrutinioPipeline:
 
         return panels, specs_by_id, crosswalk_stats
 
-    def _build_live_frame(self, base_23j: pd.DataFrame, forecast_parties: List[str]) -> pd.DataFrame:
-        """Construye el frame de las ~36.000 secciones censales actuales (INE 2024 + linaje desde 23-J)."""
+    def _build_live_frame(
+        self,
+        base_23j: pd.DataFrame,
+        prev_19n: pd.DataFrame,
+        forecast_parties: List[str],
+    ) -> pd.DataFrame:
+        """Construye el frame actual (~36.000 secciones censales, INE 2024 + linaje 23-J + momentum 19N->23J)."""
         live_ctx = self.cfg["live_context"]
         df = base_23j[["tract_code", "prov_code", "mun_code", "censo", "turnout"]].copy()
         df = df.rename(columns={"turnout": "prev_turnout"})
 
-        # Actualizar variables INE a 2024 (más reciente disponible)
         feats_24 = self.strata.load_features(int(live_ctx["ine_year"]), df["tract_code"].tolist())
         df = df.merge(feats_24.drop(columns=["prov_code", "mun_code"], errors="ignore"), on="tract_code", how="left")
 
         for mk, mv in live_ctx["macro"].items():
             df[mk] = float(mv)
 
-        # Espacios políticos previos (23-J)
+        sp_cols = [f"space_{sp}" for sp in self.lineage.spaces.keys()]
+        aligned_19n, _ = align_sections_crosswalk(prev_19n, base_23j, sp_cols)
         for sp in self.lineage.spaces.keys():
-            df[f"prev_space_{sp}"] = base_23j[f"space_{sp}"].to_numpy(dtype=np.float64)
+            cur_sp = base_23j[f"space_{sp}"].to_numpy(dtype=np.float64)
+            df[f"prev_space_{sp}"] = cur_sp
+            df[f"mom_space_{sp}"] = cur_sp - aligned_19n[f"space_{sp}"].to_numpy(dtype=np.float64)
 
-        # Priors heredados mediante el grafo de linaje (p. ej. UP/Sumar -> Podemos + Sumar; VOX/PP -> SALF)
         prior_df = self.lineage.inherited_prior_shares(base_23j, forecast_parties, prov_col="prov_code")
         for col in prior_df.columns:
             df[col] = prior_df[col].to_numpy(dtype=np.float64)
@@ -163,9 +185,6 @@ class EscrutinioPipeline:
         turnout_pred: np.ndarray,
         parties: List[str],
     ) -> dict:
-        """Construye los parámetros compactos del Simulador de Movilización por Estratos (6 estratos × partidos)
-        calculados exactamente sobre las ~36.000 secciones censales reales.
-        """
         cells = build_census_poststrat_cells(live_df)
         censo = live_df["censo"].to_numpy(dtype=np.float64)
         voters = censo * (np.clip(turnout_pred, 20.0, 96.0) / 100.0)
@@ -206,44 +225,70 @@ class EscrutinioPipeline:
 
         return {
             "strata": out_strata,
-            "note": "Cada desplazamiento de participación (±10 pp) en un estrato añade o resta votantes según su peso censal y su distribución real de voto por partido.",
+            "note": "Cada desplazamiento de participación (±10 pp) añade o resta votantes según el peso censal y distribución de voto del estrato.",
         }
 
     def run(self) -> dict:
         t0 = time.perf_counter()
-        print("[1/6] Cargando paneles canónicos por sección censal (2016–2023) y crosswalk INE...")
+        print("[1/6] Cargando 5 generales por sección censal (2015-D..2023-J) + crosswalk + momentum...")
         panels, specs_by_id, crosswalk_stats = self._build_historical_panels()
-        for eid, df in panels.items():
-            print(f"      {eid}: {len(df):,} secciones censales · censo {int(df['censo'].sum()):,}")
+        ordered_ids = [e["id"] for e in self.cfg["elections"]]
+        for eid in ordered_ids:
+            df = panels[eid]
+            print(f"      {eid}: {len(df):,} secciones · censo {int(df['censo'].sum()):,}")
 
         cis_df, cis_meta = self.cis.load_microdata()
         print(f"[2/6] Conector CIS MRP: {cis_meta['mode']} (entrevistas={cis_meta['n_respondents']})")
 
-        print("[3/6] Ejecutando backtesting temporal estricto (2019-A, 2019-N, 2023-J)...")
-        seed = int(self.cfg["modeling"]["random_seed"])
+        mcfg = self.cfg["modeling"]
+        seed = int(mcfg["random_seed"])
+        camp_hl = int(mcfg["campaign_poll_halflife_days"])
+        camp_win = int(mcfg["campaign_poll_window_days"])
+        live_hl = int(mcfg["live_poll_halflife_days"])
+        live_win = int(mcfg["live_poll_window_days"])
+
+        print(f"[3/6] Backtesting temporal estricto OOS (2019-A, 2019-N, 2023-J · hl={camp_hl}d, depth={mcfg['ml_max_depth']})...")
         bt_report, learned_weights, calibrated_sd = run_temporal_backtest(
-            panels, specs_by_id, self.polls, self.lineage, cis_microdata=cis_df, seed=seed
+            panels,
+            specs_by_id,
+            self.polls,
+            self.lineage,
+            cis_microdata=cis_df,
+            seed=seed,
+            campaign_halflife=camp_hl,
+            campaign_window=camp_win,
+            ml_max_iter=int(mcfg["ml_max_iter"]),
+            ml_max_depth=int(mcfg["ml_max_depth"]),
+            ml_learning_rate=float(mcfg["ml_learning_rate"]),
         )
-        print(f"      Pesos óptimos OOS del ensemble: {learned_weights}")
+        print(f"      Pesos óptimos OOS: {learned_weights}")
         for mname, mres in bt_report["summary"].items():
-            print(f"      {mname:11s} | Sec MAE={mres['section_mae_pp']:.2f} pp | Prov MAE={mres['province_mae_pp']:.2f} pp | Esc. MAE={mres['seat_mae_major']:.2f} | IC90={mres['ci90_coverage_pct']:.1f}%")
+            print(
+                f"      {mname:11s} | Sec MAE={mres['section_mae_pp']:.3f} pp | RMSE={mres['section_rmse_pp']:.3f} | "
+                f"Prov MAE={mres['province_mae_pp']:.3f} pp | Esc. MAE={mres['seat_mae_major']:.2f} | "
+                f"Desasig={mres['seat_misallocated_avg']:.1f} | IC90={mres['ci90_coverage_pct']:.1f}%"
+            )
 
-        print("[4/6] Entrenando modelos finales (Etapa 1 participación + Estructural + MRP + ML) sobre todo el histórico...")
+        print("[4/6] Entrenando modelos v2.0 finales sobre 4 transiciones (2016-J..2023-J, ~145k secciones)...")
         forecast_parties: List[str] = self.lineage.forecast_parties
-        train_all = pd.concat([panels["2019A"], panels["2019N"], panels["2023J"]], ignore_index=True)
+        train_ids = [eid for eid in ("2016J", "2019A", "2019N", "2023J") if eid in panels]
+        train_all = pd.concat([panels[eid] for eid in train_ids], ignore_index=True)
 
-        # Calibrar house effects usando TODAS las elecciones históricas (2011–2023) para la predicción en vivo
         all_actuals = {
             eid: compute_national_actuals(panels[eid], BACKTEST_PARTIES_BY_ELEC.get(eid, forecast_parties))
-            for eid in ("2016J", "2019A", "2019N", "2023J")
+            for eid in ordered_ids if eid in panels
         }
-        he_live = self.polls.calibrate_house_effects(all_actuals, ["2016J", "2019A", "2019N", "2023J"])
-        # Mezclar con calibración 23-J específica de spain_polls.json para encuestadoras nuevas
+        train_exp = build_pre_election_expected_map(
+            train_ids, specs_by_id, self.polls, all_actuals, ordered_ids,
+            half_life_days=camp_hl, window_days=camp_win,
+        )
+
+        he_live = self.polls.calibrate_house_effects(all_actuals, ordered_ids)
         for firm, d in self.polls.house_effects_23j.items():
             if firm not in he_live:
                 k = float(d.get("n", 1))
-                sh = min(0.75, k / (k + 5.0))
-                he_live[firm] = {p: round(float(v) * sh, 3) for p, v in d.items() if p != "n"}
+                sh = min(0.75, k / (k + 4.0))
+                he_live[firm] = {p: round(float(np.clip(float(v) * sh, -2.5, 2.5)), 3) for p, v in d.items() if p != "n"}
 
         ref_date = self.cfg["live_context"]["reference_date"]
         poll_means, poll_stds, n_live_polls = self.polls.aggregate_for_election(
@@ -251,20 +296,21 @@ class EscrutinioPipeline:
             ref_date,
             forecast_parties,
             house_effects=he_live,
-            half_life_days=int(self.cfg["modeling"]["poll_halflife_days"]),
-            window_days=int(self.cfg["modeling"]["poll_window_days"]),
+            half_life_days=live_hl,
+            window_days=live_win,
+            apply_momentum=True,
         )
         digital_sig = self.strata.load_digital_signals()
 
-        live_df = self._build_live_frame(panels["2023J"], forecast_parties)
+        live_df = self._build_live_frame(panels["2023J"], panels["2019N"], forecast_parties)
 
         # Etapa 1: Participación
         turnout_mdl = TurnoutStageModel(random_seed=seed).fit(train_all)
         live_turnout = turnout_mdl.predict(live_df)
         live_df["turnout_delta"] = live_turnout - live_df["prev_turnout"].to_numpy(dtype=np.float64)
 
-        # Etapa 2: Los tres modelos del ensemble
-        struct_mdl = StructuralBayesianModel(self.lineage).fit(train_all, forecast_parties)
+        # Etapa 2: Los tres modelos v2.0 del ensemble
+        struct_mdl = StructuralBayesianModel(self.lineage).fit(train_all, forecast_parties, train_exp)
         pred_struct = struct_mdl.predict(live_df, forecast_parties, poll_means, poll_stds, live_turnout, digital_sig)
 
         mrp_mdl = MRPPoststratModel(self.lineage, cis_microdata=cis_df).fit(train_all, forecast_parties)
@@ -272,32 +318,30 @@ class EscrutinioPipeline:
 
         ml_mdl = MLGradientBoostModel(
             self.lineage,
-            max_iter=int(self.cfg["modeling"]["ml_max_iter"]),
-            max_depth=int(self.cfg["modeling"]["ml_max_depth"]),
-            learning_rate=float(self.cfg["modeling"]["ml_learning_rate"]),
+            max_iter=int(mcfg["ml_max_iter"]),
+            max_depth=int(mcfg["ml_max_depth"]),
+            learning_rate=float(mcfg["ml_learning_rate"]),
             random_seed=seed,
-        ).fit(train_all, forecast_parties)
+        ).fit(train_all, forecast_parties, train_exp)
         pred_ml = ml_mdl.predict(live_df, forecast_parties, poll_means, live_turnout)
 
         pred_ens = blend_predictions({"structural": pred_struct, "mrp": pred_mrp, "ml": pred_ml}, learned_weights)
 
-        print("[5/6] Calculando Monte Carlo correlacionado (52 provincias), explicabilidad SHAP y perfiles MRP...")
+        print("[5/6] Calculando Monte Carlo correlacionado (5.000 corridas, 52 prov.), SHAP y MRP...")
         prov_votes, prov_valid, prov_turnout = aggregate_sections_to_provinces(live_df, pred_ens, live_turnout, forecast_parties)
         mc = run_correlated_monte_carlo(
             prov_votes,
             prov_valid,
             forecast_parties,
             party_error_sd=calibrated_sd,
-            n_draws=int(self.cfg["modeling"]["monte_carlo_draws"]),
+            n_draws=int(mcfg["monte_carlo_draws"]),
             seed=seed,
             seats_by_prov=OFFICIAL_SEATS_2023,
         )
 
-        # Añadir participación prevista por provincia
         for code, pinfo in mc["provinces"].items():
             pinfo["turnout"] = round(prov_turnout.get(code, 70.0), 1)
 
-        # Secciones censales de València (46250) con predicción + incertidumbre por sección
         val_mask = live_df["mun_code"] == "46250"
         val_sub = live_df.loc[val_mask]
         val_pred = pred_ens.loc[val_mask]
@@ -312,7 +356,6 @@ class EscrutinioPipeline:
             top_p, top_v = ranked[0]
             sec_v = ranked[1][1] if len(ranked) > 1 else 0.0
             margin = max(0.0, top_v - sec_v)
-            # Incertidumbre logística basada en el margen de victoria frente al error típico seccional (~5.5 pp)
             uncert = round(float(100.0 / (1.0 + np.exp(margin / 4.2))), 1)
             val_sections_pred[tc] = {
                 "winner": top_p,
@@ -322,16 +365,13 @@ class EscrutinioPipeline:
                 "shares": sh,
             }
 
-        # Explicabilidad SHAP, perfiles de votante MRP, serie temporal y simulador de movilización
         shap_exp = ml_mdl.compute_shap_explainability(live_df, pred_ens, ["PP", "PSOE", "VOX", "SUMAR", "PODEMOS", "SALF", "ERC", "JUNTS", "BILDU", "PNV"])
         voter_profiles = mrp_mdl.compute_voter_profiles(live_df, pred_ens, live_turnout, ["PP", "PSOE", "VOX", "SUMAR", "PODEMOS", "SALF", "ERC", "JUNTS", "BILDU", "PNV"])
-        ts_series = self.polls.build_daily_forecast_series(forecast_parties, he_live, half_life_days=int(self.cfg["modeling"]["poll_halflife_days"]))
+        ts_series = self.polls.build_daily_forecast_series(forecast_parties, he_live, half_life_days=live_hl)
         mob_sim = self._build_mobilization_matrix(live_df, pred_ens, live_turnout, forecast_parties)
 
-        # Participación nacional prevista
         nat_turnout = float(np.average(live_turnout, weights=np.maximum(live_df["censo"].to_numpy(dtype=np.float64), 1.0)))
 
-        # Comparativa por componente en la predicción en vivo (para transparencia en el panel)
         val_w_live = np.maximum(live_df["censo"].to_numpy(dtype=np.float64) * (live_turnout / 100.0), 1.0)
         comp_live = {}
         for cname, cpred in (("structural", pred_struct), ("mrp", pred_mrp), ("ml", pred_ml), ("ensemble", pred_ens)):
@@ -349,6 +389,8 @@ class EscrutinioPipeline:
                 "reference_date": ref_date,
                 "elapsed_sec": elapsed,
                 "n_sections_live": int(len(live_df)),
+                "n_train_rows": int(len(train_all)),
+                "n_elections_train": len(ordered_ids),
                 "n_polls_live": int(n_live_polls),
                 "cis_mrp": cis_meta,
                 "optional_layers": self.strata.optional_layers_loaded,
@@ -373,10 +415,22 @@ class EscrutinioPipeline:
             "mobilization_simulator": mob_sim,
         }
 
-        print(f"[6/6] Exportando bundle predictivo ({elapsed}s)...")
+        print(f"[6/6] Exportando bundle predictivo ({elapsed}s) y validando 29-N 2026 OOS...")
         out_bundle = (self.engine_dir / self.cfg["paths"]["output_bundle"]).resolve()
         out_bundle.parent.mkdir(parents=True, exist_ok=True)
         out_bundle.write_text(json.dumps(bundle, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+        # Adjuntar evaluación prospectiva real del 29-N 2026 si existe el escrutinio oficial
+        r29_path = (self.engine_dir / self.cfg["paths"].get("results_29n_json", "data/processed/resultados_29n_2026.json")).resolve()
+        se_path = (self.engine_dir / "../web/data/spain_elections.json").resolve()
+        if r29_path.exists() and se_path.exists():
+            v29 = evaluate_29n_out_of_sample(out_bundle, se_path, r29_path, write_into_bundle=True)
+            bt_report["validation_29n"] = v29
+            print(
+                f"      29-N 2026 OOS | Ciego 16m: {v29['blind_jul25']['winner_hits']}/52 prov · "
+                f"Pre-veda Nov-26: Ens MAE={v29['preveda_nov26']['ensemble']['seat_mae_major']} esc "
+                f"(Prov {v29['preveda_nov26']['ensemble']['province_mae_pp']} pp) vs Base MAE={v29['preveda_nov26']['baseline']['seat_mae_major']} esc"
+            )
 
         out_bt = (self.engine_dir / self.cfg["paths"]["output_backtest"]).resolve()
         out_bt.parent.mkdir(parents=True, exist_ok=True)

@@ -166,6 +166,9 @@ lineage:
   SUMAR:
     parents: { SUMAR: 0.62, UP: 0.28, MP: 0.10 }
     space: izquierda_alternativa
+  UP:
+    parents: { UP: 0.50, PODEMOS: 0.50 }
+    space: izquierda_alternativa
   PODEMOS:
     parents: { UP: 0.72, SUMAR: 0.28 }
     space: izquierda_alternativa
