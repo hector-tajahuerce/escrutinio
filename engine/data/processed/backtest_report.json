@@ -1,0 +1,494 @@
+{
+  "protocol": "leave-one-election-out temporal estricto (sin fuga futura en encuestas ni INE)",
+  "ensemble_weights": {
+    "structural": 0.3633,
+    "mrp": 0.2521,
+    "ml": 0.3846
+  },
+  "summary": {
+    "baseline": {
+      "section_mae_pp": 3.087,
+      "province_mae_pp": 2.446,
+      "seat_mae_major": 8.42,
+      "seat_misallocated_avg": 24.0,
+      "ci90_coverage_pct": 91.0
+    },
+    "structural": {
+      "section_mae_pp": 3.073,
+      "province_mae_pp": 2.405,
+      "seat_mae_major": 8.0,
+      "seat_misallocated_avg": 23.7,
+      "ci90_coverage_pct": 90.8
+    },
+    "mrp": {
+      "section_mae_pp": 3.14,
+      "province_mae_pp": 2.49,
+      "seat_mae_major": 7.88,
+      "seat_misallocated_avg": 23.0,
+      "ci90_coverage_pct": 89.7
+    },
+    "ml": {
+      "section_mae_pp": 3.056,
+      "province_mae_pp": 2.39,
+      "seat_mae_major": 7.83,
+      "seat_misallocated_avg": 23.0,
+      "ci90_coverage_pct": 90.8
+    },
+    "ensemble": {
+      "section_mae_pp": 3.039,
+      "province_mae_pp": 2.401,
+      "seat_mae_major": 8.13,
+      "seat_misallocated_avg": 23.7,
+      "ci90_coverage_pct": 91.2
+    }
+  },
+  "folds": [
+    {
+      "election_id": "2019A",
+      "date": "2019-04-28",
+      "n_sections": 36369,
+      "n_polls_used": 150,
+      "turnout_mae_pp": 6.65,
+      "models": {
+        "baseline": {
+          "section_mae_pp": 3.207,
+          "province_mae_pp": 2.343,
+          "seat_mae_major": 6.8,
+          "seat_misallocated": 20,
+          "ci90_coverage_pct": 89.6,
+          "pred_seats": {
+            "PSOE": 121,
+            "PP": 78,
+            "CS": 51,
+            "UP": 38,
+            "VOX": 33,
+            "ERC": 14,
+            "PNV": 6,
+            "JUNTS": 5
+          },
+          "actual_seats": {
+            "PSOE": 124,
+            "PP": 66,
+            "CS": 57,
+            "UP": 43,
+            "VOX": 25,
+            "ERC": 15,
+            "JUNTS": 7,
+            "PNV": 6
+          }
+        },
+        "structural": {
+          "section_mae_pp": 3.213,
+          "province_mae_pp": 2.332,
+          "seat_mae_major": 6.8,
+          "seat_misallocated": 20,
+          "ci90_coverage_pct": 89.6,
+          "pred_seats": {
+            "PSOE": 122,
+            "PP": 78,
+            "CS": 51,
+            "UP": 37,
+            "VOX": 33,
+            "ERC": 14,
+            "PNV": 6,
+            "JUNTS": 5
+          },
+          "actual_seats": {
+            "PSOE": 124,
+            "PP": 66,
+            "CS": 57,
+            "UP": 43,
+            "VOX": 25,
+            "ERC": 15,
+            "JUNTS": 7,
+            "PNV": 6
+          }
+        },
+        "mrp": {
+          "section_mae_pp": 3.204,
+          "province_mae_pp": 2.356,
+          "seat_mae_major": 6.8,
+          "seat_misallocated": 20,
+          "ci90_coverage_pct": 89.2,
+          "pred_seats": {
+            "PSOE": 120,
+            "PP": 79,
+            "CS": 52,
+            "UP": 38,
+            "VOX": 32,
+            "ERC": 14,
+            "PNV": 6,
+            "JUNTS": 5
+          },
+          "actual_seats": {
+            "PSOE": 124,
+            "PP": 66,
+            "CS": 57,
+            "UP": 43,
+            "VOX": 25,
+            "ERC": 15,
+            "JUNTS": 7,
+            "PNV": 6
+          }
+        },
+        "ml": {
+          "section_mae_pp": 3.213,
+          "province_mae_pp": 2.332,
+          "seat_mae_major": 6.8,
+          "seat_misallocated": 20,
+          "ci90_coverage_pct": 89.6,
+          "pred_seats": {
+            "PSOE": 122,
+            "PP": 78,
+            "CS": 51,
+            "UP": 37,
+            "VOX": 33,
+            "ERC": 14,
+            "PNV": 6,
+            "JUNTS": 5
+          },
+          "actual_seats": {
+            "PSOE": 124,
+            "PP": 66,
+            "CS": 57,
+            "UP": 43,
+            "VOX": 25,
+            "ERC": 15,
+            "JUNTS": 7,
+            "PNV": 6
+          }
+        },
+        "ensemble": {
+          "section_mae_pp": 3.193,
+          "province_mae_pp": 2.338,
+          "seat_mae_major": 6.4,
+          "seat_misallocated": 19,
+          "ci90_coverage_pct": 89.6,
+          "pred_seats": {
+            "PSOE": 122,
+            "PP": 77,
+            "CS": 51,
+            "UP": 38,
+            "VOX": 33,
+            "ERC": 14,
+            "PNV": 6,
+            "JUNTS": 5
+          },
+          "actual_seats": {
+            "PSOE": 124,
+            "PP": 66,
+            "CS": 57,
+            "UP": 43,
+            "VOX": 25,
+            "ERC": 15,
+            "JUNTS": 7,
+            "PNV": 6
+          }
+        }
+      }
+    },
+    {
+      "election_id": "2019N",
+      "date": "2019-11-10",
+      "n_sections": 36354,
+      "n_polls_used": 158,
+      "turnout_mae_pp": 4.12,
+      "models": {
+        "baseline": {
+          "section_mae_pp": 2.551,
+          "province_mae_pp": 2.292,
+          "seat_mae_major": 10.2,
+          "seat_misallocated": 31,
+          "ci90_coverage_pct": 93.5,
+          "pred_seats": {
+            "PSOE": 139,
+            "PP": 75,
+            "VOX": 44,
+            "UP": 32,
+            "ERC": 17,
+            "CS": 17,
+            "PNV": 7,
+            "JUNTS": 7
+          },
+          "actual_seats": {
+            "PSOE": 120,
+            "PP": 89,
+            "VOX": 52,
+            "UP": 35,
+            "ERC": 13,
+            "CS": 10,
+            "JUNTS": 8,
+            "PNV": 6
+          }
+        },
+        "structural": {
+          "section_mae_pp": 2.648,
+          "province_mae_pp": 2.372,
+          "seat_mae_major": 11.2,
+          "seat_misallocated": 35,
+          "ci90_coverage_pct": 91.9,
+          "pred_seats": {
+            "PSOE": 140,
+            "PP": 75,
+            "VOX": 45,
+            "UP": 30,
+            "CS": 20,
+            "ERC": 17,
+            "PNV": 7,
+            "JUNTS": 7
+          },
+          "actual_seats": {
+            "PSOE": 120,
+            "PP": 89,
+            "VOX": 52,
+            "UP": 35,
+            "ERC": 13,
+            "CS": 10,
+            "JUNTS": 8,
+            "PNV": 6
+          }
+        },
+        "mrp": {
+          "section_mae_pp": 2.612,
+          "province_mae_pp": 2.283,
+          "seat_mae_major": 9.6,
+          "seat_misallocated": 30,
+          "ci90_coverage_pct": 93.5,
+          "pred_seats": {
+            "PSOE": 138,
+            "PP": 77,
+            "VOX": 44,
+            "UP": 32,
+            "ERC": 17,
+            "CS": 17,
+            "PNV": 7,
+            "JUNTS": 7
+          },
+          "actual_seats": {
+            "PSOE": 120,
+            "PP": 89,
+            "VOX": 52,
+            "UP": 35,
+            "ERC": 13,
+            "CS": 10,
+            "JUNTS": 8,
+            "PNV": 6
+          }
+        },
+        "ml": {
+          "section_mae_pp": 2.619,
+          "province_mae_pp": 2.363,
+          "seat_mae_major": 10.2,
+          "seat_misallocated": 32,
+          "ci90_coverage_pct": 92.3,
+          "pred_seats": {
+            "PSOE": 140,
+            "PP": 78,
+            "VOX": 44,
+            "UP": 30,
+            "ERC": 17,
+            "CS": 17,
+            "PNV": 7,
+            "JUNTS": 7
+          },
+          "actual_seats": {
+            "PSOE": 120,
+            "PP": 89,
+            "VOX": 52,
+            "UP": 35,
+            "ERC": 13,
+            "CS": 10,
+            "JUNTS": 8,
+            "PNV": 6
+          }
+        },
+        "ensemble": {
+          "section_mae_pp": 2.58,
+          "province_mae_pp": 2.321,
+          "seat_mae_major": 11.0,
+          "seat_misallocated": 34,
+          "ci90_coverage_pct": 94.2,
+          "pred_seats": {
+            "PSOE": 140,
+            "PP": 75,
+            "VOX": 45,
+            "UP": 30,
+            "CS": 19,
+            "ERC": 17,
+            "PNV": 7,
+            "JUNTS": 7
+          },
+          "actual_seats": {
+            "PSOE": 120,
+            "PP": 89,
+            "VOX": 52,
+            "UP": 35,
+            "ERC": 13,
+            "CS": 10,
+            "JUNTS": 8,
+            "PNV": 6
+          }
+        }
+      }
+    },
+    {
+      "election_id": "2023J",
+      "date": "2023-07-23",
+      "n_sections": 36512,
+      "n_polls_used": 247,
+      "turnout_mae_pp": 4.35,
+      "models": {
+        "baseline": {
+          "section_mae_pp": 3.504,
+          "province_mae_pp": 2.704,
+          "seat_mae_major": 8.25,
+          "seat_misallocated": 21,
+          "ci90_coverage_pct": 89.9,
+          "pred_seats": {
+            "PP": 126,
+            "PSOE": 112,
+            "VOX": 42,
+            "SUMAR": 35,
+            "ERC": 10,
+            "JUNTS": 10,
+            "PNV": 6,
+            "BILDU": 6
+          },
+          "actual_seats": {
+            "PP": 137,
+            "PSOE": 121,
+            "VOX": 33,
+            "SUMAR": 31,
+            "ERC": 7,
+            "JUNTS": 7,
+            "BILDU": 6,
+            "PNV": 5
+          }
+        },
+        "structural": {
+          "section_mae_pp": 3.359,
+          "province_mae_pp": 2.512,
+          "seat_mae_major": 6.0,
+          "seat_misallocated": 16,
+          "ci90_coverage_pct": 90.9,
+          "pred_seats": {
+            "PP": 129,
+            "PSOE": 114,
+            "VOX": 40,
+            "SUMAR": 33,
+            "ERC": 10,
+            "JUNTS": 9,
+            "PNV": 6,
+            "BILDU": 6
+          },
+          "actual_seats": {
+            "PP": 137,
+            "PSOE": 121,
+            "VOX": 33,
+            "SUMAR": 31,
+            "ERC": 7,
+            "JUNTS": 7,
+            "BILDU": 6,
+            "PNV": 5
+          }
+        },
+        "mrp": {
+          "section_mae_pp": 3.604,
+          "province_mae_pp": 2.831,
+          "seat_mae_major": 7.25,
+          "seat_misallocated": 19,
+          "ci90_coverage_pct": 86.5,
+          "pred_seats": {
+            "PP": 126,
+            "PSOE": 114,
+            "VOX": 42,
+            "SUMAR": 33,
+            "ERC": 10,
+            "JUNTS": 10,
+            "PNV": 6,
+            "BILDU": 6
+          },
+          "actual_seats": {
+            "PP": 137,
+            "PSOE": 121,
+            "VOX": 33,
+            "SUMAR": 31,
+            "ERC": 7,
+            "JUNTS": 7,
+            "BILDU": 6,
+            "PNV": 5
+          }
+        },
+        "ml": {
+          "section_mae_pp": 3.337,
+          "province_mae_pp": 2.475,
+          "seat_mae_major": 6.5,
+          "seat_misallocated": 17,
+          "ci90_coverage_pct": 90.4,
+          "pred_seats": {
+            "PP": 131,
+            "PSOE": 112,
+            "VOX": 41,
+            "SUMAR": 34,
+            "ERC": 10,
+            "JUNTS": 8,
+            "PNV": 6,
+            "BILDU": 6
+          },
+          "actual_seats": {
+            "PP": 137,
+            "PSOE": 121,
+            "VOX": 33,
+            "SUMAR": 31,
+            "ERC": 7,
+            "JUNTS": 7,
+            "BILDU": 6,
+            "PNV": 5
+          }
+        },
+        "ensemble": {
+          "section_mae_pp": 3.345,
+          "province_mae_pp": 2.543,
+          "seat_mae_major": 7.0,
+          "seat_misallocated": 18,
+          "ci90_coverage_pct": 89.9,
+          "pred_seats": {
+            "PP": 128,
+            "PSOE": 113,
+            "VOX": 42,
+            "SUMAR": 33,
+            "ERC": 10,
+            "JUNTS": 9,
+            "PNV": 6,
+            "BILDU": 6
+          },
+          "actual_seats": {
+            "PP": 137,
+            "PSOE": 121,
+            "VOX": 33,
+            "SUMAR": 31,
+            "ERC": 7,
+            "JUNTS": 7,
+            "BILDU": 6,
+            "PNV": 5
+          }
+        }
+      }
+    }
+  ],
+  "calibrated_party_sd": {
+    "PP": 3.067,
+    "PSOE": 2.219,
+    "VOX": 1.998,
+    "SUMAR": 1.25,
+    "PODEMOS": 1.15,
+    "SALF": 0.95,
+    "ERC": 0.566,
+    "JUNTS": 0.456,
+    "BILDU": 0.212,
+    "PNV": 0.242,
+    "BNG": 0.332,
+    "CC": 0.164,
+    "UPN": 0.12
+  }
+}

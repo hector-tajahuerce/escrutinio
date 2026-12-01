@@ -1,0 +1,218 @@
+# =============================================================================
+# ESCRUTINIO · Grafo de Linaje de Candidaturas y Espacios Políticos Estables
+# =============================================================================
+# Permite continuidad longitudinal entre convocatorias cuando cambian siglas,
+# nacen partidos nuevos o se escinden coaliciones territoriales.
+
+spaces:
+  derecha_tradicional:
+    label: "Derecha tradicional"
+    ideology_lr: 7.4
+    ideology_terr: 2.3
+    members: [PP, UPN, "NA+"]
+  socialdemocracia:
+    label: "Socialdemocracia"
+    ideology_lr: 3.8
+    ideology_terr: 4.9
+    members: [PSOE]
+  derecha_radical:
+    label: "Derecha radical y populista"
+    ideology_lr: 9.0
+    ideology_terr: 1.3
+    members: [VOX, SALF]
+  izquierda_alternativa:
+    label: "Izquierda alternativa"
+    ideology_lr: 2.1
+    ideology_terr: 6.5
+    members: [SUMAR, PODEMOS, UP, MP, IU]
+  centro_liberal:
+    label: "Centro liberal"
+    ideology_lr: 6.2
+    ideology_terr: 2.4
+    members: [CS, UPYD]
+  nacionalistas_regionales:
+    label: "Nacionalistas y regionalistas"
+    ideology_lr: 4.6
+    ideology_terr: 8.6
+    members: [ERC, JUNTS, BILDU, PNV, BNG, CC, CUP, TE, PRC, CIU, CDC]
+
+# Unificación de marcas territoriales hermanas a candidatura canónica
+aliases:
+  PP:
+    - "PP"
+    - "P.P."
+    - "PP-FORO"
+    - "PP-PAR"
+    - "PP-EU"
+    - "PP-EXTREMADURA UNIDA"
+  PSOE:
+    - "PSOE"
+    - "P.S.O.E."
+    - "PSC"
+    - "PSC-PSOE"
+    - "PSE-EE"
+    - "PSE-EE (PSOE)"
+    - "PSdeG-PSOE"
+    - "PSDEG-PSOE"
+    - "PSIB-PSOE"
+    - "PSN-PSOE"
+    - "PSOE-NCa"
+    - "PSOE-A"
+  VOX:
+    - "VOX"
+  SUMAR:
+    - "SUMAR"
+    - "SUMAR-ECP"
+    - "SUMAR-COMPROMIS"
+    - "SUMAR-COMPROMÍS"
+    - "SUMAR ARAGON"
+    - "SUMAR ARAGÓN"
+    - "SUMAR MES"
+    - "SUMAR MÉS"
+    - "SUMAR GALICIA"
+    - "SUMAR ANDALUCIA"
+    - "SUMAR ANDALUCÍA"
+    - "COMPROMÍS-SUMAR"
+    - "COMPROMIS-SUMAR"
+    - "SUMAR - EN COMÚ PODEM"
+  PODEMOS:
+    - "PODEMOS"
+  UP:
+    - "PODEMOS-IU"
+    - "PODEMOS-IU-EQUO"
+    - "UNIDAS PODEMOS"
+    - "UNIDOS PODEMOS"
+    - "ECP"
+    - "ECP-GUANYEM EL CANVI"
+    - "EN COMU PODEM"
+    - "EN COMÚ PODEM"
+    - "EN MAREA"
+    - "ELKARREKIN PODEMOS"
+    - "A LA VALENCIANA"
+    - "PODEMOS-EU"
+    - "PODEMOS-COMPROMIS-EUPV"
+  MP:
+    - "MAS PAIS"
+    - "MÁS PAÍS"
+    - "MÁS PAÍS-EQUO"
+    - "MÉS COMPROMÍS"
+    - "MES COMPROMIS"
+    - "MÁS PAÍS-COMPROMÍS"
+  CS:
+    - "CS"
+    - "C'S"
+    - "C's"
+    - "CIUDADANOS"
+    - "CIUTADANS"
+  SALF:
+    - "SALF"
+    - "SE ACABO LA FIESTA"
+    - "SE ACABÓ LA FIESTA"
+  ERC:
+    - "ERC"
+    - "ERC-CATSI"
+    - "ERC-SOBIRANISTES"
+    - "ESQUERRA REPUBLICANA"
+  JUNTS:
+    - "JUNTS"
+    - "JXCAT"
+    - "JXCAT-JUNTS"
+    - "CDC"
+    - "PDECAT"
+    - "CONVERGENCIA"
+  BILDU:
+    - "EH BILDU"
+    - "BILDU"
+    - "EHBILDU"
+  PNV:
+    - "EAJ-PNV"
+    - "PNV"
+  BNG:
+    - "BNG"
+    - "BNG-NOS"
+  CC:
+    - "CC"
+    - "CCa"
+    - "CCa-PNC"
+    - "CC-PNC"
+    - "CCa-PNC-NC"
+  UPN:
+    - "UPN"
+  "NA+":
+    - "NA+"
+    - "NAVARRA SUMA"
+  CUP:
+    - "CUP"
+    - "CUP-PR"
+  TE:
+    - "TERUEL EXISTE"
+    - "¡TERUEL EXISTE!"
+    - "EXISTE"
+  PRC:
+    - "PRC"
+
+# Grafo dirigido de herencia de base territorial entre elecciones (pesos suman 1 por destino)
+# Se utiliza para construir la línea base territorial de cada candidatura nueva o escindida.
+lineage:
+  PP:
+    parents: { PP: 0.88, CS: 0.12 }
+    space: derecha_tradicional
+  PSOE:
+    parents: { PSOE: 1.0 }
+    space: socialdemocracia
+  VOX:
+    parents: { VOX: 0.90, PP: 0.10 }
+    space: derecha_radical
+  SUMAR:
+    parents: { SUMAR: 0.62, UP: 0.28, MP: 0.10 }
+    space: izquierda_alternativa
+  PODEMOS:
+    parents: { UP: 0.72, SUMAR: 0.28 }
+    space: izquierda_alternativa
+  SALF:
+    parents: { VOX: 0.75, PP: 0.25 }
+    space: derecha_radical
+  ERC:
+    parents: { ERC: 1.0 }
+    space: nacionalistas_regionales
+    provinces: ["08", "17", "25", "43"]
+  JUNTS:
+    parents: { JUNTS: 1.0 }
+    space: nacionalistas_regionales
+    provinces: ["08", "17", "25", "43"]
+  BILDU:
+    parents: { BILDU: 1.0 }
+    space: nacionalistas_regionales
+    provinces: ["01", "20", "31", "48"]
+  PNV:
+    parents: { PNV: 1.0 }
+    space: nacionalistas_regionales
+    provinces: ["01", "20", "48"]
+  BNG:
+    parents: { BNG: 1.0 }
+    space: nacionalistas_regionales
+    provinces: ["15", "27", "32", "36"]
+  CC:
+    parents: { CC: 1.0 }
+    space: nacionalistas_regionales
+    provinces: ["35", "38"]
+  UPN:
+    parents: { UPN: 0.7, "NA+": 0.3 }
+    space: derecha_tradicional
+    provinces: ["31"]
+
+# Partidos objetivo para la predicción en vivo (próximas generales)
+forecast_parties:
+  - PP
+  - PSOE
+  - VOX
+  - SUMAR
+  - PODEMOS
+  - SALF
+  - ERC
+  - JUNTS
+  - BILDU
+  - PNV
+  - BNG
+  - CC
+  - UPN

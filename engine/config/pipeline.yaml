@@ -1,0 +1,97 @@
+# =============================================================================
+# ESCRUTINIO · Configuración del motor predictivo genérico
+# =============================================================================
+
+election_type: congress_general
+version: "1.0.0"
+
+# Control opcional de veda electoral (art. 69.7 LOREG: 5 días previos a votación).
+# Desactivado por defecto según configuración del usuario.
+veda_electoral:
+  enabled: false
+  next_election_date: null
+  blackout_days: 5
+
+# Convocatorias oficiales utilizadas en entrenamiento y backtesting temporal estricto
+elections:
+  - id: "2016J"
+    code: "2016_06"
+    date: "2016-06-26"
+    ine_year: 2016
+    incumbent_space: "derecha_tradicional"
+    incumbent_party: "PP"
+    macro:
+      gdp_yoy: 3.0       # INE Contabilidad Nacional (crecimiento interanual PIB %)
+      cpi_yoy: -0.8      # INE IPC interanual junio 2016 (%)
+      unemp_rate: 20.0   # INE EPA / SEPE paro nacional (%)
+      housing_yoy: 3.9   # INE IPV variación anual vivienda (%)
+      repeat_election: 1 # Repetición electoral (6 meses tras 20-D 2015)
+  - id: "2019A"
+    code: "2019_04"
+    date: "2019-04-28"
+    ine_year: 2019
+    incumbent_space: "socialdemocracia"
+    incumbent_party: "PSOE"
+    macro:
+      gdp_yoy: 2.0
+      cpi_yoy: 1.5
+      unemp_rate: 14.7
+      housing_yoy: 6.8
+      repeat_election: 0
+  - id: "2019N"
+    code: "2019_11"
+    date: "2019-11-10"
+    ine_year: 2019
+    incumbent_space: "socialdemocracia"
+    incumbent_party: "PSOE"
+    macro:
+      gdp_yoy: 1.8
+      cpi_yoy: 0.4
+      unemp_rate: 13.9
+      housing_yoy: 4.7
+      repeat_election: 1
+  - id: "2023J"
+    code: "2023_07"
+    date: "2023-07-23"
+    ine_year: 2023
+    incumbent_space: "socialdemocracia"
+    incumbent_party: "PSOE"
+    macro:
+      gdp_yoy: 2.5
+      cpi_yoy: 2.3
+      unemp_rate: 11.6
+      housing_yoy: 3.6
+      repeat_election: 0
+
+# Contexto actual para la predicción en vivo (próxima convocatoria)
+live_context:
+  reference_date: "2025-07-18"
+  ine_year: 2024
+  incumbent_space: "socialdemocracia"
+  incumbent_party: "PSOE"
+  macro:
+    gdp_yoy: 2.8
+    cpi_yoy: 2.4
+    unemp_rate: 10.9
+    housing_yoy: 8.1
+    repeat_election: 0
+
+# Rutas de datos (los conectores buscan en raw_dir y en rutas locales opcionales)
+paths:
+  cis_microdata_dir: "data/raw/cis"
+  sepe_csv: "data/raw/sepe_paro_municipal.csv"
+  mitma_csv: "data/raw/mitma_vivienda_municipal.csv"
+  digital_signals_csv: "data/raw/digital_signals.csv"
+  output_bundle: "../web/data/forecast_bundle.json"
+  output_backtest: "data/processed/backtest_report.json"
+
+# Parámetros de modelado y simulación
+modeling:
+  poll_halflife_days: 45
+  poll_window_days: 180
+  monte_carlo_draws: 4000
+  random_seed: 20260723
+  ml_max_iter: 140
+  ml_max_depth: 5
+  ml_learning_rate: 0.06
+  ci_level: 0.90

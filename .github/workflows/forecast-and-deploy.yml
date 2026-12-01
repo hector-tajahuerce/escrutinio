@@ -1,0 +1,64 @@
+name: Test, Forecast & Deploy Escrutinio
+
+on:
+  push:
+    branches: ["main"]
+  schedule:
+    - cron: "0 6 * * 1" # Comprobación semanal los lunes a las 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar motor Python y ejecutar pytest
+        run: |
+          pip install -e ./engine[dev]
+          pytest -q engine/tests
+
+      - name: Configurar Node.js 22 y verificar motor JS
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Ejecutar pruebas unitarias matemáticas JS
+        run: |
+          for f in web/js/*.js; do node --check "$f"; done
+          node scripts/test_math.mjs
+
+  deploy:
+    needs: verify
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir artefacto estático (/web)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "./web"
+
+      - name: Desplegar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
