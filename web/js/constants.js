@@ -31,6 +31,8 @@ export const PARTIES = {
   UPYD:    { name: 'UPyD',          full: 'Unión Progreso y Democracia',       color: '#d44d92', lr: 5.4, terr: 2.2, block: 'centro' },
   CIU:     { name: 'CiU',           full: 'Convergència i Unió',               color: '#3a84b0', lr: 6.5, terr: 8.2, block: 'plurinacional' },
   CDC:     { name: 'CDC',           full: 'Convergència Democràtica',          color: '#3a84b0', lr: 6.5, terr: 8.8, block: 'plurinacional' },
+  AHORA_REP:{ name: 'Ahora Rep.',   full: 'Ahora Repúblicas (ERC-Bildu-BNG)',  color: '#eab22c', lr: 2.2, terr: 9.2, block: 'plurinacional' },
+  CEUS:    { name: 'CEUS',          full: 'Coalición por Europa Solidaria',    color: '#3aa860', lr: 6.0, terr: 7.5, block: 'plurinacional' },
   OTROS:   { name: 'Otros',         full: 'Otras candidaturas',                color: '#7c8594', lr: 5.0, terr: 5.0, block: 'otros' },
 };
 

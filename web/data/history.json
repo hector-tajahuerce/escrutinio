@@ -1,0 +1,23 @@
+[
+  {
+    "date": "2026-12-02",
+    "congreso": {
+      "pp_vox_p50": 185,
+      "pp_vox_prob": 88.3,
+      "pluri_p50": 157
+    },
+    "cv": {
+      "pp_vox": 55,
+      "izq": 44,
+      "n_polls": 40
+    },
+    "eu": {
+      "EPP": 21,
+      "S&D": 19,
+      "PfE": 10,
+      "Greens/Left": 8,
+      "NI": 2,
+      "The Left": 1
+    }
+  }
+]

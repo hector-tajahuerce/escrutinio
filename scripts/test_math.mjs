@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
+  allocateDistrict,
   simulateSpainElection,
   computeCoalitionPower,
   aggregatePolls,
@@ -81,4 +82,13 @@ const m28 = computeDistrictLastSeatMargin(bundle.provinces['28'].shares, 38, { t
 assert.ok(m28 && m28.winner && m28.challenger && m28.ppNeeded >= 0);
 console.log(`PASS 5: Les Corts CV (99 esc. exactos 2023, ${cv.municipalities.length} municipios, ${cv.polls.length} encuestas) + último escaño verificados`);
 
-console.log('\n=== TODAS LAS PRUEBAS DEL MOTOR PREDICTIVO PASARON (5/5) ===');
+// 6. Parlamento Europeo (61 esc. exactos 9-J 2024) + Comarcas/OOS CV + SEPE 2025 activo
+const eu = JSON.parse(fs.readFileSync(new URL('eu_parliament.json', base), 'utf8'));
+const eu24Alloc = allocateDistrict(eu.elections['2024E'].votes, 61, { method: 'dhondt', threshold: 0, validTotal: eu.elections['2024E'].valid_votes });
+assert.deepEqual(eu24Alloc, { PP: 22, PSOE: 20, VOX: 6, AHORA_REP: 3, SUMAR: 3, SALF: 3, PODEMOS: 2, JUNTS: 1, CEUS: 1 });
+assert.ok(cv.backtest && cv.backtest.province_mae_pp < 2.0 && cv.comarcas.length >= 30);
+const layers = JSON.parse(fs.readFileSync(new URL('layers_meta.json', base), 'utf8'));
+assert.ok(layers.sepe.active && layers.sepe.n_municipalities > 8000);
+console.log(`PASS 6: Europarl 61 (9-J 2024 exacto), CV OOS (${cv.backtest.province_mae_pp} pp, ${cv.comarcas.length} comarcas) y SEPE (${layers.sepe.n_municipalities} mun.) verificados`);
+
+console.log('\n=== TODAS LAS PRUEBAS DEL MOTOR PREDICTIVO PASARON (6/6) ===');

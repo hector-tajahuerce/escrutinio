@@ -3,16 +3,17 @@
  * Dark graphite monospace, cero brillo neón, máxima densidad informativa.
  * ========================================================================== */
 
-:root {
+:root,
+html[data-theme="obsidian"] {
   --bg-root:       #080a0e;
   --bg-pane:       #0b0e14;
   --bg-bar:        #0f131b;
-  --bg-card:       #111621;
-  --bg-card-alt:   #151b28;
+  --bg-card:       #0d1118;
+  --bg-card-alt:   #121824;
   --bg-hover:      #1a2232;
 
-  --border:        #1f2736;
-  --border-strong: #2d384d;
+  --border:        #212a3b;
+  --border-strong: #324058;
   --border-focus:  #4c8bf5;
 
   --fg:            #dce2ec;
@@ -28,8 +29,78 @@
   --ansi-purple:   #b48ead;
   --ansi-teal:     #5fb3a1;
 
+  --split-left:    54%;
   --font-mono:     'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --font-sans:     'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html[data-theme="amber"] {
+  --bg-root:       #0b0804;
+  --bg-pane:       #100c06;
+  --bg-bar:        #161109;
+  --bg-card:       #120e07;
+  --bg-card-alt:   #1a140a;
+  --bg-hover:      #241c0e;
+  --border:        #332612;
+  --border-strong: #4d391b;
+  --border-focus:  #f0a83a;
+  --fg:            #f2d59b;
+  --fg-soft:       #d4af6a;
+  --fg-muted:      #8c7042;
+  --fg-dim:        #5c4828;
+  --ansi-green:    #9bc254;
+  --ansi-red:      #e8634a;
+  --ansi-amber:    #ffb84d;
+  --ansi-blue:     #f0a83a;
+  --ansi-cyan:     #e0be70;
+  --ansi-purple:   #d48c6a;
+  --ansi-teal:     #cfa85b;
+}
+
+html[data-theme="nord"] {
+  --bg-root:       #1f2430;
+  --bg-pane:       #242936;
+  --bg-bar:        #2b3140;
+  --bg-card:       #262c3a;
+  --bg-card-alt:   #2d3445;
+  --bg-hover:      #353d50;
+  --border:        #3b4459;
+  --border-strong: #4c566a;
+  --border-focus:  #88c0d0;
+  --fg:            #e5e9f0;
+  --fg-soft:       #c4cbd8;
+  --fg-muted:      #828ea5;
+  --fg-dim:        #5e6980;
+  --ansi-green:    #a3be8c;
+  --ansi-red:      #bf616a;
+  --ansi-amber:    #ebcb8b;
+  --ansi-blue:     #81a1c1;
+  --ansi-cyan:     #88c0d0;
+  --ansi-purple:   #b48ead;
+  --ansi-teal:     #8fbcbb;
+}
+
+html[data-theme="paper"] {
+  --bg-root:       #f2efe8;
+  --bg-pane:       #f7f5f0;
+  --bg-bar:        #ebe7de;
+  --bg-card:       #f7f5f0;
+  --bg-card-alt:   #eeebe2;
+  --bg-hover:      #e3dfd4;
+  --border:        #cbc4b5;
+  --border-strong: #a79f8e;
+  --border-focus:  #1b6ca8;
+  --fg:            #1d2128;
+  --fg-soft:       #3d4554;
+  --fg-muted:      #6c727e;
+  --fg-dim:        #9b9589;
+  --ansi-green:    #1b7a3d;
+  --ansi-red:      #c22d2d;
+  --ansi-amber:    #a36500;
+  --ansi-blue:     #1562a8;
+  --ansi-cyan:     #0d6e7a;
+  --ansi-purple:   #6d3fa0;
+  --ansi-teal:     #166d5e;
 }
 
 *, *::before, *::after {
@@ -174,26 +245,39 @@ html, body {
   background: var(--bg-hover);
 }
 
-/* Split grid */
+/* Split grid with draggable tmux separator */
 .tmux-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  grid-template-columns: minmax(260px, var(--split-left)) 5px minmax(260px, 1fr);
   min-height: 0;
+  background: var(--bg-root);
+}
+
+.pane-resizer {
   background: var(--border);
-  gap: 1px;
+  cursor: col-resize;
+  position: relative;
+  transition: background 0.12s ease;
+}
+
+.pane-resizer:hover,
+.pane-resizer.is-dragging {
+  background: var(--ansi-blue);
 }
 
 .tmux-shell[data-layout="full"] .tmux-grid {
   grid-template-columns: minmax(0, 1fr);
 }
-.tmux-shell[data-layout="full"] .pane-vis {
+.tmux-shell[data-layout="full"] .pane-vis,
+.tmux-shell[data-layout="full"] .pane-resizer {
   display: none;
 }
 
 .tmux-shell[data-layout="visual"] .tmux-grid {
   grid-template-columns: minmax(0, 1fr);
 }
-.tmux-shell[data-layout="visual"] .pane-tty {
+.tmux-shell[data-layout="visual"] .pane-tty,
+.tmux-shell[data-layout="visual"] .pane-resizer {
   display: none;
 }
 
@@ -606,7 +690,7 @@ html, body {
   min-width: 0;
 }
 
-.tty-input, .tty-ghost {
+.tty-input, .tty-ghost, .tty-mirror {
   width: 100%;
   font-family: var(--font-mono);
   font-size: 12.5px;
@@ -620,9 +704,9 @@ html, body {
 
 .tty-input {
   position: relative;
-  z-index: 2;
-  color: var(--fg);
-  caret-color: var(--ansi-amber);
+  z-index: 3;
+  color: transparent;
+  caret-color: transparent;
   outline: none;
 }
 
@@ -630,8 +714,44 @@ html, body {
   outline: none;
 }
 
+.tty-input::selection {
+  background: rgba(88, 166, 255, 0.28);
+  color: var(--fg);
+}
+
 .tty-input::placeholder {
   color: var(--fg-dim);
+}
+
+.tty-mirror {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  color: var(--fg);
+  pointer-events: none;
+  white-space: pre;
+  overflow: hidden;
+}
+
+.tty-block-caret {
+  display: inline-block;
+  min-width: 0.62em;
+  background: var(--ansi-amber);
+  color: var(--bg-pane);
+  animation: tty-blink 1.05s steps(1) infinite;
+}
+
+.tty-input:not(:focus) ~ .tty-mirror .tty-block-caret,
+.tty-prompt-row:not(:focus-within) .tty-block-caret {
+  background: transparent;
+  outline: 1px solid var(--fg-muted);
+  color: var(--fg);
+  animation: none;
+}
+
+@keyframes tty-blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0.22; }
 }
 
 .tty-ghost {
@@ -695,33 +815,45 @@ html, body {
   padding: 20px 0;
 }
 
+/* Authentic btop/tmux TUI bordered boxes with title on top border */
 .vis-card {
+  position: relative;
   background: var(--bg-card);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 0;
-  padding: 10px 12px;
+  padding: 13px 12px 10px;
+  margin-top: 6px;
 }
 
 .vis-card-head {
+  position: absolute;
+  top: -8px;
+  left: 9px;
+  right: 9px;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
-  padding-bottom: 5px;
-  border-bottom: 1px dashed var(--border-strong);
+  pointer-events: none;
 }
 
 .vis-card-title {
-  font-size: 11px;
+  background: var(--bg-pane);
+  padding: 0 6px;
+  font-size: 10.6px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--ansi-cyan);
 }
 
+.vis-card-title::before { content: '┤ '; color: var(--border-strong); }
+.vis-card-title::after  { content: ' ├'; color: var(--border-strong); }
+
 .vis-card-sub {
-  font-size: 10.8px;
+  background: var(--bg-pane);
+  padding: 0 5px;
+  font-size: 10.4px;
   color: var(--fg-muted);
 }
 
@@ -737,19 +869,19 @@ html, body {
 
 .vis-kpi {
   background: var(--bg-card);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 0;
-  padding: 7px 10px;
+  padding: 6px 10px;
 }
 
 /* ============================================================================
- * PURE ASCII / BRAILLE / UNICODE CANVAS GRAPHICS
+ * PURE ASCII / HALF-BLOCK / BRAILLE CANVAS GRAPHICS
  * ========================================================================== */
 
 .ascii-canvas {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11.4px;
+  font-size: 11.2px;
   line-height: 1.18;
   letter-spacing: 0;
   white-space: pre;
@@ -764,11 +896,58 @@ html, body {
   text-align: center;
 }
 
+.ascii-hemi.is-filtering .hemi-dot:not(.is-focus) {
+  opacity: 0.16;
+}
+
+.hemi-dot {
+  cursor: pointer;
+  transition: opacity 0.1s ease;
+}
+
+.hemi-readout {
+  margin-top: 6px;
+  font-size: 10.8px;
+  text-align: center;
+  min-height: 16px;
+}
+
+.ascii-leg-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--fg-soft);
+  font: inherit;
+  padding: 1px 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ascii-leg-btn:hover {
+  background: var(--bg-hover);
+  color: var(--fg);
+}
+
+.ascii-leg-btn strong {
+  color: var(--fg);
+}
+
 .ascii-map {
   font-size: 11px;
   line-height: 1.14;
   text-align: center;
   user-select: none;
+}
+
+.ascii-hb {
+  line-height: 1.0;
+  font-size: 11.4px;
+}
+
+.br-cell.is-xhair {
+  background: rgba(229, 181, 103, 0.20);
 }
 
 .amap-cell {
@@ -1312,7 +1491,8 @@ html, body {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
-  .tmux-shell[data-layout="split"] .pane-vis {
+  .tmux-shell[data-layout="split"] .pane-vis,
+  .tmux-shell[data-layout="split"] .pane-resizer {
     display: none;
   }
   .tmux-shell[data-layout="visual"] .pane-vis {

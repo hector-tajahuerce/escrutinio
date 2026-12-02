@@ -19,6 +19,39 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import fetch_cv_data as cv_mod
+import calibrate_cv
+import fetch_eu_data
+
+
+def append_weekly_history() -> None:
+    """Guarda instantánea semanal ligera de probabilidades y escaños en `web/data/history.json`."""
+    hist_path = ROOT / "web" / "data" / "history.json"
+    bundle = json.loads((ROOT / "web" / "data" / "forecast_bundle.json").read_text(encoding="utf-8"))
+    cv = json.loads((ROOT / "web" / "data" / "cv_corts.json").read_text(encoding="utf-8"))
+    eu = json.loads((ROOT / "web" / "data" / "eu_parliament.json").read_text(encoding="utf-8"))
+
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    snap = {
+        "date": today,
+        "congreso": {
+            "pp_vox_p50": bundle["national"]["blocks"]["pp_vox"]["p50"],
+            "pp_vox_prob": bundle["national"]["probabilities"]["pp_vox"],
+            "pluri_p50": bundle["national"]["blocks"]["pluri"]["p50"],
+        },
+        "cv": {
+            "pp_vox": cv["forecast"]["seats"].get("PP", 0) + cv["forecast"]["seats"].get("VOX", 0),
+            "izq": cv["forecast"]["seats"].get("PSOE", 0) + cv["forecast"]["seats"].get("COMPROMIS", 0) + cv["forecast"]["seats"].get("PODEMOS", 0),
+            "n_polls": len(cv["polls"]),
+        },
+        "eu": eu["forecast"]["by_group"],
+    }
+    history = json.loads(hist_path.read_text(encoding="utf-8")) if hist_path.exists() else []
+    if not history or history[-1]["date"] != today:
+        history.append(snap)
+    else:
+        history[-1] = snap
+    hist_path.write_text(json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[WEEKLY] Historial actualizado ({len(history)} instantáneas en web/data/history.json).")
 
 
 def update_cv_polls_only() -> bool:
@@ -77,7 +110,10 @@ def validate_congress_artifacts() -> None:
 
 def main() -> None:
     validate_congress_artifacts()
-    update_cv_polls_only()
+    if update_cv_polls_only():
+        calibrate_cv.main()
+    fetch_eu_data.main()
+    append_weekly_history()
 
 
 if __name__ == "__main__":

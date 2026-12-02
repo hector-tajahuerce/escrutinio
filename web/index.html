@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="obsidian">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ESCRUTINIO // TTY · Terminal Electoral de España</title>
-  <meta name="description" content="Terminal electoral interactiva 100% ASCII/Braille para Congreso (350 esc., 52 provincias) y Les Corts Valencianes (99 esc., 542 municipios, umbral 5 % autonómico)." />
+  <title>ESCRUTINIO // TTY · Terminal Electoral</title>
+  <meta name="description" content="Terminal electoral 100% ASCII/Half-Block/Braille: Congreso (350), Les Corts Valencianes (99 · 542 municipios · umbral 5%) y Parlamento Europeo (61)." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="terminal.css?v=6" />
+  <link rel="stylesheet" href="terminal.css?v=7" />
 </head>
 <body>
   <a href="#tty-input" class="skip-link visually-hidden">Ir a la línea de comandos</a>
@@ -19,6 +19,7 @@
         <span class="tmux-session">[escrutinio]</span>
         <button type="button" class="tmux-win is-active" id="btn-scope-congreso" data-run="scope congreso" aria-pressed="true">congreso</button>
         <button type="button" class="tmux-win" id="btn-scope-cv" data-run="scope cv" aria-pressed="false">cv·corts</button>
+        <button type="button" class="tmux-win" id="btn-scope-eu" data-run="scope eu" aria-pressed="false">eu·61</button>
         <span class="tmux-sep">│</span>
         <button type="button" class="tmux-win is-active" id="btn-win-split" data-layout-cmd="split" aria-pressed="true">split</button>
         <button type="button" class="tmux-win" id="btn-win-full" data-layout-cmd="full" aria-pressed="false">tty</button>
@@ -33,13 +34,14 @@
 
       <div class="tmux-right">
         <span class="tmux-sim-flag" id="sim-badge" hidden>SIM*</span>
+        <button type="button" class="tmux-win" id="btn-theme-cycle" title="Cambiar paleta (obsidian / amber / nord / paper)">theme</button>
         <span class="tmux-clock" id="tmux-clock" aria-hidden="true">--:--</span>
         <a class="tmux-link" href="legacy.html" title="Vista clásica congelada">[legacy]</a>
       </div>
     </header>
 
     <main class="tmux-grid" id="tmux-grid">
-      <h1 class="visually-hidden">ESCRUTINIO Terminal Electoral de España y Comunitat Valenciana</h1>
+      <h1 class="visually-hidden">ESCRUTINIO Terminal Electoral de España, Comunitat Valenciana y Parlamento Europeo</h1>
 
       <section class="pane pane-tty is-focused" id="pane-tty" aria-label="Terminal interactiva ESCRUTINIO">
         <div class="pane-head">
@@ -65,6 +67,7 @@
               <span class="pr-user">escrutinio</span><span class="pr-scope" id="pr-scope"></span><span class="pr-branch" id="pr-branch"></span><span class="pr-sig">&gt;</span>
             </span>
             <div class="tty-input-wrap">
+              <div class="tty-mirror" id="tty-mirror" aria-hidden="true"><span id="tty-before"></span><span class="tty-block-caret" id="tty-caret"> </span><span id="tty-after"></span></div>
               <div class="tty-ghost" id="tty-ghost" aria-hidden="true"></div>
               <input
                 type="text"
@@ -86,6 +89,9 @@
           <div class="tty-completions" id="tty-completions" hidden aria-live="polite"></div>
         </div>
       </section>
+
+      <!-- Separador central arrastrable estilo tmux -->
+      <div class="pane-resizer" id="pane-resizer" role="separator" aria-orientation="vertical" aria-label="Redimensionar paneles" tabindex="0"></div>
 
       <aside class="pane pane-vis" id="pane-vis" aria-label="Viewport ASCII en vivo">
         <div class="pane-head">
@@ -116,9 +122,9 @@
         <button type="button" class="qcmd" data-run="forecast"><em>forecast</em></button>
         <button type="button" class="qcmd" data-run="map"><em>map</em></button>
         <button type="button" class="qcmd" data-run="marginal"><em>marginal</em></button>
-        <button type="button" class="qcmd" data-run="swing PP +2 PSOE -1"><em>swing PP +2</em></button>
-        <button type="button" class="qcmd" data-run="scope cv"><em>scope cv</em></button>
-        <button type="button" class="qcmd" data-run="umbral5 PODEMOS"><em>umbral5</em></button>
+        <button type="button" class="qcmd" data-run="merge FA+PODEMOS"><em>merge</em></button>
+        <button type="button" class="qcmd" data-run="flow"><em>flow</em></button>
+        <button type="button" class="qcmd" data-run="brief"><em>brief</em></button>
         <button type="button" class="qcmd" data-run="help"><em>help</em></button>
       </div>
     </footer>
@@ -126,6 +132,6 @@
 
   <div class="map-tooltip" id="map-tooltip" hidden role="tooltip"></div>
 
-  <script type="module" src="js/terminal.js?v=6"></script>
+  <script type="module" src="js/terminal.js?v=8"></script>
 </body>
 </html>

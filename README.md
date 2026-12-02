@@ -1,6 +1,6 @@
-# ESCRUTINIO // TTY (`v3.0`)
+# ESCRUTINIO // TTY (`v4.0`)
 
-Terminal predictiva electoral 100 % en navegador (**ASCII / Unicode / Braille**) para el **Congreso de los Diputados (350 escaños · 52 provincias)** y **Les Corts Valencianes (99 escaños · 542 municipios · barrera legal del 5 % autonómico)**.
+Terminal predictiva electoral 100 % en navegador (**ASCII / Half-Block `▀▄█` / Braille interactivo**) para el **Congreso de los Diputados (350 escaños · 52 provincias)**, **Les Corts Valencianes (99 escaños · 542 municipios · 33 comarcas · umbral 5 %)** y el **Parlamento Europeo (61 eurodiputados · circunscripción única)**.
 
 **Demo en vivo:** https://hector-tajahuerce.github.io/escrutinio-espana/  
 *(Vista de escritorio congelada en [`legacy.html`](https://hector-tajahuerce.github.io/escrutinio-espana/legacy.html).)*
