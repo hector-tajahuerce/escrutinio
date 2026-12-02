@@ -1,56 +1,78 @@
 # ESCRUTINIO // TTY (`v4.0`)
 
-Terminal predictiva electoral 100 % en navegador (**ASCII / Half-Block `▀▄█` / Braille interactivo**) para el **Congreso de los Diputados (350 escaños · 52 provincias)**, **Les Corts Valencianes (99 escaños · 542 municipios · 33 comarcas · umbral 5 %)** y el **Parlamento Europeo (61 eurodiputados · circunscripción única)**.
+Multi-level electoral intelligence engine and zero-dependency browser terminal (**ASCII / Half-Block / Unicode Braille**) covering the **Spanish Congress (`350` seats · `52` provinces)**, **Les Corts Valencianes (`99` seats · `542` municipalities · `33` comarcas · `5%` regional cliff)**, and the **European Parliament (`61` MEPs · single national district)**.
 
-**Demo en vivo:** https://hector-tajahuerce.github.io/escrutinio-espana/  
-*(Vista de escritorio congelada en [`legacy.html`](https://hector-tajahuerce.github.io/escrutinio-espana/legacy.html).)*
-
----
-
-## Arquitectura
-
-- **Interfaz única tipo `tmux` (`web/index.html`, `web/js/terminal.js`, `web/js/ascii-charts.js`)**:
-  - Panel izquierdo (`tty`): shell real con autocompletado `Tab`, historial `↑↓`, atajos (`Ctrl+L`, `Ctrl+C`, `Ctrl+U`, `Ctrl+B z`) y URL compartible (`share`).
-  - Panel derecho (`viewport`): gráficos generados en caracteres puros — hemiciclo simétrico de `350` o `99` puntos `●`, mapa de las 52 provincias rasterizado en vivo desde TopoJSON con clics interactivos, curvas temporales en Unicode Braille `2×4`, histogramas Monte Carlo (`▁▂▃▄▅▆▇█`), curvas de umbral del 5 % y SHAP divergente.
-- **Motor Congreso (`engine/`)**: Ensemble calibrado fuera de muestra (`Log-Odds + Estructural con flujos + MRP censal INE + GBDT`) sobre `36.512` secciones censales y `681` encuestas reales, anclado al 29-N 2026 (`LOREG 2026`: Madrid `38`, Cádiz `8`). Validación ciega 29-N: `48/52` provincias acertadas (`MAE 2,03 pp` OOS).
-- **Motor Comunitat Valenciana (`scripts/fetch_cv_data.py` → `web/data/cv_corts.json`)**:
-  - Histórico oficial `2015`, `2019` y `2023` de los `542` municipios desde `dadesobertes.gva.es` (Argos GVA) + `45` encuestas autonómicas reales (`2023–2026`).
-  - Regla exacta de la Ley Electoral Valenciana (`5 %` sobre votos válidos de toda la Comunitat antes del reparto D'Hondt en Alacant `35`, Castelló `24` y València `40`; mayoría absoluta `50`).
-- **Capas contextuales reproducibles y cron autónomo**:
-  - `scripts/ingest_sepe_mitma.py` (paro registrado municipal SEPE + alquiler €/m² MIVAU/MITMA) y `scripts/ingest_cis_microdata.py` (microdatos CIS → tabla postestratificada ligera).
-  - `.github/workflows/forecast-and-deploy.yml`: actualización semanal automática los lunes a las `06:00 UTC` mediante `scripts/weekly_update.py`, tests `pytest` + `test_math.mjs` y despliegue automático en GitHub Pages.
+- **Live Terminal:** [hector-tajahuerce.github.io/escrutinio-espana](https://hector-tajahuerce.github.io/escrutinio-espana/)
+- **Legacy Desktop View:** [`legacy.html`](https://hector-tajahuerce.github.io/escrutinio-espana/legacy.html)
 
 ---
 
-## Comandos principales
+## Executive Overview
 
-| Comando | Descripción |
-|---|---|
-| `scope congreso` / `scope cv` | Alterna entre Congreso (`350`) y Les Corts Valencianes (`99`) |
-| `forecast` | Pronóstico y hemiciclo ASCII del ámbito activo |
-| `map [diff \| PSOE \| valencia]` | Mapa ASCII interactivo (reacciona en vivo a `swing`/`mob`) |
-| `prov <nombre>` / `provs [--ccaa X] [--sort margin]` | Reparto D'Hondt provincial o tabla filtrada de las 52 provincias |
-| `marginal [--votes]` | Ranking de últimos escaños más baratos de voltear en votos y pp |
-| `umbral5 [PODEMOS \| SALF]` | Curva de salto del umbral del 5 % autonómico en Les Corts |
-| `mun <municipio>` | Histórico oficial Argos GVA (`2015–2023`) y proyección de los 542 municipios CV |
-| `swing PP +2 PSOE -1.5` / `mob jovenes +6` | Simulación Monte Carlo (`5.000` iteraciones) con recálculo vivo del mapa |
-| `mc [N] [--method sainte-lague] [--threshold 0]` | Simulación con reglas electorales personalizadas |
-| `pact PP+VOX` / `diff 23J` | Pactómetro Shapley-Shubik/Banzhaf y comparativa histórica |
-| `series` / `polls [casa]` / `shap <P>` / `backtest` | Tendencias Braille, encuestas reales, SHAP INE y validación OOS |
-| `share` / `export json\|csv` / `render ascii\|svg` / `reset` | Enlace compartible de escenario, descarga y restauración |
+ESCRUTINIO pairs a Python statistical and geospatial data pipeline with an interactive `tmux`-inspired analytical terminal in the browser. It translates heterogeneous public datasets (census microdata, municipal labor statistics, housing prices, historical election returns, and polling feeds) into out-of-sample validated forecasts, ecological transfer estimates, and counterfactual Monte Carlo seat simulations.
 
 ---
 
-## Pruebas locales
+## Data Pipelines & Multi-Scope Coverage
+
+- **Spanish Congress (`engine/`):**
+  - Calibrated Structural + MRP + GBDT ensemble anchored to the `29-N 2026` baseline (`LOREG 2026`: Madrid `38`, Cádiz `8`).
+  - Integrates `36,512` INE census sections and `681` real polls.
+- **Les Corts Valencianes (`scripts/fetch_cv_data.py` → `web/data/cv_corts.json`):**
+  - Official `2015`, `2019`, and `2023` municipal returns across `542` municipalities from `dadesobertes.gva.es` (Argos GVA), aggregated across `33` comarcas, combined with `40` validated regional polls (`2023–2026`).
+  - Exact implementation of the Valencian Electoral Law (`5%` regional threshold over total valid votes across the Comunitat before provincial D'Hondt allocation in Alacant `35`, Castelló `24`, and València `40`; majority `50`).
+- **Contextual Socioeconomic & Survey Layers:**
+  - `scripts/ingest_sepe_mitma.py`: Municipal registered unemployment (`8,135` SEPE municipalities, Dec 2025) and rental pricing (`€/m²`, MIVAU/MITMA).
+  - `scripts/ingest_cis_microdata.py`: CIS survey microdata compressed into poststratification tables.
+
+---
+
+## Out-of-Sample Validation
+
+- **Congreso (`29-N 2026` blind backtest):** `48/52` provinces correctly called, `2.03 pp` out-of-sample MAE.
+- **Les Corts Valencianes (`2015 → 2019` and `2019 → 2023` walk-forward):** `0.87 pp` provincial MAE (`0.58` seat MAE).
+
+---
+
+## Architecture & Autonomous CI/CD
+
+- **Single-screen `tmux` layout (`web/index.html`, `web/js/terminal.js`, `web/js/ascii-charts.js`):**
+  - Left pane (`tty`): interactive shell with `Tab` autocomplete, `↑↓` history, keyboard shortcuts (`Ctrl+L`, `Ctrl+C`, `Ctrl+U`, `Ctrl+B z`), Markdown briefing export (`brief`), and shareable scenario URLs (`share`).
+  - Right pane (`viewport`): pure-character interactive charts rendered live — symmetric `350`/`99`-seat hemicycles, TopoJSON-rasterized 52-province clickable map, `2×4` Unicode Braille time series, Monte Carlo seat histograms, `5%` threshold jump curves, and divergent SHAP attribution bars.
+- **Autonomous Weekly Pipeline (`.github/workflows/forecast-and-deploy.yml`):**
+  - Runs every Monday at `06:00 UTC` via `scripts/weekly_update.py` to refresh polling data, executes `pytest` (`engine/tests`) and JavaScript math tests (`scripts/test_math.mjs`), and deploys `/web` to GitHub Pages.
+
+---
+
+## Core Terminal Commands
+
+| Command | Description |
+| :--- | :--- |
+| `scope congreso` / `scope cv` / `scope eu` | Switch between Congress (`350`), Les Corts Valencianes (`99`), and EU Parliament (`61`) |
+| `forecast` | Forecast summary and ASCII hemicycle for the active scope |
+| `map [diff \| PSOE \| valencia]` | Interactive half-cell ASCII map (updates live under `swing` / `mob`) |
+| `prov <name>` / `provs [--ccaa X] [--sort margin]` | Provincial D'Hondt breakdown or filterable 52-province table |
+| `marginal [--votes]` | Closest last-seat flips ranked by vote and percentage-point margin |
+| `umbral5 [PODEMOS \| SALF]` | `5%` regional threshold cliff sensitivity curve in Les Corts |
+| `mun <municipality>` / `comarca <name>` | Official Argos GVA history (`2015–2023`) and projections for Valencian municipalities/comarcas |
+| `swing PP +2 PSOE -1.5` / `mob jovenes +6` | Live `5,000`-iteration Monte Carlo simulation with instant map & seat recalculation |
+| `mc [N] [--method sainte-lague] [--threshold 0]` | Custom electoral rule simulation (`D'Hondt` vs `Sainte-Laguë`, arbitrary threshold) |
+| `pact PP+VOX` / `diff 23J` | Coalition majority & Shapley-Shubik / Banzhaf power index / historical diff |
+| `series` / `polls [pollster]` / `shap <P>` / `backtest` | Braille polling trends, raw polls, INE SHAP drivers, and OOS validation metrics |
+| `brief` / `share` / `export json\|csv` / `theme` | Executive Markdown report, shareable state URL, data export, and terminal themes |
+
+---
+
+## Local Verification & Serving
 
 ```bash
-# Validar sintaxis JS y suite matemática (Congreso 23-J/29-N + Les Corts 2023 + último escaño)
+# Validate JS syntax and math verification suite (Congreso + Les Corts + marginal seats)
 for f in web/js/*.js; do node --check "$f"; done
 node scripts/test_math.mjs
 
-# Probar motor Python (requiere pip install -e ./engine[dev])
+# Run Python engine tests (requires pip install -e ./engine[dev])
 pytest -q engine/tests
 
-# Servir en local
+# Serve locally
 python3 -m http.server 8080 --directory web
 ```
