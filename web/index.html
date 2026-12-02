@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="terminal.css?v=2" />
+  <link rel="stylesheet" href="terminal.css?v=3" />
 </head>
 <body>
   <a href="#tty-input" class="skip-link visually-hidden">Ir a la línea de comandos</a>
@@ -17,46 +17,44 @@
     <!-- Barra superior estilo tmux -->
     <header class="tmux-top" aria-label="Barra de estado de la sesión">
       <div class="tmux-left">
-        <span class="tmux-session">[0:escrutinio]</span>
-        <button type="button" class="tmux-win is-active" id="btn-win-split" data-layout-cmd="split" aria-pressed="true">1:tty+vis*</button>
-        <button type="button" class="tmux-win" id="btn-win-full" data-layout-cmd="full" aria-pressed="false">2:tty-full</button>
-        <button type="button" class="tmux-win" id="btn-win-vis" data-layout-cmd="visual" aria-pressed="false">3:viewport</button>
+        <span class="tmux-session">[escrutinio]</span>
+        <button type="button" class="tmux-win is-active" id="btn-win-split" data-layout-cmd="split" aria-pressed="true">1:split</button>
+        <button type="button" class="tmux-win" id="btn-win-full" data-layout-cmd="full" aria-pressed="false">2:tty</button>
+        <button type="button" class="tmux-win" id="btn-win-vis" data-layout-cmd="visual" aria-pressed="false">3:vis</button>
       </div>
 
       <div class="tmux-center" id="tmux-meta">
-        <span>BASE 29-N 2026</span>
-        <span class="tmux-sep">·</span>
-        <span id="meta-sections">36.512 SECC</span>
+        <span>29-N 2026</span>
         <span class="tmux-sep">·</span>
         <span id="meta-polls">681 POLLS</span>
         <span class="tmux-sep">·</span>
-        <span>LOREG 350</span>
+        <span>350 ESC</span>
       </div>
 
       <div class="tmux-right">
         <span class="tmux-sim-flag" id="sim-badge" hidden>SIM*</span>
         <span class="tmux-clock" id="tmux-clock" aria-hidden="true">--:--</span>
-        <a class="tmux-link" href="dashboard.html" title="Abrir vista clásica de escritorio">[gui]</a>
+        <a class="tmux-link" href="dashboard.html" title="Abrir vista clásica">[gui]</a>
       </div>
     </header>
 
     <!-- Área principal: dos paneles tmux (Shell + Viewport visual) -->
     <main class="tmux-grid" id="tmux-grid">
-      <h1 class="visually-hidden">ESCRUTINIO Terminal Predictiva Electoral de España</h1>
+      <h1 class="visually-hidden">ESCRUTINIO Terminal Electoral de España</h1>
 
       <!-- Panel 0: Terminal interactiva real -->
       <section class="pane pane-tty is-focused" id="pane-tty" aria-label="Terminal interactiva ESCRUTINIO">
         <div class="pane-head">
           <div class="pane-title">
             <span class="pane-idx">0</span>
-            <span class="pane-name">zsh · escrutinio-cli</span>
+            <span class="pane-name">tty</span>
           </div>
           <div class="pane-hints">
-            <span>Tab: completar</span>
+            <span>Tab</span>
             <span class="tmux-sep">·</span>
-            <span>↑↓: historial</span>
+            <span>↑↓</span>
             <span class="tmux-sep">·</span>
-            <span>Ctrl+L: limpiar</span>
+            <span>Ctrl+L</span>
           </div>
         </div>
 
@@ -66,7 +64,7 @@
           <form class="tty-prompt-row" id="tty-form" autocomplete="off">
             <label for="tty-input" class="visually-hidden">Introduce un comando de ESCRUTINIO</label>
             <span class="prompt-prefix" id="tty-prompt" aria-hidden="true">
-              <span class="pr-user">escrutinio</span><span class="pr-at">@</span><span class="pr-host">congreso-2026</span><span class="pr-branch" id="pr-branch"></span><span class="pr-colon">:</span><span class="pr-cwd">~</span><span class="pr-sig">$</span>
+              <span class="pr-user">escrutinio</span><span class="pr-branch" id="pr-branch"></span><span class="pr-sig">&gt;</span>
             </span>
             <div class="tty-input-wrap">
               <div class="tty-ghost" id="tty-ghost" aria-hidden="true"></div>
@@ -81,22 +79,22 @@
                 enterkeyhint="send"
                 aria-autocomplete="inline"
                 aria-describedby="tty-hint-sr"
-                placeholder="help · forecast · map · swing PP +2 · prov madrid · mc"
+                placeholder="help"
               />
             </div>
             <button type="submit" class="visually-hidden">Ejecutar comando</button>
           </form>
-          <span id="tty-hint-sr" class="visually-hidden">Usa Tab para autocompletar comandos y flechas arriba o abajo para recorrer el historial.</span>
+          <span id="tty-hint-sr" class="visually-hidden">Usa Tab para autocompletar comandos y flechas arriba o abajo para el historial.</span>
           <div class="tty-completions" id="tty-completions" hidden aria-live="polite"></div>
         </div>
       </section>
 
-      <!-- Panel 1: Viewport gráfico acoplado (SVG/TopoJSON/Monte Carlo/SHAP) -->
-      <aside class="pane pane-vis" id="pane-vis" aria-label="Viewport de visualizaciones en vivo">
+      <!-- Panel 1: Viewport gráfico ASCII acoplado -->
+      <aside class="pane pane-vis" id="pane-vis" aria-label="Viewport ASCII en vivo">
         <div class="pane-head">
           <div class="pane-title">
             <span class="pane-idx">1</span>
-            <span class="pane-name" id="vis-title">viewport · hemicycle</span>
+            <span class="pane-name" id="vis-title">hemicycle</span>
           </div>
           <div class="pane-tabs" role="toolbar" aria-label="Atajos de visualización">
             <button type="button" class="vis-tab is-active" data-run="forecast">hemi</button>
@@ -110,34 +108,29 @@
 
         <div class="vis-scroll" id="vis-scroll">
           <div class="vis-stage" id="vis-stage">
-            <div class="vis-loading">Inicializando kernel predictivo...</div>
+            <div class="vis-loading">Cargando...</div>
           </div>
         </div>
       </aside>
     </main>
 
-    <!-- Barra inferior de comandos rápidos (clicables para mouse/móvil) -->
+    <!-- Barra inferior de comandos esenciales -->
     <footer class="tmux-footer" aria-label="Comandos rápidos">
       <div class="quick-cmds" role="toolbar" aria-label="Ejecutar comandos frecuentes">
         <button type="button" class="qcmd" data-run="forecast"><em>forecast</em></button>
         <button type="button" class="qcmd" data-run="map"><em>map</em></button>
-        <button type="button" class="qcmd" data-run="map valencia"><em>map valencia</em></button>
         <button type="button" class="qcmd" data-run="series"><em>series</em></button>
         <button type="button" class="qcmd" data-run="prov madrid"><em>prov madrid</em></button>
         <button type="button" class="qcmd" data-run="swing PP +2 PSOE -1"><em>swing PP +2 PSOE -1</em></button>
         <button type="button" class="qcmd" data-run="pact PP+VOX"><em>pact PP+VOX</em></button>
-        <button type="button" class="qcmd" data-run="shap PP"><em>shap PP</em></button>
-        <button type="button" class="qcmd" data-run="polls"><em>polls</em></button>
-        <button type="button" class="qcmd" data-run="diff 23J"><em>diff 23J</em></button>
-        <button type="button" class="qcmd" data-run="backtest"><em>backtest</em></button>
         <button type="button" class="qcmd" data-run="help"><em>help</em></button>
       </div>
     </footer>
   </div>
 
-  <!-- Tooltip flotante para mapas TopoJSON -->
+  <!-- Tooltip flotante para modo SVG opcional -->
   <div class="map-tooltip" id="map-tooltip" hidden role="tooltip"></div>
 
-  <script type="module" src="js/terminal.js?v=2"></script>
+  <script type="module" src="js/terminal.js?v=3"></script>
 </body>
 </html>

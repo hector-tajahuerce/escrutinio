@@ -144,7 +144,7 @@ function setLayout(mode) {
 }
 
 function setVisHeader(title, tabKey = null) {
-  $('#vis-title').textContent = `viewport · ${title}`;
+  $('#vis-title').textContent = title;
   $$('.vis-tab').forEach(btn => {
     const key = btn.textContent.trim();
     btn.classList.toggle('is-active', tabKey === key);
@@ -172,7 +172,7 @@ function appendEntry(rawCmd, htmlBody, opts = {}) {
     echo.className = 'tty-cmd-echo';
     echo.innerHTML = `
       <span class="prompt-prefix" aria-hidden="true">
-        <span class="pr-user">escrutinio</span><span class="pr-at">@</span><span class="pr-host">congreso-2026</span><span class="pr-branch">${esc(branch)}</span><span class="pr-colon">:</span><span class="pr-cwd">~</span><span class="pr-sig">$</span>
+        <span class="pr-user">escrutinio</span><span class="pr-branch">${esc(branch)}</span><span class="pr-sig">&gt;</span>
       </span>
       <span class="tty-cmd-text">${esc(rawCmd)}</span>
     `;
@@ -398,8 +398,7 @@ function renderViewportHemicycle(opts = {}) {
   const majBlockHtml = isAscii
     ? renderAsciiBarMeter([
         { label: 'PP + VOX', val: ppVox.p50, max: 350, majorityVal: 176, color: '#3b8eea', bold: true, text: `<strong>${ppVox.p50}</strong> <span class="c-muted">(${formatDec(probs.pp_vox, 0)}%)</span>` },
-        { label: 'Plurinacional', val: pluri.p50, max: 350, majorityVal: 176, color: '#e0484d', text: `<strong>${pluri.p50}</strong> <span class="c-muted">(${formatDec(probs.pluri_no_junts, 0)}%)</span>` },
-        { label: 'Pluri + Junts', val: pluri.p50 + (seats.JUNTS || 0), max: 350, majorityVal: 176, color: '#26b5c2', text: `<strong>${pluri.p50 + (seats.JUNTS || 0)}</strong> <span class="c-muted">(${formatDec(probs.pluri_with_junts, 0)}%)</span>` }
+        { label: 'Plurinacional', val: pluri.p50, max: 350, majorityVal: 176, color: '#e0484d', text: `<strong>${pluri.p50}</strong> <span class="c-muted">(${formatDec(probs.pluri_no_junts, 0)}%)</span>` }
       ])
     : `
       <div class="block-meter">
@@ -419,48 +418,32 @@ function renderViewportHemicycle(opts = {}) {
           </div>
           <span class="num"><strong>${pluri.p50}</strong> <span class="c-muted">(${formatDec(probs.pluri_no_junts, 0)}%)</span></span>
         </div>
-        <div class="block-row">
-          <span>Pluri + Junts</span>
-          <div class="block-track">
-            <div class="block-fill" style="width:${Math.min(100, ((pluri.p50 + (seats.JUNTS || 0)) / 350) * 100).toFixed(1)}%;background:#26b5c2"></div>
-            <div class="block-maj-line"></div>
-          </div>
-          <span class="num"><strong>${pluri.p50 + (seats.JUNTS || 0)}</strong> <span class="c-muted">(${formatDec(probs.pluri_with_junts, 0)}%)</span></span>
-        </div>
       </div>
     `;
 
   stage.innerHTML = `
-    <div class="vis-kpi-row">
+    <div class="vis-kpi-row vis-kpi-row-2">
       <div class="vis-kpi">
         <div class="vis-kpi-label">PP + VOX</div>
-        <div class="vis-kpi-val">${ppVox.p50} <span class="c-muted" style="font-size:11px">esc.</span></div>
-        <div class="vis-kpi-sub">P(≥176): <strong class="${probs.pp_vox >= 50 ? 'c-green' : 'c-amber'}">${formatPct(probs.pp_vox, 1)}</strong> · [${ppVox.p5}–${ppVox.p95}]</div>
+        <div class="vis-kpi-val">${ppVox.p50} <span class="c-muted" style="font-size:11px">(${formatDec(probs.pp_vox, 0)}%)</span></div>
       </div>
       <div class="vis-kpi">
         <div class="vis-kpi-label">Plurinacional</div>
-        <div class="vis-kpi-val">${pluri.p50} <span class="c-muted" style="font-size:11px">esc.</span></div>
-        <div class="vis-kpi-sub">P(≥176): <strong>${formatPct(probs.pluri_no_junts, 1)}</strong> · c/Junts ${formatPct(probs.pluri_with_junts, 1)}</div>
-      </div>
-      <div class="vis-kpi">
-        <div class="vis-kpi-label">1ª fuerza (${top1?.party || '—'})</div>
-        <div class="vis-kpi-val">+${gap} <span class="c-muted" style="font-size:11px">vs ${top2?.party || ''}</span></div>
-        <div class="vis-kpi-sub">P(PP 1º): <strong>${formatPct(probs.pp_first, 1)}</strong></div>
+        <div class="vis-kpi-val">${pluri.p50} <span class="c-muted" style="font-size:11px">(${formatDec(probs.pluri_no_junts, 0)}%)</span></div>
       </div>
     </div>
 
     <div class="vis-card">
       <div class="vis-card-head">
-        <span class="vis-card-title">${esc(opts.cardTitle || 'Hemiciclo Congreso · 350 escaños (LOREG 2026)')}</span>
-        <span class="vis-card-sub">${nat.isSim ? `SIM · ${formatInt(nat.iterations)} MC` : 'ENSEMBLE · BASE 29-N'} · ${isAscii ? 'ASCII' : 'SVG'}</span>
+        <span class="vis-card-title">${esc(opts.cardTitle || 'Congreso · 350 escaños')}</span>
+        <span class="vis-card-sub">${nat.isSim ? 'SIM*' : '29-N'}</span>
       </div>
       <div id="vis-hemi-mount"></div>
     </div>
 
     <div class="vis-card">
       <div class="vis-card-head">
-        <span class="vis-card-title">Mayorías parlamentarias (umbral 176)</span>
-        <span class="vis-card-sub">mediana p50 + IC 90%</span>
+        <span class="vis-card-title">Mayoría 176</span>
       </div>
       ${majBlockHtml}
     </div>
@@ -912,17 +895,16 @@ function cmdForecast(raw) {
 
   const maxSeats = Math.max(1, ...nat.parties.map(p => p.seats_p50));
   const BAR_W = 14;
-  const rows = nat.parties.filter(p => p.seats_p50 > 0 || p.vote_mean >= 1.0).map(p => {
+  const rows = nat.parties.filter(p => p.seats_p50 > 0).map(p => {
     const filled = Math.round((p.seats_p50 / maxSeats) * BAR_W);
     const barHtml = `<span style="color:${partyColor(p.party)}">${'█'.repeat(filled)}</span><span class="c-dim">${'░'.repeat(BAR_W - filled)}</span>`;
     const shock = state.simSwings[p.party];
-    const shockBadge = shock ? ` <span class="${shock > 0 ? 'c-green' : 'c-red'}">(${shock > 0 ? '+' : ''}${formatDec(shock, 1)})</span>` : '';
+    const shockBadge = shock ? ` <span class="${shock > 0 ? 'c-green' : 'c-red'}">${shock > 0 ? '+' : ''}${formatDec(shock, 1)}</span>` : '';
     return `
       <tr>
-        <td><button type="button" class="party-btn" data-run="shap ${esc(p.party)}" title="Ver SHAP de ${esc(partyLabel(p.party))}">${partyBadge(p.party)}</button>${shockBadge}</td>
-        <td class="num">${formatDec(p.vote_mean, 2)}%</td>
-        <td class="num c-bold">${p.seats_p50}</td>
-        <td class="num c-muted">[${p.seats_p5}–${p.seats_p95}]</td>
+        <td><button type="button" class="party-btn" data-run="shap ${esc(p.party)}">${partyBadge(p.party)}</button>${shockBadge}</td>
+        <td class="num">${formatDec(p.vote_mean, 1)}%</td>
+        <td class="num c-bold">${seatsMap[p.party] ?? p.seats_p50}</td>
         <td>${barHtml}</td>
       </tr>
     `;
@@ -930,25 +912,18 @@ function cmdForecast(raw) {
 
   const html = `
     <div class="tty-sec-head">
-      <span>${nat.isSim ? 'ESCENARIO SIMULADO · CONGRESO 350' : 'PRONÓSTICO NACIONAL · CONGRESO 350 (BASE 29-N 2026)'}</span>
-      <span class="tty-sec-meta">${nat.isSim ? `${formatInt(nat.iterations)} MC · ${nat.elapsedMs} ms` : 'Ensemble Log-Odds + MRP + GBDT'}</span>
+      <span>${nat.isSim ? 'SIMULACIÓN · 350 ESC' : 'CONGRESO 350 · BASE 29-N'}</span>
+      <span class="tty-sec-meta">ENP ${formatDec(idx.enpSeats, 2)} · LSq ${formatDec(idx.gallagher, 1)}</span>
     </div>
-    ${formatInlineSeatStrip(seatsMap)}
     <div class="tty-table-wrap">
       <table class="tty-table">
         <thead>
-          <tr><th>Partido</th><th class="num">Voto %</th><th class="num">Esc p50</th><th class="num">IC 90%</th><th>Peso</th></tr>
+          <tr><th>Partido</th><th class="num">%</th><th class="num">Esc</th><th></th></tr>
         </thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
-    <div class="tty-kv-grid">
-      <div class="tty-kv"><span class="c-muted">PP + VOX</span><span><strong>${nat.blocks.pp_vox.p50}</strong> esc · P(≥176) <strong class="${nat.probabilities.pp_vox >= 50 ? 'c-green' : 'c-amber'}">${formatPct(nat.probabilities.pp_vox, 1)}</strong></span></div>
-      <div class="tty-kv"><span class="c-muted">Plurinacional</span><span><strong>${nat.blocks.pluri.p50}</strong> esc · P(≥176) <strong>${formatPct(nat.probabilities.pluri_no_junts, 1)}</strong></span></div>
-      <div class="tty-kv"><span class="c-muted">ENP (votos / esc.)</span><span>${formatDec(idx.enpVotes, 2)} / ${formatDec(idx.enpSeats, 2)}</span></div>
-      <div class="tty-kv"><span class="c-muted">Gallagher LSq</span><span>${formatDec(idx.gallagher, 2)}</span></div>
-    </div>
-    <div class="tty-note">Siguiente: ${cmdButton('map')} · ${cmdButton('prov madrid')} · ${cmdButton('swing PP +2 PSOE -1')} · ${cmdButton('pact PP+VOX')}</div>
+    <p class="tty-note">PP+VOX <strong class="${nat.probabilities.pp_vox >= 50 ? 'c-green' : 'c-amber'}">${nat.blocks.pp_vox.p50}</strong> (${formatDec(nat.probabilities.pp_vox, 0)}%) · Pluri <strong>${nat.blocks.pluri.p50}</strong> (${formatDec(nat.probabilities.pluri_no_junts, 0)}%) · May. 176</p>
   `;
 
   appendEntry(raw, html);
@@ -2204,17 +2179,12 @@ async function init() {
     state.valencia = valencia;
 
     const m = bundle.meta;
-    $('#meta-sections').textContent = `${formatInt(m.n_sections_live)} SECC`;
-    $('#meta-polls').textContent = `${formatInt(polls.polls.length)} POLLS`;
+    const secEl = $('#meta-sections');
+    if (secEl) secEl.textContent = `${formatInt(m.n_sections_live)} SECC`;
+    const polEl = $('#meta-polls');
+    if (polEl) polEl.textContent = `${formatInt(polls.polls.length)} POLLS`;
 
-    // Banner de arranque conciso y técnico
-    appendEntry(null, `
-      <div class="tty-banner">
-        <div class="tty-banner-title">ESCRUTINIO // TTY v${esc(m.version)} — Terminal Predictiva Electoral de España</div>
-        <div class="tty-banner-sub">Base 29-N 2026 · ${formatInt(m.n_sections_live)} secciones INE · ${formatInt(polls.polls.length)} encuestas reales · LOREG 350 (MAD 38 / CAD 8) · Ensemble OOS ${formatDec(bundle.backtest.summary.ensemble.province_mae_pp, 2)} pp</div>
-      </div>
-      <p class="tty-note">Escribe un comando abajo (ej. ${cmdButton('map')}, ${cmdButton('prov madrid')}, ${cmdButton('swing PP +2 PSOE -1')}, ${cmdButton('pact PP+VOX')}, ${cmdButton('help')}) o usa <span class="c-cyan">Tab</span> para autocompletar.</p>
-    `);
+    appendEntry(null, `<p class="c-muted">ESCRUTINIO // TTY v${esc(m.version)} · 29-N 2026 · escribe ${cmdButton('help')} para comandos</p>`);
 
     await executeCommand('forecast', { silentHistory: true });
     focusInput();

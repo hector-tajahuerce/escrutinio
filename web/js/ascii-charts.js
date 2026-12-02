@@ -26,8 +26,40 @@ function padL(str, len) {
 }
 
 /* ============================================================================
- * 1. HEMICICLO SEMICIRCULAR EN CARACTERES (350 ESCAÑOS EXACTOS)
+ * 1. HEMICICLO SEMICIRCULAR EN CARACTERES (MALLA SIMÉTRICA EXACTA DE 350 ESCAÑOS)
  * ========================================================================== */
+
+let cachedHemiSlots = null;
+
+function getHemicycleSlots() {
+  if (cachedHemiSlots) return cachedHemiSlots;
+  // Malla calibrada 38x16 con pasillo central exacto (175 izq | 175 der = 350 exactos)
+  const COLS = 38;
+  const ROWS = 16;
+  const cx = 18.5;
+  const cy = 15.2;
+  const aspect = 1.18;
+  const rIn = 6.0;
+  const rOut = 14.9;
+
+  const slots = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const dx = (c - cx) / aspect;
+      const dy = cy - r;
+      if (dy < 0) continue;
+      const dist = Math.hypot(dx, dy);
+      if (dist >= rIn && dist <= rOut) {
+        const angle = Math.atan2(dy, dx); // π (izq) -> 0 (der)
+        slots.push({ r, c, angle, dist });
+      }
+    }
+  }
+  // Ordenar de izquierda (π) a derecha (0); en empate angular, de fuera hacia dentro
+  slots.sort((a, b) => b.angle - a.angle || b.dist - a.dist);
+  cachedHemiSlots = { COLS, ROWS, slots };
+  return cachedHemiSlots;
+}
 
 export function renderAsciiHemicycle(container, seatsMap, opts = {}) {
   const { totalSeats = 350, highlightSet = null } = opts;
@@ -37,122 +69,88 @@ export function renderAsciiHemicycle(container, seatsMap, opts = {}) {
 
   const actualTotal = entries.reduce((acc, [, s]) => acc + s, 0) || totalSeats;
   const majority = Math.floor(actualTotal / 2) + 1;
+  const { COLS, ROWS, slots } = getHemicycleSlots();
 
-  // Malla 65 cols x 18 filas (aspect ratio ~2.05:1 para semicírculo geométrico real)
-  const COLS = 65;
-  const ROWS = 18;
-  const cx = 32;
-  const cy = 17.1;
-  const aspectX = 2.02;
-
-  // Generar 350 posiciones polares en 8 anillos concéntricos y proyectarlas a celdas únicas
-  const nRings = 8;
-  const rMin = 6.2;
-  const rMax = 15.6;
-  const radii = Array.from({ length: nRings }, (_, i) => rMin + (i / (nRings - 1)) * (rMax - rMin));
-  const sumR = radii.reduce((a, b) => a + b, 0);
-  const perRing = radii.map(r => Math.floor((r / sumR) * actualTotal));
-  let rem = actualTotal - perRing.reduce((a, b) => a + b, 0);
-  for (let i = nRings - 1; rem > 0 && i >= 0; i--, rem--) perRing[i]++;
-
-  // Construir mapa de ocupación para asignar a cada escaño la celda libre más cercana
-  const used = new Set();
-  const placed = [];
-
-  for (let rIdx = 0; rIdx < nRings; rIdx++) {
-    const count = perRing[rIdx];
-    const radius = radii[rIdx];
-    for (let k = 0; k < count; k++) {
-      const angle = count === 1 ? Math.PI / 2 : Math.PI - (k / (count - 1)) * Math.PI;
-      const tx = cx + Math.cos(angle) * radius * aspectX;
-      const ty = cy - Math.sin(angle) * radius;
-
-      // Buscar celda libre más cercana
-      let bestC = Math.round(tx);
-      let bestR = Math.round(ty);
-      if (bestC < 0 || bestC >= COLS || bestR < 0 || bestR >= ROWS || used.has(`${bestR},${bestC}`)) {
-        let bestDist = Infinity;
-        for (let dr = -2; dr <= 2; dr++) {
-          for (let dc = -3; dc <= 3; dc++) {
-            const nr = Math.round(ty) + dr;
-            const nc = Math.round(tx) + dc;
-            if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
-            const key = `${nr},${nc}`;
-            if (used.has(key)) continue;
-            const d = Math.hypot((nc - tx) / aspectX, nr - ty);
-            if (d < bestDist) {
-              bestDist = d;
-              bestC = nc;
-              bestR = nr;
-            }
-          }
-        }
-      }
-      used.add(`${bestR},${bestC}`);
-      const cellAngle = Math.atan2(cy - bestR, (bestC - cx) / aspectX);
-      placed.push({ row: bestR, col: bestC, angle: cellAngle });
-    }
-  }
-
-  // Ordenar de izquierda (π) a derecha (0)
-  placed.sort((a, b) => b.angle - a.angle || a.row - b.row);
-
-  // Construir matriz de caracteres
-  const grid = Array.from({ length: ROWS }, () => Array.from({ length: COLS }, () => ({ ch: ' ', color: null, title: null })));
-
-  // Eje central de mayoría 176 (sutil)
-  for (let r = 0; r < ROWS - 4; r++) {
-    grid[r][cx] = { ch: '┆', color: '#394356', title: `Mayoría absoluta: ${majority}` };
-  }
+  const grid = Array.from({ length: ROWS }, () =>
+    Array.from({ length: COLS }, () => ({ ch: ' ', color: null, title: null }))
+  );
 
   let idx = 0;
   for (const [party, count] of entries) {
     const col = partyColor(party);
     const lbl = partyLabel(party);
     const inCoal = !highlightSet || highlightSet.has(party);
-    for (let k = 0; k < count && idx < placed.length; k++, idx++) {
-      const p = placed[idx];
-      grid[p.row][p.col] = {
+    for (let k = 0; k < count && idx < slots.length; k++, idx++) {
+      const s = slots[idx];
+      grid[s.r][s.c] = {
         ch: inCoal ? '●' : '·',
-        color: inCoal ? col : '#394356',
-        title: `${lbl}: ${count} escaños`
+        color: inCoal ? col : '#333d4f',
+        title: `${lbl}: ${count}`
       };
     }
   }
 
-  // Etiqueta central dentro del arco hueco
-  const putCenterText = (row, text, color) => {
-    const start = Math.floor(cx - text.length / 2);
-    for (let i = 0; i < text.length; i++) {
-      const c = start + i;
-      if (c >= 0 && c < COLS) grid[row][c] = { ch: text[i], color, title: null };
-    }
-  };
-  putCenterText(ROWS - 4, String(actualTotal), '#e6edf6');
-  putCenterText(ROWS - 3, 'ESCAÑOS', '#6c788e');
-  putCenterText(ROWS - 1, `─── MAYORÍA ${majority} ───`, '#56637a');
-
-  const lines = grid.map(row => {
-    let out = '';
-    for (const cell of row) {
+  // Construir filas con pasillo central limpio entre col 18 y col 19 (175 | 175)
+  const charLines = [];
+  for (let r = 1; r < ROWS; r++) {
+    let line = '';
+    for (let c = 0; c < COLS; c++) {
+      const cell = grid[r][c];
       if (!cell.color) {
-        out += cell.ch;
+        line += cell.ch;
+      } else {
+        const t = cell.title ? ` title="${esc(cell.title)}"` : '';
+        line += `<span style="color:${cell.color}"${t}>${cell.ch}</span>`;
+      }
+      if (c === 18) {
+        line += (r <= 11) ? '<span class="c-dim">┆</span>' : ' ';
+      } else if (c < COLS - 1) {
+        line += ' ';
+      }
+    }
+    charLines.push(line);
+  }
+
+  // Reemplazar centro hueco en las 2 últimas líneas con "350 · MAY. 176"
+  const overlayCenter = (lineIdx, text, cls) => {
+    // Usar las celdas vacías del centro (cols 13..24 en la fila original r = lineIdx + 1)
+    const r = lineIdx + 1;
+    let out = '';
+    const midStart = 37 - Math.floor(text.length / 2); // línea tiene 75 chars visuales
+    let visCol = 0;
+    for (let c = 0; c < COLS; c++) {
+      const cell = grid[r][c];
+      const inText = visCol >= midStart && visCol < midStart + text.length && !cell.color;
+      if (inText) {
+        out += `<span class="${cls}">${esc(text[visCol - midStart])}</span>`;
+      } else if (!cell.color) {
+        out += ' ';
       } else {
         const t = cell.title ? ` title="${esc(cell.title)}"` : '';
         out += `<span style="color:${cell.color}"${t}>${cell.ch}</span>`;
       }
+      visCol++;
+      if (c < COLS - 1) {
+        const inGap = visCol >= midStart && visCol < midStart + text.length;
+        out += inGap ? `<span class="${cls}">${esc(text[visCol - midStart])}</span>` : ' ';
+        visCol++;
+      }
     }
-    return out;
-  }).join('\n');
+    charLines[lineIdx] = out;
+  };
 
+  overlayCenter(ROWS - 4, `${actualTotal}`, 'c-bold');
+  overlayCenter(ROWS - 2, `MAY. ${majority}`, 'c-muted');
+
+  // Leyenda compacta con códigos cortos
   const legend = entries.map(([p, s]) => {
     const inCoal = !highlightSet || highlightSet.has(p);
-    const op = inCoal ? '' : ' style="opacity:0.4"';
-    return `<span class="ascii-leg-item"${op}><span style="color:${partyColor(p)}">●</span> ${esc(partyLabel(p))} <strong>${s}</strong></span>`;
-  }).join('  ');
+    const op = inCoal ? '' : ' style="opacity:0.35"';
+    return `<span class="ascii-leg-item"${op}><span style="color:${partyColor(p)}">●</span>${esc(p)} <strong>${s}</strong></span>`;
+  }).join(' ');
 
   container.innerHTML = `
-    <pre class="ascii-canvas ascii-hemi" role="img" aria-label="Hemiciclo ASCII de ${actualTotal} escaños">${lines}</pre>
+    <pre class="ascii-canvas ascii-hemi" role="img" aria-label="Hemiciclo ASCII de ${actualTotal} escaños">${charLines.join('\n')}</pre>
     <div class="ascii-legend">${legend}</div>
   `;
 }
