@@ -1,0 +1,1208 @@
+/* ============================================================================
+ * ESCRUTINIO // TTY · Terminal Electoral Interactiva (estilo Ghostty / tmux)
+ * Dark graphite monospace, cero brillo neón, máxima densidad informativa.
+ * ========================================================================== */
+
+:root {
+  --bg-root:       #080a0e;
+  --bg-pane:       #0b0e14;
+  --bg-bar:        #0f131b;
+  --bg-card:       #111621;
+  --bg-card-alt:   #151b28;
+  --bg-hover:      #1a2232;
+
+  --border:        #1f2736;
+  --border-strong: #2d384d;
+  --border-focus:  #4c8bf5;
+
+  --fg:            #dce2ec;
+  --fg-soft:       #a9b4c6;
+  --fg-muted:      #6c788e;
+  --fg-dim:        #4b566a;
+
+  --ansi-green:    #3fb950;
+  --ansi-red:      #f85149;
+  --ansi-amber:    #e5b567;
+  --ansi-blue:     #58a6ff;
+  --ansi-cyan:     #56b6c2;
+  --ansi-purple:   #b48ead;
+  --ansi-teal:     #5fb3a1;
+
+  --font-mono:     'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-sans:     'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-root);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 6px;
+  left: 6px;
+  z-index: 999;
+  padding: 6px 10px;
+  background: var(--ansi-blue);
+  color: #080a0e;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+:where(a:any-link, button, input):focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+/* ============================================================================
+ * TMUX SHELL LAYOUT
+ * ========================================================================== */
+
+.tmux-shell {
+  display: grid;
+  grid-template-rows: 28px minmax(0, 1fr) 28px;
+  height: 100dvh;
+  width: 100vw;
+  background: var(--bg-root);
+}
+
+/* Top bar */
+.tmux-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 10px;
+  background: var(--bg-bar);
+  border-bottom: 1px solid var(--border);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.tmux-left, .tmux-center, .tmux-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tmux-session {
+  color: var(--ansi-teal);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.tmux-win {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  padding: 2px 6px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.tmux-win:hover {
+  color: var(--fg);
+  background: var(--bg-hover);
+}
+
+.tmux-win.is-active {
+  color: #090c10;
+  background: var(--ansi-blue);
+  font-weight: 600;
+}
+
+.tmux-center {
+  color: var(--fg-muted);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+
+.tmux-sep {
+  color: var(--fg-dim);
+}
+
+.tmux-sim-flag {
+  color: #090c10;
+  background: var(--ansi-amber);
+  font-weight: 600;
+  padding: 0 5px;
+  border-radius: 2px;
+  font-size: 10.5px;
+}
+
+.tmux-clock {
+  color: var(--fg-muted);
+}
+
+.tmux-link {
+  color: var(--fg-soft);
+  text-decoration: none;
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+.tmux-link:hover {
+  color: var(--fg);
+  background: var(--bg-hover);
+}
+
+/* Split grid */
+.tmux-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  min-height: 0;
+  background: var(--border);
+  gap: 1px;
+}
+
+.tmux-shell[data-layout="full"] .tmux-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tmux-shell[data-layout="full"] .pane-vis {
+  display: none;
+}
+
+.tmux-shell[data-layout="visual"] .tmux-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tmux-shell[data-layout="visual"] .pane-tty {
+  display: none;
+}
+
+/* Panes */
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--bg-pane);
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 25px;
+  padding: 0 10px;
+  background: var(--bg-bar);
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--fg-muted);
+  flex-shrink: 0;
+}
+
+.pane.is-focused .pane-head {
+  border-bottom-color: #26354d;
+}
+
+.pane-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pane-idx {
+  color: var(--ansi-amber);
+  font-weight: 600;
+}
+
+.pane-name {
+  color: var(--fg-soft);
+  font-weight: 500;
+}
+
+.pane-hints {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-dim);
+  white-space: nowrap;
+}
+
+.pane-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.vis-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 11px;
+  padding: 1px 6px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.vis-tab:hover {
+  color: var(--fg);
+  background: var(--bg-hover);
+}
+
+.vis-tab.is-active {
+  color: var(--ansi-blue);
+  background: rgba(88, 166, 255, 0.12);
+  font-weight: 600;
+}
+
+/* ============================================================================
+ * LEFT PANE · INTERACTIVE TERMINAL
+ * ========================================================================== */
+
+.tty-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 14px 20px;
+  cursor: text;
+  scrollbar-width: thin;
+  scrollbar-color: #252e3e transparent;
+}
+
+.tty-scroll::-webkit-scrollbar,
+.vis-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.tty-scroll::-webkit-scrollbar-thumb,
+.vis-scroll::-webkit-scrollbar-thumb {
+  background: #232c3c;
+  border-radius: 3px;
+}
+
+.tty-output {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tty-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tty-cmd-echo {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tty-cmd-text {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.tty-block {
+  padding-left: 0;
+  color: var(--fg);
+}
+
+.tty-pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.48;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.tty-line {
+  margin: 0;
+  line-height: 1.52;
+}
+
+.tty-banner {
+  border-left: 2px solid var(--ansi-blue);
+  padding: 4px 0 4px 10px;
+  margin-bottom: 4px;
+}
+
+.tty-banner-title {
+  color: var(--fg);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.tty-banner-sub {
+  color: var(--fg-muted);
+  font-size: 11.5px;
+}
+
+.tty-sec-head {
+  color: var(--ansi-cyan);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 11px;
+  margin: 4px 0 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px dashed var(--border-strong);
+  padding-bottom: 2px;
+}
+
+.tty-sec-meta {
+  color: var(--fg-muted);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Terminal native tables */
+.tty-table-wrap {
+  overflow-x: auto;
+  margin: 2px 0;
+}
+
+.tty-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.8px;
+  line-height: 1.42;
+}
+
+.tty-table th {
+  text-align: left;
+  color: var(--fg-muted);
+  font-weight: 500;
+  font-size: 10.8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px 4px 0;
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+
+.tty-table td {
+  padding: 2.5px 8px 2.5px 0;
+  border-bottom: 1px solid rgba(31, 39, 54, 0.55);
+  white-space: nowrap;
+}
+
+.tty-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.tty-table .num {
+  text-align: right;
+}
+
+.tty-table tr.is-highlight td {
+  background: rgba(88, 166, 255, 0.07);
+}
+
+/* Inline ANSI bar */
+.ascii-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ascii-bar-track {
+  display: inline-block;
+  width: 84px;
+  height: 7px;
+  background: #171d29;
+  border-radius: 1px;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.ascii-bar-fill {
+  display: block;
+  height: 100%;
+}
+
+/* Semantic ANSI text colors */
+.c-muted  { color: var(--fg-muted); }
+.c-dim    { color: var(--fg-dim); }
+.c-soft   { color: var(--fg-soft); }
+.c-green  { color: var(--ansi-green); }
+.c-red    { color: var(--ansi-red); }
+.c-amber  { color: var(--ansi-amber); }
+.c-blue   { color: var(--ansi-blue); }
+.c-cyan   { color: var(--ansi-cyan); }
+.c-purple { color: var(--ansi-purple); }
+.c-teal   { color: var(--ansi-teal); }
+.c-bold   { font-weight: 600; color: var(--fg); }
+
+.party-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.party-swatch {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  flex-shrink: 0;
+}
+
+.party-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+.party-btn:hover {
+  color: var(--ansi-blue);
+}
+
+/* Clickable command tokens inside terminal output */
+.cmd-link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ansi-blue);
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+}
+
+.cmd-link:hover {
+  color: #8cc2ff;
+  text-decoration-style: solid;
+}
+
+.tty-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 4px 16px;
+  margin: 4px 0;
+}
+
+.tty-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px dotted var(--border);
+  padding: 1px 0;
+}
+
+.tty-note {
+  color: var(--fg-muted);
+  font-size: 11.3px;
+  margin-top: 3px;
+}
+
+.tty-err {
+  color: var(--ansi-red);
+}
+
+.tty-ok {
+  color: var(--ansi-green);
+}
+
+/* Inline compact hemicycle strip inside stdout */
+.tty-inline-bar {
+  display: flex;
+  width: 100%;
+  height: 10px;
+  border-radius: 1px;
+  overflow: hidden;
+  background: #141923;
+  margin: 5px 0 3px;
+  position: relative;
+}
+
+.tty-inline-bar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: #ffffff;
+  opacity: 0.75;
+}
+
+.tty-inline-seg {
+  height: 100%;
+}
+
+/* Prompt line */
+.tty-prompt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(31, 39, 54, 0.5);
+}
+
+.prompt-prefix {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 500;
+  user-select: none;
+}
+
+.pr-user   { color: var(--ansi-teal); }
+.pr-at     { color: var(--fg-dim); }
+.pr-host   { color: var(--ansi-blue); }
+.pr-branch { color: var(--ansi-amber); font-weight: 600; }
+.pr-colon  { color: var(--fg-dim); }
+.pr-cwd    { color: var(--ansi-purple); }
+.pr-sig    { color: var(--ansi-amber); margin-left: 2px; }
+
+.tty-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.tty-input, .tty-ghost {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+
+.tty-input {
+  position: relative;
+  z-index: 2;
+  color: var(--fg);
+  caret-color: var(--ansi-amber);
+  outline: none;
+}
+
+.tty-input:focus-visible {
+  outline: none;
+}
+
+.tty-input::placeholder {
+  color: var(--fg-dim);
+}
+
+.tty-ghost {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: var(--fg-dim);
+  pointer-events: none;
+  white-space: pre;
+  overflow: hidden;
+}
+
+.tty-completions {
+  margin-top: 5px;
+  padding: 5px 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--fg-soft);
+  font-size: 11.5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.tty-completions[hidden] {
+  display: none;
+}
+
+.comp-item {
+  color: var(--ansi-cyan);
+  cursor: pointer;
+}
+
+.comp-item:hover {
+  color: var(--fg);
+  text-decoration: underline;
+}
+
+/* ============================================================================
+ * RIGHT PANE · LIVE VISUAL VIEWPORT
+ * ========================================================================== */
+
+.vis-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 14px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: #252e3e transparent;
+}
+
+.vis-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vis-loading {
+  color: var(--fg-muted);
+  padding: 20px 0;
+}
+
+.vis-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 10px 12px;
+}
+
+.vis-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border);
+}
+
+.vis-card-title {
+  font-size: 11.2px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fg-soft);
+}
+
+.vis-card-sub {
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+
+.vis-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vis-kpi {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 8px 10px;
+}
+
+.vis-kpi-label {
+  font-size: 10.5px;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.vis-kpi-val {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--fg);
+  margin-top: 2px;
+  line-height: 1.2;
+}
+
+.vis-kpi-sub {
+  font-size: 10.8px;
+  color: var(--fg-muted);
+  margin-top: 2px;
+}
+
+/* Shared SVG chart styles (compatible with charts.js & maps.js) */
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.axis-note {
+  fill: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.axis-tick {
+  fill: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.axis-baseline {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.grid-line {
+  stroke: rgba(220, 226, 236, 0.08);
+  stroke-width: 1;
+}
+
+.hemi-total {
+  fill: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.hemi-sub {
+  fill: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.hemi-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+}
+
+.hemi-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--fg-soft);
+}
+
+.hemi-item strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.party-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+}
+
+.series-end-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.mc-hist-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 11.2px;
+  margin-bottom: 4px;
+  color: var(--fg-soft);
+}
+
+.mono-muted {
+  color: var(--fg-muted);
+  font-size: 11px;
+}
+
+/* Majority meter */
+.block-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.block-row {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr) 74px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.2px;
+}
+
+.block-track {
+  position: relative;
+  height: 11px;
+  background: #161c28;
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.block-fill {
+  height: 100%;
+  border-radius: 1px;
+}
+
+.block-maj-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50.28%; /* 176 / 350 */
+  width: 1.5px;
+  background: var(--fg);
+  opacity: 0.75;
+}
+
+/* Map styles for maps.js */
+.map-stage {
+  position: relative;
+}
+
+.geo-svg,
+.spain-map-svg,
+.valencia-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 410px;
+}
+
+.map-feature {
+  stroke: #0b0e14;
+  stroke-width: 0.85;
+  cursor: pointer;
+  transition: opacity 0.12s ease;
+}
+
+.map-feature:hover {
+  stroke: #ffffff;
+  stroke-width: 1.4;
+}
+
+.map-feature.is-selected {
+  stroke: #ffffff;
+  stroke-width: 2.1;
+}
+
+.map-enclave {
+  cursor: pointer;
+}
+
+.enclave-label {
+  fill: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.inset-label,
+.map-inset-label {
+  fill: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+}
+
+.map-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+  font-size: 10.8px;
+  color: var(--fg-soft);
+}
+
+.legend-title {
+  font-size: 10.2px;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.legend-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+}
+
+.legend-ramp {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.legend-bar {
+  height: 8px;
+  border-radius: 1px;
+  border: 1px solid var(--border-strong);
+}
+
+.legend-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--fg-muted);
+}
+
+.map-tooltip {
+  position: absolute;
+  z-index: 40;
+  pointer-events: none;
+  background: #0d1118;
+  border: 1px solid var(--border-strong);
+  padding: 6px 9px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg);
+  min-width: 175px;
+  max-width: 245px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.map-tooltip .tt-title {
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: 2px;
+}
+
+.map-tooltip .tt-sub {
+  color: var(--fg-muted);
+  font-size: 10.3px;
+  margin-bottom: 4px;
+}
+
+.map-tooltip .tt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* SHAP styles for charts.js */
+.inline-legend {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 10.8px;
+  color: var(--fg-muted);
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-chip i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+}
+
+.shap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.shap-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px 46px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.shap-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--fg-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shap-track-split {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: center;
+  height: 10px;
+  background: #161c28;
+  border-radius: 1px;
+}
+
+.shap-half {
+  display: flex;
+  height: 100%;
+}
+
+.shap-neg { justify-content: flex-end; }
+.shap-pos { justify-content: flex-start; }
+
+.shap-zero {
+  height: 100%;
+  background: var(--fg-muted);
+}
+
+.shap-bar {
+  display: block;
+  height: 100%;
+}
+
+.shap-val {
+  text-align: right;
+  font-weight: 600;
+}
+
+.delta-pos { color: var(--ansi-green); }
+.delta-neg { color: var(--ansi-red); }
+
+/* Voter profile bars */
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.profile-block {
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border);
+  padding: 7px 9px;
+  border-radius: 2px;
+}
+
+.profile-head {
+  font-size: 10.5px;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.profile-bar-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.8px;
+  margin: 3px 0;
+}
+
+/* ============================================================================
+ * BOTTOM FOOTER · QUICK COMMAND BAR
+ * ========================================================================== */
+
+.tmux-footer {
+  display: flex;
+  align-items: center;
+  background: var(--bg-bar);
+  border-top: 1px solid var(--border);
+  padding: 0 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tmux-footer::-webkit-scrollbar {
+  display: none;
+}
+
+.quick-cmds {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.qcmd {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.qcmd em {
+  font-style: normal;
+  color: var(--fg-soft);
+}
+
+.qcmd:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.qcmd:hover em {
+  color: var(--ansi-blue);
+}
+
+/* ============================================================================
+ * RESPONSIVE
+ * ========================================================================== */
+
+@media (max-width: 960px) {
+  .tmux-center {
+    display: none;
+  }
+  .tmux-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+  .tmux-shell[data-layout="full"] .tmux-grid,
+  .tmux-shell[data-layout="visual"] .tmux-grid {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .pane-hints {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
