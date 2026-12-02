@@ -6,21 +6,21 @@
 import {
   PARTIES, partyColor, partyLabel, partyMeta, CCAA_SHORT,
   formatInt, formatDec, formatPct, formatSigned
-} from './constants.js';
+} from './constants.js?v=5';
 import {
   allocateDistrict, allocateLesCorts, computeDistrictLastSeatMargin,
   computeElectoralIndices, computeCoalitionPower,
   coalitionIdeologyMetrics, pedersenVolatility, aggregatePolls, CV_CORTS_SEATS
-} from './math.js';
+} from './math.js?v=5';
 import {
   renderHemicycle, renderForecastSeriesChart, renderMCHistogram, renderShapChart
-} from './charts.js';
-import { renderSpainMap, renderValenciaMap } from './maps.js';
+} from './charts.js?v=5';
+import { renderSpainMap, renderValenciaMap } from './maps.js?v=5';
 import {
   renderAsciiHemicycle, renderAsciiSpainMap, renderAsciiValenciaMap,
   renderAsciiBrailleSeries, renderAsciiHistogram, renderAsciiShap,
   renderAsciiBarMeter, renderAsciiThresholdCurve
-} from './ascii-charts.js';
+} from './ascii-charts.js?v=5';
 
 /* ============================================================================
  * ESTADO GLOBAL
@@ -615,7 +615,7 @@ function runSyncMonteCarloFallback(iterations = 1200) {
 
 function initWorker() {
   try {
-    state.simWorker = new Worker(new URL('./worker-mc.js', import.meta.url), { type: 'module' });
+    state.simWorker = new Worker(new URL('./worker-mc.js?v=5', import.meta.url), { type: 'module' });
     state.simWorker.onerror = () => { state.simWorker = null; };
   } catch {
     state.simWorker = null;
