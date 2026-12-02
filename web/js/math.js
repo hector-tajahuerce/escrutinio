@@ -1249,3 +1249,94 @@ export function aggregatePolls(polls, houseEffects, opts = {}) {
     filtered
   };
 }
+
+/* ============================================================================
+ * 10. LES CORTS VALENCIANES (99 ESC., BARRERA 5 % AUTONÓMICA) Y ÚLTIMO ESCAÑO
+ * ========================================================================== */
+
+export const CV_CORTS_SEATS = { '03': 35, '12': 24, '46': 40 };
+
+/**
+ * Reparte los 99 escaños de Les Corts aplicando la barrera del 5 % sobre los votos válidos
+ * del conjunto de la Comunitat Valenciana antes del D'Hondt provincial (35 / 24 / 40).
+ */
+export function allocateLesCorts(provVotes, provValid, opts = {}) {
+  const {
+    seatsByProv = CV_CORTS_SEATS,
+    thresholdPct = 5.0,
+    method = 'dhondt'
+  } = opts;
+
+  const totalValid = Object.keys(seatsByProv).reduce((acc, c) => acc + (provValid?.[c] || 0), 0);
+  if (totalValid <= 0) return { totals: {}, byProv: {}, eligible: [], regionalShares: {} };
+
+  const regVotes = {};
+  for (const c of Object.keys(seatsByProv)) {
+    for (const [p, v] of Object.entries(provVotes?.[c] || {})) {
+      if (p === 'OTROS' || v <= 0) continue;
+      regVotes[p] = (regVotes[p] || 0) + v;
+    }
+  }
+
+  const regionalShares = {};
+  const eligible = new Set();
+  for (const [p, v] of Object.entries(regVotes)) {
+    const sh = (v / totalValid) * 100;
+    regionalShares[p] = sh;
+    if (sh >= thresholdPct) eligible.add(p);
+  }
+
+  const byProv = {};
+  const totals = {};
+  for (const [c, mSeats] of Object.entries(seatsByProv)) {
+    const filtered = {};
+    for (const [p, v] of Object.entries(provVotes?.[c] || {})) {
+      if (eligible.has(p) && v > 0) filtered[p] = v;
+    }
+    const dist = allocateDistrict(filtered, mSeats, { method, threshold: 0, validTotal: provValid?.[c] });
+    byProv[c] = dist;
+    for (const [p, s] of Object.entries(dist)) {
+      totals[p] = (totals[p] || 0) + s;
+    }
+  }
+
+  return { totals, byProv, eligible: [...eligible].sort(), regionalShares };
+}
+
+/**
+ * Calcula los votos y puntos porcentuales exactos necesarios para voltear el último escaño D'Hondt
+ * de una circunscripción (cociente #M ganador vs cociente #(M+1) primer perdedor).
+ */
+export function computeDistrictLastSeatMargin(votesObj, seats, opts = {}) {
+  const { thresholdPct = 3.0, validTotal = null, exclude = ['OTROS'] } = opts;
+  const excl = new Set(exclude);
+  const sumV = Object.values(votesObj || {}).reduce((a, b) => a + (b > 0 ? b : 0), 0);
+  const denom = (validTotal != null && validTotal > 0) ? validTotal : sumV;
+  if (seats <= 0 || denom <= 0) return null;
+
+  const minVotes = (thresholdPct / 100) * denom;
+  const elig = Object.entries(votesObj || {})
+    .filter(([p, v]) => !excl.has(p) && v >= minVotes && v > 0);
+  if (!elig.length) return null;
+
+  const quots = [];
+  for (const [p, v] of elig) {
+    for (let d = 1; d <= seats + 1; d++) {
+      quots.push({ party: p, q: v / d, v, div: d });
+    }
+  }
+  quots.sort((a, b) => b.q - a.q || b.v - a.v);
+  if (quots.length <= seats) return null;
+
+  const lastWon = quots[seats - 1];
+  const firstLost = quots[seats];
+  const votesNeeded = Math.max(0, lastWon.q * firstLost.div - firstLost.v);
+  return {
+    winner: lastWon.party,
+    winnerSeatNum: lastWon.div,
+    challenger: firstLost.party,
+    challengerNextSeat: firstLost.div,
+    votesNeeded,
+    ppNeeded: (votesNeeded / denom) * 100
+  };
+}

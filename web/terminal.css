@@ -592,6 +592,7 @@ html, body {
 }
 
 .pr-user   { color: var(--ansi-teal); }
+.pr-scope  { color: var(--ansi-cyan); font-weight: 600; }
 .pr-at     { color: var(--fg-dim); }
 .pr-host   { color: var(--ansi-blue); }
 .pr-branch { color: var(--ansi-amber); font-weight: 600; }
@@ -1309,11 +1310,16 @@ html, body {
   }
   .tmux-grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  }
-  .tmux-shell[data-layout="full"] .tmux-grid,
-  .tmux-shell[data-layout="visual"] .tmux-grid {
     grid-template-rows: minmax(0, 1fr);
+  }
+  .tmux-shell[data-layout="split"] .pane-vis {
+    display: none;
+  }
+  .tmux-shell[data-layout="visual"] .pane-vis {
+    display: flex;
+  }
+  .tmux-shell[data-layout="visual"] .pane-tty {
+    display: none;
   }
   .pane-hints {
     display: none;

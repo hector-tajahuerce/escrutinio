@@ -82,3 +82,82 @@ def allocate_congress(
         for p, s in dist.items():
             totals[p] = totals.get(p, 0) + s
     return totals
+
+
+# Escaños oficiales Les Corts Valencianes (Ley Electoral Valenciana 1/1987 · 99 total, mayoría 50)
+OFFICIAL_SEATS_CV_CORTS: Dict[str, int] = {
+    "03": 35,  # Alacant/Alicante
+    "12": 24,  # Castelló/Castellón
+    "46": 40,  # València/Valencia
+}
+
+
+def allocate_les_corts(
+    prov_votes: Mapping[str, Mapping[str, float]],
+    prov_valid: Mapping[str, float],
+    seats_by_prov: Mapping[str, int] = OFFICIAL_SEATS_CV_CORTS,
+    threshold_pct: float = 5.0,
+    exclude: Iterable[str] = ("OTROS",),
+) -> Dict[str, object]:
+    """Reparte los 99 escaños de Les Corts con barrera del 5 % sobre votos válidos de toda la Comunitat."""
+    excl = set(exclude)
+    total_valid = sum(float(prov_valid.get(c, 0.0)) for c in seats_by_prov)
+    if total_valid <= 0:
+        return {"totals": {}, "by_prov": {}, "eligible": []}
+
+    reg_votes: Dict[str, float] = {}
+    for c in seats_by_prov:
+        for p, v in prov_votes.get(c, {}).items():
+            if p not in excl and v > 0:
+                reg_votes[p] = reg_votes.get(p, 0.0) + float(v)
+
+    eligible = {p for p, v in reg_votes.items() if (v / total_valid) * 100.0 >= threshold_pct}
+    by_prov: Dict[str, Dict[str, int]] = {}
+    totals: Dict[str, int] = {}
+
+    for c, m_seats in seats_by_prov.items():
+        filtered = {p: float(v) for p, v in prov_votes.get(c, {}).items() if p in eligible and v > 0}
+        dist = dhondt_district(filtered, m_seats, threshold_pct=0.0, valid_total=prov_valid.get(c))
+        by_prov[c] = dist
+        for p, s in dist.items():
+            totals[p] = totals.get(p, 0) + s
+
+    return {"totals": totals, "by_prov": by_prov, "eligible": sorted(eligible)}
+
+
+def compute_last_seat_margin(
+    votes: Mapping[str, float],
+    seats: int,
+    threshold_pct: float = 3.0,
+    valid_total: float | None = None,
+    exclude: Iterable[str] = ("OTROS",),
+) -> Dict[str, object] | None:
+    """Calcula votos y puntos porcentuales exactos necesarios para voltear el último escaño D'Hondt."""
+    excl = set(exclude)
+    denom = valid_total if (valid_total is not None and valid_total > 0) else sum(v for v in votes.values() if v > 0)
+    if seats <= 0 or denom <= 0:
+        return None
+    min_votes = (threshold_pct / 100.0) * denom
+    elig = [(p, float(v)) for p, v in votes.items() if p not in excl and v >= min_votes and v > 0]
+    if not elig:
+        return None
+
+    quots = []
+    for p, v in elig:
+        for d in range(1, seats + 2):
+            quots.append((v / d, v, p, d))
+    quots.sort(key=lambda x: (-x[0], -x[1]))
+    if len(quots) <= seats:
+        return None
+
+    win_q, _, winner, win_div = quots[seats - 1]
+    _, chal_v, challenger, chal_div = quots[seats]
+    needed_votes = max(0.0, win_q * chal_div - chal_v)
+    return {
+        "winner": winner,
+        "winner_seat_num": win_div,
+        "challenger": challenger,
+        "challenger_next_seat": chal_div,
+        "votes_needed": round(needed_votes, 1),
+        "pp_needed": round((needed_votes / denom) * 100.0, 3),
+    }

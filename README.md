@@ -1,65 +1,56 @@
-# ESCRUTINIO · Software algorítmico de predicción electoral para España (v2.1 · base 29-N 2026)
+# ESCRUTINIO // TTY (`v3.0`)
 
-**Escrutinio** es un motor algorítmico de predicción electoral en Python (`/engine`) entrenado sobre **5 convocatorias generales completas a nivel sección censal (`2015-D`..`2023-J`, 181.748 secciones)**, actualizado a la **nueva base del 29-N 2026** (52 provincias desagregadas en espacio Log-Odds sobre las 36.512 secciones censales, reparto LOREG 2026 con Madrid 38 y Cádiz 8), 21 variables socioeconómicas del INE y **3.060 encuestas reales** (2.379 históricas 2011–2023 + 681 del ciclo 2023–2026 hasta el 29-N), con terminal analítico oscuro grafito (`/web`) desplegado en GitHub Pages.
+Terminal predictiva electoral 100 % en navegador (**ASCII / Unicode / Braille**) para el **Congreso de los Diputados (350 escaños · 52 provincias)** y **Les Corts Valencianes (99 escaños · 542 municipios · barrera legal del 5 % autonómico)**.
 
-- **Aplicación en vivo:** [hector-tajahuerce.github.io/escrutinio-espana](https://hector-tajahuerce.github.io/escrutinio-espana/)
+**Demo en vivo:** https://hector-tajahuerce.github.io/escrutinio-espana/  
+*(Vista de escritorio congelada en [`legacy.html`](https://hector-tajahuerce.github.io/escrutinio-espana/legacy.html).)*
 
-## Arquitectura del repositorio
+---
 
-```text
-escrutinio-espana/
-├── engine/                       # Motor algorítmico Python v2.0 (offline / GitHub Actions)
-│   ├── config/
-│   │   ├── lineage.yaml          # Grafo de linaje de candidaturas y 6 espacios políticos estables
-│   │   └── pipeline.yaml         # 5 generales (2015-D..2023-J), hiperparámetros y veda opcional
-│   ├── data/
-│   │   ├── processed/            # Escrutinio real 29-N 2026 (52 prov.) y reporte de backtesting OOS
-│   │   └── raw/cis/              # Carpeta para depositar microdatos oficiales del CIS (.csv/.sav)
-│   ├── src/escrutinio_engine/
-│   │   ├── connectors/           # Interior (crosswalk + momentum), INE ADRH/Censo 2021, Encuestas, CIS
-│   │   ├── models/               # Log-Odds + Voto Huérfano, Participación, Estructural, MRP, ML GBDT, Ensemble
-│   │   ├── apportionment.py      # D'Hondt oficial LOREG (52 provincias, 350 escaños)
-│   │   ├── backtest.py           # Backtesting temporal estricto (leave-one-election-out)
-│   │   ├── eval_29n.py           # Validación prospectiva real fuera de muestra (29-N 2026)
-│   │   └── pipeline.py           # Orquestador que exporta web/data/forecast_bundle.json
-│   └── tests/                    # Pruebas unitarias pytest
-├── web/                          # Terminal analítico oscuro grafito (HTML5 + CSS + ES Modules + Web Worker)
-│   ├── data/                     # forecast_bundle.json + cartografía oficial (España y València) + encuestas
-│   └── js/                       # 5 módulos puros: Pronóstico, Mapa, Simulador, Estratos/SHAP, Backtesting
-├── scripts/                      # ETL reproducible y pruebas matemáticas Node.js
-└── .github/workflows/            # CI (pytest + test_math.mjs) y despliegue automático de /web
-```
+## Arquitectura
 
-## Validación fuera de muestra (Backtesting temporal estricto v2.0)
+- **Interfaz única tipo `tmux` (`web/index.html`, `web/js/terminal.js`, `web/js/ascii-charts.js`)**:
+  - Panel izquierdo (`tty`): shell real con autocompletado `Tab`, historial `↑↓`, atajos (`Ctrl+L`, `Ctrl+C`, `Ctrl+U`, `Ctrl+B z`) y URL compartible (`share`).
+  - Panel derecho (`viewport`): gráficos generados en caracteres puros — hemiciclo simétrico de `350` o `99` puntos `●`, mapa de las 52 provincias rasterizado en vivo desde TopoJSON con clics interactivos, curvas temporales en Unicode Braille `2×4`, histogramas Monte Carlo (`▁▂▃▄▅▆▇█`), curvas de umbral del 5 % y SHAP divergente.
+- **Motor Congreso (`engine/`)**: Ensemble calibrado fuera de muestra (`Log-Odds + Estructural con flujos + MRP censal INE + GBDT`) sobre `36.512` secciones censales y `681` encuestas reales, anclado al 29-N 2026 (`LOREG 2026`: Madrid `38`, Cádiz `8`). Validación ciega 29-N: `48/52` provincias acertadas (`MAE 2,03 pp` OOS).
+- **Motor Comunitat Valenciana (`scripts/fetch_cv_data.py` → `web/data/cv_corts.json`)**:
+  - Histórico oficial `2015`, `2019` y `2023` de los `542` municipios desde `dadesobertes.gva.es` (Argos GVA) + `45` encuestas autonómicas reales (`2023–2026`).
+  - Regla exacta de la Ley Electoral Valenciana (`5 %` sobre votos válidos de toda la Comunitat antes del reparto D'Hondt en Alacant `35`, Castelló `24` y València `40`; mayoría absoluta `50`).
+- **Capas contextuales reproducibles y cron autónomo**:
+  - `scripts/ingest_sepe_mitma.py` (paro registrado municipal SEPE + alquiler €/m² MIVAU/MITMA) y `scripts/ingest_cis_microdata.py` (microdatos CIS → tabla postestratificada ligera).
+  - `.github/workflows/forecast-and-deploy.yml`: actualización semanal automática los lunes a las `06:00 UTC` mediante `scripts/weekly_update.py`, tests `pytest` + `test_math.mjs` y despliegue automático en GitHub Pages.
 
-Cada convocatoria histórica (`2019-A`, `2019-N`, `2023-J`) se predice usando **exclusivamente** elecciones anteriores (`2015-D` en adelante), encuestas previas a la votación (con *house effects* calibrados solo sobre ventana preelectoral `<= 60` días de ciclos previos) y datos del INE coetáneos:
+---
 
-| Modelo | Peso OOS | MAE sección (pp) | RMSE sección (pp) | MAE provincia (pp) | MAE escaños | Desasignados | Cobertura IC 90 % |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Baseline (45d + swing proporcional) | Ref. | 2,979 | 4,065 | 2,258 | 6,82 | 19,7 | 84,5 % |
-| M1 · Estructural Log-Odds (RidgeCV) | 10,0 % | 2,874 | 3,843 | 2,130 | **5,77** | **17,3** | 87,9 % |
-| M2 · MRP censal Log-Odds (INE / CIS) | 66,1 % | 2,772 | 3,751 | **2,026** | 6,30 | 18,7 | **89,6 %** |
-| M3 · ML GBDT Log-Odds + Voto Huérfano | 23,9 % | 2,803 | 3,782 | 2,042 | 5,80 | **17,3** | 88,6 % |
-| **Ensemble v2.0 ponderado OOS** | **100,0 %** | **2,760** | **3,735** | **2,032** | **6,20** | **18,3** | **89,1 %** |
+## Comandos principales
 
-### Validación prospectiva real · Generales 29-N 2026 (52 provincias, 99,99 %)
+| Comando | Descripción |
+|---|---|
+| `scope congreso` / `scope cv` | Alterna entre Congreso (`350`) y Les Corts Valencianes (`99`) |
+| `forecast` | Pronóstico y hemiciclo ASCII del ámbito activo |
+| `map [diff \| PSOE \| valencia]` | Mapa ASCII interactivo (reacciona en vivo a `swing`/`mob`) |
+| `prov <nombre>` / `provs [--ccaa X] [--sort margin]` | Reparto D'Hondt provincial o tabla filtrada de las 52 provincias |
+| `marginal [--votes]` | Ranking de últimos escaños más baratos de voltear en votos y pp |
+| `umbral5 [PODEMOS \| SALF]` | Curva de salto del umbral del 5 % autonómico en Les Corts |
+| `mun <municipio>` | Histórico oficial Argos GVA (`2015–2023`) y proyección de los 542 municipios CV |
+| `swing PP +2 PSOE -1.5` / `mob jovenes +6` | Simulación Monte Carlo (`5.000` iteraciones) con recálculo vivo del mapa |
+| `mc [N] [--method sainte-lague] [--threshold 0]` | Simulación con reglas electorales personalizadas |
+| `pact PP+VOX` / `diff 23J` | Pactómetro Shapley-Shubik/Banzhaf y comparativa histórica |
+| `series` / `polls [casa]` / `shap <P>` / `backtest` | Tendencias Braille, encuestas reales, SHAP INE y validación OOS |
+| `share` / `export json\|csv` / `render ascii\|svg` / `reset` | Enlace compartible de escenario, descarga y restauración |
 
-- **Prueba ciega a 16 meses (sondeos congelados a julio de 2025, 0 datos de 2026):** `48 / 52` (`92,3 %`) ganadores provinciales acertados; PSOE `115` vs `116` real, VOX `54` vs `52` real, PP `140` (`IC 90 % 127–152`) vs `132` real.
-- **Con medias pre-veda de noviembre de 2026:** el Ensemble obtiene **MAE `4,75` escaños** frente a **`5,25` escaños** del baseline 23-J (acertando ERC `11/11`, EH Bildu `7/7`, EAJ-PNV `3/3` y PSOE `115/116`).
+---
 
-## Ejecución local
+## Pruebas locales
 
 ```bash
-# Pruebas matemáticas JS (Node >= 20)
+# Validar sintaxis JS y suite matemática (Congreso 23-J/29-N + Les Corts 2023 + último escaño)
+for f in web/js/*.js; do node --check "$f"; done
 node scripts/test_math.mjs
 
-# Pruebas y entrenamiento del motor Python
-pip install -e ./engine[dev]
+# Probar motor Python (requiere pip install -e ./engine[dev])
 pytest -q engine/tests
-escrutinio-engine run --raw-dir /ruta/datos_raw --json-dir /ruta/encuestas_json
 
-# Servir la interfaz localmente
-python3 -m http.server 8443 --directory web
+# Servir en local
+python3 -m http.server 8080 --directory web
 ```
-
-Para activar el modo MRP individual con microdatos oficiales del CIS, deposita los ficheros de barómetros del Banco de Datos del CIS (`.csv` o `.sav`) en `engine/data/raw/cis/`.

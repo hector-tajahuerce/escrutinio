@@ -6,7 +6,9 @@ import fs from 'node:fs';
 import {
   simulateSpainElection,
   computeCoalitionPower,
-  aggregatePolls
+  aggregatePolls,
+  allocateLesCorts,
+  computeDistrictLastSeatMargin
 } from '../web/js/math.js';
 
 const base = new URL('../web/data/', import.meta.url);
@@ -65,4 +67,18 @@ assert.ok(Object.keys(bundle.explainability).length >= 5);
 assert.ok(Object.keys(bundle.voter_profiles).length >= 5);
 console.log(`PASS 4: forecast_bundle.json íntegro (Ensemble ${bundle.backtest.summary.ensemble.section_mae_pp} pp < Baseline ${bundle.backtest.summary.baseline.section_mae_pp} pp)`);
 
-console.log('\n=== TODAS LAS PRUEBAS DEL MOTOR PREDICTIVO PASARON (4/4) ===');
+// 5. Les Corts Valencianes (99 esc., barrera 5% autonómica) + último escaño D'Hondt
+const cv = JSON.parse(fs.readFileSync(new URL('cv_corts.json', base), 'utf8'));
+const cv23Provs = cv.elections['2023'].provinces;
+const cvAlloc23 = allocateLesCorts(
+  { '03': cv23Provs['03'].v, '12': cv23Provs['12'].v, '46': cv23Provs['46'].v },
+  { '03': cv23Provs['03'].val, '12': cv23Provs['12'].val, '46': cv23Provs['46'].val },
+  { thresholdPct: 5.0 }
+);
+assert.deepEqual(cvAlloc23.totals, { PP: 40, PSOE: 31, COMPROMIS: 15, VOX: 13 });
+assert.ok(cv.municipalities.length >= 540);
+const m28 = computeDistrictLastSeatMargin(bundle.provinces['28'].shares, 38, { thresholdPct: 3.0, validTotal: 100 });
+assert.ok(m28 && m28.winner && m28.challenger && m28.ppNeeded >= 0);
+console.log(`PASS 5: Les Corts CV (99 esc. exactos 2023, ${cv.municipalities.length} municipios, ${cv.polls.length} encuestas) + último escaño verificados`);
+
+console.log('\n=== TODAS LAS PRUEBAS DEL MOTOR PREDICTIVO PASARON (5/5) ===');

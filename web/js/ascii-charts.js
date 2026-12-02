@@ -29,19 +29,11 @@ function padL(str, len) {
  * 1. HEMICICLO SEMICIRCULAR EN CARACTERES (MALLA SIMÉTRICA EXACTA DE 350 ESCAÑOS)
  * ========================================================================== */
 
-let cachedHemiSlots = null;
+let cachedHemiSlots350 = null;
+let cachedHemiSlots99 = null;
 
-function getHemicycleSlots() {
-  if (cachedHemiSlots) return cachedHemiSlots;
-  // Malla calibrada 38x16 con pasillo central exacto (175 izq | 175 der = 350 exactos)
-  const COLS = 38;
-  const ROWS = 16;
-  const cx = 18.5;
-  const cy = 15.2;
-  const aspect = 1.18;
-  const rIn = 6.0;
-  const rOut = 14.9;
-
+function buildHemicycleSlots(cfg) {
+  const { COLS, ROWS, cx, cy, aspect, rIn, rOut } = cfg;
   const slots = [];
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
@@ -55,10 +47,27 @@ function getHemicycleSlots() {
       }
     }
   }
-  // Ordenar de izquierda (π) a derecha (0); en empate angular, de fuera hacia dentro
   slots.sort((a, b) => b.angle - a.angle || b.dist - a.dist);
-  cachedHemiSlots = { COLS, ROWS, slots };
-  return cachedHemiSlots;
+  return { ...cfg, slots };
+}
+
+function getHemicycleSlots(totalSeats = 350) {
+  if (totalSeats <= 110) {
+    if (!cachedHemiSlots99) {
+      // Malla calibrada 25x12 exacta de 99 escaños para Les Corts (49 izq + 1 centro + 49 der)
+      cachedHemiSlots99 = buildHemicycleSlots({
+        COLS: 25, ROWS: 12, cx: 12, cy: 11.2, aspect: 1.12, rIn: 5.25, rOut: 9.0, firstRow: 3, spineCol: -1
+      });
+    }
+    return cachedHemiSlots99;
+  }
+  if (!cachedHemiSlots350) {
+    // Malla calibrada 38x16 con pasillo central exacto (175 izq | 175 der = 350 exactos)
+    cachedHemiSlots350 = buildHemicycleSlots({
+      COLS: 38, ROWS: 16, cx: 18.5, cy: 15.2, aspect: 1.18, rIn: 6.0, rOut: 14.9, firstRow: 1, spineCol: 18
+    });
+  }
+  return cachedHemiSlots350;
 }
 
 export function renderAsciiHemicycle(container, seatsMap, opts = {}) {
@@ -69,7 +78,7 @@ export function renderAsciiHemicycle(container, seatsMap, opts = {}) {
 
   const actualTotal = entries.reduce((acc, [, s]) => acc + s, 0) || totalSeats;
   const majority = Math.floor(actualTotal / 2) + 1;
-  const { COLS, ROWS, slots } = getHemicycleSlots();
+  const { COLS, ROWS, slots, firstRow, spineCol } = getHemicycleSlots(actualTotal);
 
   const grid = Array.from({ length: ROWS }, () =>
     Array.from({ length: COLS }, () => ({ ch: ' ', color: null, title: null }))
@@ -90,9 +99,8 @@ export function renderAsciiHemicycle(container, seatsMap, opts = {}) {
     }
   }
 
-  // Construir filas con pasillo central limpio entre col 18 y col 19 (175 | 175)
   const charLines = [];
-  for (let r = 1; r < ROWS; r++) {
+  for (let r = firstRow; r < ROWS; r++) {
     let line = '';
     for (let c = 0; c < COLS; c++) {
       const cell = grid[r][c];
@@ -102,8 +110,8 @@ export function renderAsciiHemicycle(container, seatsMap, opts = {}) {
         const t = cell.title ? ` title="${esc(cell.title)}"` : '';
         line += `<span style="color:${cell.color}"${t}>${cell.ch}</span>`;
       }
-      if (c === 18) {
-        line += (r <= 11) ? '<span class="c-dim">┆</span>' : ' ';
+      if (spineCol >= 0 && c === spineCol) {
+        line += (r <= ROWS - 5) ? '<span class="c-dim">┆</span>' : ' ';
       } else if (c < COLS - 1) {
         line += ' ';
       }
@@ -111,12 +119,12 @@ export function renderAsciiHemicycle(container, seatsMap, opts = {}) {
     charLines.push(line);
   }
 
-  // Reemplazar centro hueco en las 2 últimas líneas con "350 · MAY. 176"
+  const visWidth = COLS * 2 - 1;
   const overlayCenter = (lineIdx, text, cls) => {
-    // Usar las celdas vacías del centro (cols 13..24 en la fila original r = lineIdx + 1)
-    const r = lineIdx + 1;
+    const r = lineIdx + firstRow;
+    if (r < 0 || r >= ROWS) return;
     let out = '';
-    const midStart = 37 - Math.floor(text.length / 2); // línea tiene 75 chars visuales
+    const midStart = Math.floor(visWidth / 2) - Math.floor(text.length / 2);
     let visCol = 0;
     for (let c = 0; c < COLS; c++) {
       const cell = grid[r][c];
@@ -139,10 +147,9 @@ export function renderAsciiHemicycle(container, seatsMap, opts = {}) {
     charLines[lineIdx] = out;
   };
 
-  overlayCenter(ROWS - 4, `${actualTotal}`, 'c-bold');
-  overlayCenter(ROWS - 2, `MAY. ${majority}`, 'c-muted');
+  overlayCenter(charLines.length - 3, `${actualTotal}`, 'c-bold');
+  overlayCenter(charLines.length - 1, `MAY. ${majority}`, 'c-muted');
 
-  // Leyenda compacta con códigos cortos
   const legend = entries.map(([p, s]) => {
     const inCoal = !highlightSet || highlightSet.has(p);
     const op = inCoal ? '' : ' style="opacity:0.35"';
@@ -299,6 +306,11 @@ export function renderAsciiSpainMap(container, topology, units, opts = {}) {
     if (!u) return { ch: '·', color: '#2b3446' };
     const isSel = id === selectedId;
 
+    if (mode === 'diff') {
+      if (u.flipped) return { ch: '█', color: isSel ? '#ffffff' : partyColor(u.winner) };
+      return { ch: '░', color: isSel ? '#ffffff' : '#2b3446' };
+    }
+
     if (mode === 'uncertainty') {
       const unc = u.targetScore || 0;
       const ch = isSel ? '█' : (unc >= 30 ? '█' : unc >= 18 ? '▓' : unc >= 8 ? '▒' : '░');
@@ -372,6 +384,11 @@ export function renderAsciiSpainMap(container, topology, units, opts = {}) {
   } else if (mode === 'party') {
     const col = partyColor(focusParty);
     legendHtml = `<span style="color:${col}">· ░ ▒ ▓ █</span>  <span>Voto ${esc(partyLabel(focusParty))} (0% → ${formatDec(maxPartyShare, 0)}%)</span>`;
+  } else if (mode === 'diff') {
+    const flipped = units.filter(u => u.flipped);
+    legendHtml = flipped.length
+      ? `<span class="c-amber">${flipped.length} vuelco(s)</span>  ` + flipped.slice(0, 6).map(u => `<span style="color:${partyColor(u.winner)}">█</span> ${esc(u.name)}`).join('  ')
+      : `<span class="c-muted">Sin vuelcos provinciales respecto al baseline 29-N (prueba swing PSOE +4 PP -3)</span>`;
   } else {
     legendHtml = `<span style="color:#3a465c">░</span> baja  <span style="color:#58a6ff">▒</span> media  <span style="color:#e5b567">▓</span> alta  <span style="color:#f85149">█</span> vuelco (&gt;30%)`;
   }
@@ -752,4 +769,34 @@ export function renderAsciiBarMeter(rows) {
     return `<span class="${r.bold ? 'c-bold' : 'c-soft'}">${esc(padR(r.label, 16))}</span> ${bar} ${r.text}`;
   });
   return `<pre class="ascii-canvas">${lines.join('\n')}</pre>`;
+}
+
+/* ============================================================================
+ * 7. CURVA DE SENSIBILIDAD UMBRAL 5 % AUTONÓMICO (LES CORTS VALENCIANES)
+ * ========================================================================== */
+
+export function renderAsciiThresholdCurve(container, points, partyCode) {
+  // points: [{ pct, seats, ppVox, leftBlock }]
+  if (!points || !points.length) return;
+  const col = partyColor(partyCode);
+  const maxSeats = Math.max(8, ...points.map(p => p.seats));
+  const BAR_W = 24;
+
+  const lines = points.map(pt => {
+    const isCliff = Math.abs(pt.pct - 5.0) < 0.01;
+    const filled = Math.round((pt.seats / maxSeats) * BAR_W);
+    const bar = pt.seats > 0
+      ? `<span style="color:${col}">${'█'.repeat(filled)}</span><span class="c-dim">${'░'.repeat(BAR_W - filled)}</span>`
+      : `<span class="c-dim">${'·'.repeat(BAR_W)}</span>`;
+    const pctStr = padL(`${formatDec(pt.pct, 1)}%`, 5);
+    const seatStr = padL(String(pt.seats), 2);
+    const maj = pt.ppVox >= 50
+      ? `<span class="c-blue">PP+VOX ${pt.ppVox}</span>`
+      : `<span class="c-red">IZQ ${pt.leftBlock}</span>`;
+    const mark = isCliff ? '<span class="c-amber">◄ 5%</span>' : '';
+    return `<span class="${isCliff ? 'c-amber c-bold' : 'c-muted'}">${pctStr}</span> ${bar} <span class="${pt.seats > 0 ? 'c-bold' : 'c-dim'}">${seatStr} esc</span> · ${maj} ${mark}`;
+  });
+
+  lines.unshift(`<span class="c-dim"> VOTO ${padR(`ESCAÑOS ${partyCode} (LES CORTS 99)`, BAR_W + 7)} BLOQUE MAYORÍA</span>`);
+  container.innerHTML = `<pre class="ascii-canvas" role="img" aria-label="Curva de sensibilidad umbral 5% para ${esc(partyCode)}">${lines.join('\n')}</pre>`;
 }

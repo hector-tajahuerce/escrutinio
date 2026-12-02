@@ -5,7 +5,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from escrutinio_engine.apportionment import OFFICIAL_SEATS_2023, allocate_congress, dhondt_district
+from escrutinio_engine.apportionment import (
+    OFFICIAL_SEATS_2023,
+    OFFICIAL_SEATS_CV_CORTS,
+    allocate_congress,
+    allocate_les_corts,
+    compute_last_seat_margin,
+    dhondt_district,
+)
 from escrutinio_engine.connectors.interior import align_sections_crosswalk
 from escrutinio_engine.eval_29n import evaluate_29n_out_of_sample
 from escrutinio_engine.lineage import PartyLineage
@@ -102,4 +109,26 @@ def test_eval_29n_reproducible():
     assert res["blind_jul25"]["winner_total"] == 52
     assert res["blind_jul25"]["winner_hits"] >= 45
     assert res["preveda_nov26"]["ensemble"]["seat_mae_major"] <= res["preveda_nov26"]["baseline"]["seat_mae_major"]
+
+
+def test_les_corts_5pct_regional_threshold_and_last_seat():
+    prov_votes = {
+        "03": {"PP": 320000, "PSOE": 245000, "COMPROMIS": 85000, "VOX": 100000, "PODEMOS": 31000},
+        "12": {"PP": 105000, "PSOE": 90000, "COMPROMIS": 38000, "VOX": 38000, "PODEMOS": 9000},
+        "46": {"PP": 450000, "PSOE": 360000, "COMPROMIS": 230000, "VOX": 170000, "PODEMOS": 48000},
+    }
+    prov_valid = {"03": 830000, "12": 295000, "46": 1330000}
+    out = allocate_les_corts(prov_votes, prov_valid, OFFICIAL_SEATS_CV_CORTS, threshold_pct=5.0)
+    assert sum(out["totals"].values()) == 99
+    assert "PODEMOS" not in out["totals"]  # ~3.58% < 5% autonómico
+
+    # Subiendo PODEMOS por encima del 5 % autonómico entra de golpe con varios escaños
+    prov_votes_5 = {k: {**v, "PODEMOS": v["PODEMOS"] * 1.5} for k, v in prov_votes.items()}
+    out_5 = allocate_les_corts(prov_votes_5, prov_valid, OFFICIAL_SEATS_CV_CORTS, threshold_pct=5.0)
+    assert sum(out_5["totals"].values()) == 99
+    assert out_5["totals"].get("PODEMOS", 0) >= 4
+
+    margin = compute_last_seat_margin(prov_votes["46"], seats=40, threshold_pct=0.0, valid_total=prov_valid["46"])
+    assert margin is not None and margin["votes_needed"] >= 0 and margin["pp_needed"] >= 0
+
 
