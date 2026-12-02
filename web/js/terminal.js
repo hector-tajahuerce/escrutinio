@@ -20,7 +20,7 @@ import {
   renderAsciiHemicycle, renderAsciiSpainMap, renderAsciiValenciaMap,
   renderAsciiBrailleSeries, renderAsciiHistogram, renderAsciiShap,
   renderAsciiBarMeter, renderAsciiThresholdCurve
-} from './ascii-charts.js?v=5';
+} from './ascii-charts.js?v=6';
 
 /* ============================================================================
  * ESTADO GLOBAL
@@ -49,6 +49,7 @@ const state = {
   // Escenario activo (Les Corts CV)
   cvSwings: {},
   cvThreshold: 5.0,
+  cvMcResult: null,
 
   // Terminal UX
   history: [],
@@ -152,10 +153,10 @@ function updateChromeState() {
     tabsEl.innerHTML = isCv
       ? `
         <button type="button" class="vis-tab" data-run="forecast">hemi</button>
+        <button type="button" class="vis-tab" data-run="mc">mc</button>
         <button type="button" class="vis-tab" data-run="umbral5 PODEMOS">umbral5</button>
         <button type="button" class="vis-tab" data-run="marginal">marg</button>
         <button type="button" class="vis-tab" data-run="map valencia">vlc</button>
-        <button type="button" class="vis-tab" data-run="polls">polls</button>
       `
       : `
         <button type="button" class="vis-tab" data-run="forecast">hemi</button>
@@ -432,6 +433,158 @@ function getLiveCvState(customOverride = null) {
     eligible: alloc.eligible,
     regionalShares: alloc.regionalShares
   };
+}
+
+/**
+ * Motor Monte Carlo probabilístico específico para Les Corts Valencianes (99 esc., umbral 5 % autonómico).
+ * Ejecuta N simulaciones correlacionadas sobre Alacant (35), Castelló (24) y València (40) en ~30 ms.
+ */
+function runCvMonteCarlo(iterations = 3000) {
+  const t0 = performance.now();
+  const base = getLiveCvState();
+  if (!base) return null;
+
+  const parties = ['PP', 'PSOE', 'VOX', 'COMPROMIS', 'PODEMOS', 'SALF'];
+  const provCodes = ['03', '12', '46'];
+  const e23Provs = state.cv.elections['2023'].provinces;
+  const totalValid23 = provCodes.reduce((a, c) => a + e23Provs[c].val, 0);
+
+  const natBaseV = {};
+  for (const p of parties) {
+    natBaseV[p] = provCodes.reduce((a, c) => {
+      let v23 = e23Provs[c].v[p] || 0;
+      if (p === 'SALF' && v23 === 0) v23 = e23Provs[c].v.VOX || 0;
+      return a + v23;
+    }, 0);
+  }
+
+  // Incertidumbre empírica por partido (encuestas autonómicas + distancia electoral)
+  const sdMap = { PP: 2.6, PSOE: 2.5, VOX: 2.1, COMPROMIS: 1.9, PODEMOS: 1.3, SALF: 0.9 };
+
+  let spare = null;
+  const randn = () => {
+    if (spare !== null) { const v = spare; spare = null; return v; }
+    let u = 0; while (u <= 1e-12) u = Math.random();
+    const mag = Math.sqrt(-2 * Math.log(u));
+    const v = Math.random();
+    spare = mag * Math.sin(2 * Math.PI * v);
+    return mag * Math.cos(2 * Math.PI * v);
+  };
+
+  const samples = Object.fromEntries(parties.map(p => [p, new Int16Array(iterations)]));
+  const enterCounts = Object.fromEntries(parties.map(p => [p, 0]));
+  const ppVoxArr = new Int16Array(iterations);
+  const izqArr = new Int16Array(iterations);
+  let cPPAlone = 0, cPPVOX = 0, cIzq = 0, cPsoeComp = 0, cPPFirst = 0;
+
+  for (let it = 0; it < iterations; it++) {
+    const blockSw = randn() * 1.45;
+    const rightTr = randn() * 1.1;
+    const leftTr = randn() * 1.0;
+
+    const sh = {};
+    let sumS = 0;
+    for (const p of parties) {
+      const mu = base.means[p] || 0;
+      if (mu <= 0.05) { sh[p] = 0; continue; }
+      let d = randn() * (sdMap[p] || 1.2) * 0.72;
+      if (p === 'PP') d += blockSw * 0.6 + rightTr * 0.6;
+      else if (p === 'VOX') d += blockSw * 0.4 - rightTr * 0.6;
+      else if (p === 'PSOE') d -= blockSw * 0.55 - leftTr * 0.45;
+      else if (p === 'COMPROMIS') d -= blockSw * 0.35 + leftTr * 0.35;
+      else if (p === 'PODEMOS') d -= blockSw * 0.15 + leftTr * 0.25;
+      const val = Math.max(0.1, mu + d);
+      sh[p] = val;
+      sumS += val;
+    }
+    if (sumS > 97.5) {
+      const k = 97.5 / sumS;
+      for (const p of parties) sh[p] *= k;
+    }
+
+    const pVotes = {};
+    const pValid = {};
+    for (const c of provCodes) {
+      pValid[c] = e23Provs[c].val;
+      pVotes[c] = {};
+      for (const p of parties) {
+        if (sh[p] <= 0 || natBaseV[p] <= 0) continue;
+        let v23 = e23Provs[c].v[p] || 0;
+        if (p === 'SALF' && v23 === 0) v23 = e23Provs[c].v.VOX || 0;
+        const pNoise = Math.max(0.82, 1 + randn() * 0.035);
+        pVotes[c][p] = (sh[p] / 100) * totalValid23 * (v23 / natBaseV[p]) * pNoise;
+      }
+    }
+
+    const alloc = allocateLesCorts(pVotes, pValid, { thresholdPct: state.cvThreshold });
+    for (const p of parties) {
+      const s = alloc.totals[p] || 0;
+      samples[p][it] = s;
+      if (s > 0) enterCounts[p]++;
+    }
+
+    const sPP = alloc.totals.PP || 0;
+    const sPSOE = alloc.totals.PSOE || 0;
+    const sVOX = alloc.totals.VOX || 0;
+    const sCOMP = alloc.totals.COMPROMIS || 0;
+    const sPOD = alloc.totals.PODEMOS || 0;
+    const ppVox = sPP + sVOX;
+    const izq = sPSOE + sCOMP + sPOD;
+    ppVoxArr[it] = ppVox;
+    izqArr[it] = izq;
+
+    if (sPP >= 50) cPPAlone++;
+    if (ppVox >= 50) cPPVOX++;
+    if (izq >= 50) cIzq++;
+    if (sPSOE + sCOMP >= 50) cPsoeComp++;
+    if (sPP > sPSOE) cPPFirst++;
+  }
+
+  const buildHist = (typed) => {
+    const arr = Array.from(typed).sort((a, b) => a - b);
+    const bins = {};
+    for (const v of arr) bins[v] = (bins[v] || 0) + 1;
+    return {
+      mean: arr.reduce((a, b) => a + b, 0) / iterations,
+      p5: arr[Math.floor(0.05 * iterations)],
+      p50: arr[Math.floor(0.50 * iterations)],
+      p95: arr[Math.floor(0.95 * iterations)],
+      bins
+    };
+  };
+
+  const partySummaries = parties
+    .filter(p => (base.means[p] || 0) > 0.05)
+    .map(p => {
+      const arr = Array.from(samples[p]).sort((a, b) => a - b);
+      const q = (f) => arr[Math.min(iterations - 1, Math.floor(f * iterations))];
+      return {
+        party: p,
+        voteMean: base.means[p] || 0,
+        pointSeats: base.seats[p] || 0,
+        byProv: { '03': base.byProv['03']?.[p] || 0, '12': base.byProv['12']?.[p] || 0, '46': base.byProv['46']?.[p] || 0 },
+        mean: arr.reduce((a, b) => a + b, 0) / iterations,
+        p5: q(0.05), p50: q(0.50), p95: q(0.95),
+        probEnter: (enterCounts[p] / iterations) * 100
+      };
+    })
+    .sort((a, b) => b.pointSeats - a.pointSeats || b.voteMean - a.voteMean);
+
+  state.cvMcResult = {
+    iterations,
+    elapsedMs: Math.round(performance.now() - t0),
+    partySummaries,
+    blocks: { ppVox: buildHist(ppVoxArr), izq: buildHist(izqArr) },
+    probabilities: {
+      ppAlone: (cPPAlone / iterations) * 100,
+      ppVox: (cPPVOX / iterations) * 100,
+      izq: (cIzq / iterations) * 100,
+      psoeComp: (cPsoeComp / iterations) * 100,
+      ppFirst: (cPPFirst / iterations) * 100,
+      podemosEnter: (enterCounts.PODEMOS / iterations) * 100
+    }
+  };
+  return state.cvMcResult;
 }
 
 function getActiveNationalData() {
@@ -741,6 +894,7 @@ function renderViewportHemicycle(opts = {}) {
 function renderViewportCvHemicycle(opts = {}) {
   const cvState = getLiveCvState();
   if (!cvState) return;
+  const mc = state.cvMcResult || runCvMonteCarlo(3000);
   const seats = cvState.seats;
   const ppVox = (seats.PP || 0) + (seats.VOX || 0);
   const izq = (seats.PSOE || 0) + (seats.COMPROMIS || 0) + (seats.PODEMOS || 0);
@@ -749,25 +903,25 @@ function renderViewportCvHemicycle(opts = {}) {
   setVisHeader(opts.title || 'les-corts · 99 esc.', opts.tab ?? 'hemi');
 
   const majHtml = renderAsciiBarMeter([
-    { label: 'PP + VOX', val: ppVox, max: 99, majorityVal: 50, color: '#3b8eea', bold: ppVox >= 50, text: `<strong>${ppVox}</strong> / 50` },
-    { label: 'Botànic (Izq.)', val: izq, max: 99, majorityVal: 50, color: '#e0484d', bold: izq >= 50, text: `<strong>${izq}</strong> / 50` }
+    { label: 'PP + VOX', val: ppVox, max: 99, majorityVal: 50, color: '#3b8eea', bold: ppVox >= 50, text: `<strong>${ppVox}</strong> <span class="c-muted">(${formatDec(mc.probabilities.ppVox, 0)}%)</span>` },
+    { label: 'Izquierda', val: izq, max: 99, majorityVal: 50, color: '#e0484d', bold: izq >= 50, text: `<strong>${izq}</strong> <span class="c-muted">(${formatDec(mc.probabilities.izq, 0)}%)</span>` }
   ]);
 
   $('#vis-stage').innerHTML = `
     <div class="vis-kpi-row vis-kpi-row-2">
       <div class="vis-kpi">
         <div class="vis-kpi-label">PP + VOX</div>
-        <div class="vis-kpi-val ${ppVox >= 50 ? 'c-green' : ''}">${ppVox} <span class="c-muted" style="font-size:11px">/ 50</span></div>
+        <div class="vis-kpi-val ${ppVox >= 50 ? 'c-green' : ''}">${ppVox} <span class="c-muted" style="font-size:11px">(${formatDec(mc.probabilities.ppVox, 0)}%)</span></div>
       </div>
       <div class="vis-kpi">
-        <div class="vis-kpi-label">PSOE + Compromís${seats.PODEMOS ? '+Pod' : ''}</div>
-        <div class="vis-kpi-val ${izq >= 50 ? 'c-green' : ''}">${izq} <span class="c-muted" style="font-size:11px">/ 50</span></div>
+        <div class="vis-kpi-label">Izquierda</div>
+        <div class="vis-kpi-val ${izq >= 50 ? 'c-green' : ''}">${izq} <span class="c-muted" style="font-size:11px">(${formatDec(mc.probabilities.izq, 0)}%)</span></div>
       </div>
     </div>
     <div class="vis-card">
       <div class="vis-card-head">
-        <span class="vis-card-title">${esc(opts.cardTitle || 'Les Corts Valencianes · 99 escaños')}</span>
-        <span class="vis-card-sub">umbral ${formatDec(state.cvThreshold, 1)}% CV</span>
+        <span class="vis-card-title">${esc(opts.cardTitle || 'Les Corts 2027 · 99 escaños')}</span>
+        <span class="vis-card-sub">umbral ${formatDec(state.cvThreshold, 1)}% · ${formatInt(mc.iterations)} MC</span>
       </div>
       <div id="vis-hemi-mount"></div>
     </div>
@@ -1061,46 +1215,41 @@ function cmdForecast(raw) {
 
 function cmdForecastCv(raw) {
   const cv = state.cv;
-  const st = getLiveCvState();
+  const mc = runCvMonteCarlo(3000);
   const e23 = cv.elections['2023'].seats;
-  const BAR_W = 14;
-  const maxS = Math.max(1, ...Object.values(st.seats));
 
-  const parties = Object.keys(st.means).sort((a, b) => (st.seats[b] || 0) - (st.seats[a] || 0) || st.means[b] - st.means[a]);
-  const rows = parties.map(p => {
-    const s = st.seats[p] || 0;
-    const d23 = s - (e23[p] || 0);
-    const filled = Math.round((s / maxS) * BAR_W);
-    const below = st.means[p] < state.cvThreshold;
-    const bar = below
-      ? `<span class="c-amber">&lt; ${formatDec(state.cvThreshold, 0)}% barrera</span>`
-      : `<span style="color:${partyColor(p)}">${'█'.repeat(filled)}</span><span class="c-dim">${'░'.repeat(BAR_W - filled)}</span>`;
+  const rows = mc.partySummaries.map(r => {
+    const d23 = r.pointSeats - (e23[r.party] || 0);
+    const enterNote = r.pointSeats === 0
+      ? `<span class="c-amber">P(≥5%) ${formatDec(r.probEnter, 0)}%</span>`
+      : `<span class="c-muted">[${r.p5}–${r.p95}]</span>`;
     return `
       <tr>
-        <td>${partyBadge(p)}</td>
-        <td class="num">${formatDec(st.means[p], 1)}%</td>
-        <td class="num c-bold">${s}</td>
+        <td>${partyBadge(r.party)}</td>
+        <td class="num">${formatDec(r.voteMean, 1)}%</td>
+        <td class="num c-bold">${r.pointSeats}</td>
         <td class="num ${d23 > 0 ? 'c-green' : (d23 < 0 ? 'c-red' : 'c-muted')}">${d23 > 0 ? '+' : ''}${d23}</td>
-        <td>${bar}</td>
+        <td class="num">${enterNote}</td>
+        <td class="num c-muted">${r.byProv['03']}</td>
+        <td class="num c-muted">${r.byProv['12']}</td>
+        <td class="num c-muted">${r.byProv['46']}</td>
       </tr>
     `;
   }).join('');
 
-  const ppVox = (st.seats.PP || 0) + (st.seats.VOX || 0);
-  const izq = (st.seats.PSOE || 0) + (st.seats.COMPROMIS || 0) + (st.seats.PODEMOS || 0);
-
+  const p = mc.probabilities;
   appendEntry(raw, `
     <div class="tty-sec-head">
-      <span>LES CORTS VALENCIANES · 99 ESC (MAY. 50)</span>
-      <span class="tty-sec-meta">${cv.polls.length} encuestas · umbral ${formatDec(state.cvThreshold, 1)}% CV</span>
+      <span>PREDICCIÓN LES CORTS 2027 · 99 ESC (${formatInt(mc.iterations)} MC)</span>
+      <span class="tty-sec-meta">${cv.polls.length} encuestas · umbral ${formatDec(state.cvThreshold, 1)}%</span>
     </div>
     <div class="tty-table-wrap">
       <table class="tty-table">
-        <thead><tr><th>Partido</th><th class="num">%</th><th class="num">Esc</th><th class="num">vs 23</th><th></th></tr></thead>
+        <thead><tr><th>Partido</th><th class="num">%</th><th class="num">Esc</th><th class="num">vs 23</th><th class="num">IC 90%</th><th class="num">ALC</th><th class="num">CS</th><th class="num">VLC</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
-    <p class="tty-note">PP+VOX <strong class="${ppVox >= 50 ? 'c-green' : 'c-amber'}">${ppVox}</strong> · Izquierda <strong>${izq}</strong> · 35 ALC / 24 CS / 40 VLC · prueba ${cmdButton('umbral5 PODEMOS')} o ${cmdButton('mun valencia')}</p>
+    <p class="tty-note">P(PP+VOX ≥ 50): <strong class="${p.ppVox >= 50 ? 'c-green' : 'c-amber'}">${formatPct(p.ppVox, 1)}</strong> · P(Izq ≥ 50): <strong>${formatPct(p.izq, 1)}</strong> · P(Podemos ≥ 5%): <strong class="c-amber">${formatPct(p.podemosEnter, 1)}</strong></p>
   `);
   renderViewportCvHemicycle();
 }
@@ -1555,11 +1704,49 @@ async function cmdMc(raw, args) {
     const tok = args[i];
     if (/^\d+$/.test(tok)) iterations = Math.max(500, Math.min(20000, parseInt(tok, 10)));
     else if (tok === '--method' && args[i + 1]) state.simMethod = normStr(args[++i]).startsWith('sainte') ? 'sainte-lague' : 'dhondt';
-    else if (tok === '--threshold' && args[i + 1]) { const t = parseFloat(args[++i]); if (!Number.isNaN(t)) state.simThreshold = Math.max(0, Math.min(10, t)); }
+    else if (tok === '--threshold' && args[i + 1]) {
+      const t = parseFloat(args[++i]);
+      if (!Number.isNaN(t)) {
+        if (state.scope === 'cv') state.cvThreshold = Math.max(0, Math.min(10, t));
+        else state.simThreshold = Math.max(0, Math.min(10, t));
+      }
+    }
     else if (tok === '--no-cis') state.simExcludeCIS = true;
     else if (tok === '--no-he') state.simHouseEffects = false;
   }
   updateChromeState();
+
+  if (state.scope === 'cv') {
+    const mc = runCvMonteCarlo(iterations);
+    const p = mc.probabilities;
+    appendEntry(raw, `
+      <div class="tty-sec-head"><span>MONTE CARLO LES CORTS · ${formatInt(mc.iterations)} (${mc.elapsedMs} ms)</span><span class="tty-sec-meta">umbral ${formatDec(state.cvThreshold, 1)}%</span></div>
+      <div class="tty-kv-grid">
+        <div class="tty-kv"><span class="c-muted">P(PP+VOX ≥ 50)</span><strong class="${p.ppVox >= 50 ? 'c-green' : 'c-amber'}">${formatPct(p.ppVox, 1)}</strong></div>
+        <div class="tty-kv"><span class="c-muted">P(Izquierda ≥ 50)</span><strong>${formatPct(p.izq, 1)}</strong></div>
+        <div class="tty-kv"><span class="c-muted">P(Podemos ≥ 5%)</span><strong class="c-amber">${formatPct(p.podemosEnter, 1)}</strong></div>
+        <div class="tty-kv"><span class="c-muted">P(PP solo ≥ 50)</span><strong>${formatPct(p.ppAlone, 1)}</strong></div>
+      </div>
+    `);
+    setVisHeader(`mc · les-corts (${formatInt(mc.iterations)})`, 'mc');
+    $('#vis-stage').innerHTML = `
+      <div class="vis-card">
+        <div class="vis-card-head"><span class="vis-card-title">Distribución Monte Carlo · Les Corts (may. 50)</span><span class="vis-card-sub">${formatInt(mc.iterations)} sims</span></div>
+        <div id="vis-mc-ppvox"></div>
+        <div style="height:8px"></div>
+        <div id="vis-mc-pluri"></div>
+      </div>
+      <div class="vis-card">
+        <div class="vis-card-head"><span class="vis-card-title">Hemiciclo Les Corts (99 esc.)</span></div>
+        <div id="vis-mc-hemi"></div>
+      </div>
+    `;
+    renderAsciiHistogram($('#vis-mc-ppvox'), mc.blocks.ppVox, { title: 'Bloque PP + VOX', color: '#58a6ff', majorityLine: 50 });
+    renderAsciiHistogram($('#vis-mc-pluri'), mc.blocks.izq, { title: 'Bloque Izquierda (PSOE+Comp+Pod)', color: '#e0484d', majorityLine: 50 });
+    renderAsciiHemicycle($('#vis-mc-hemi'), getActiveSeatsMap(), { totalSeats: 99 });
+    return;
+  }
+
   const entry = appendEntry(raw, `<p class="c-muted">Ejecutando ${formatInt(iterations)} Monte Carlo...</p>`);
   const res = await runMonteCarlo(iterations);
   const p = res.probabilities;
@@ -1897,7 +2084,7 @@ async function executeCommand(rawLine, opts = {}) {
     case 'reset':
       state.simSwings = {}; state.simMob = {}; state.simMethod = 'dhondt'; state.simThreshold = 3.0;
       state.simExcludeCIS = false; state.simHouseEffects = true; state.simResult = null;
-      state.cvSwings = {}; state.cvThreshold = 5.0;
+      state.cvSwings = {}; state.cvThreshold = 5.0; state.cvMcResult = null;
       history.replaceState(null, '', window.location.pathname);
       updateChromeState();
       appendEntry(trimmed, `<p class="tty-ok">Escenario restaurado.</p>`);

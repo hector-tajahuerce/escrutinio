@@ -654,8 +654,9 @@ export function renderAsciiHistogram(container, blockHist, opts = {}) {
   const ROWS = 7;
   const blocks = [' ', '▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
 
-  const xMin = Math.min(entries[0][0], majorityLine - 28);
-  const xMax = Math.max(entries[entries.length - 1][0] + 2, majorityLine + 28);
+  const pad = majorityLine < 100 ? 12 : 28;
+  const xMin = Math.min(entries[0][0], majorityLine - pad);
+  const xMax = Math.max(entries[entries.length - 1][0] + 1, majorityLine + pad);
   const binMap = new Map(entries);
   const colVals = new Float64Array(COLS);
   const colSeats = new Float64Array(COLS);
