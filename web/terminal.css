@@ -697,7 +697,7 @@ html, body {
 .vis-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 3px;
+  border-radius: 0;
   padding: 10px 12px;
 }
 
@@ -708,19 +708,19 @@ html, body {
   gap: 8px;
   margin-bottom: 8px;
   padding-bottom: 5px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px dashed var(--border-strong);
 }
 
 .vis-card-title {
-  font-size: 11.2px;
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--fg-soft);
+  color: var(--ansi-cyan);
 }
 
 .vis-card-sub {
-  font-size: 11px;
+  font-size: 10.8px;
   color: var(--fg-muted);
 }
 
@@ -733,8 +733,124 @@ html, body {
 .vis-kpi {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 8px 10px;
+  border-radius: 0;
+  padding: 7px 10px;
+}
+
+/* ============================================================================
+ * PURE ASCII / BRAILLE / UNICODE CANVAS GRAPHICS
+ * ========================================================================== */
+
+.ascii-canvas {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.4px;
+  line-height: 1.18;
+  letter-spacing: 0;
+  white-space: pre;
+  overflow-x: auto;
+  color: var(--fg);
+  user-select: text;
+}
+
+.ascii-hemi {
+  font-size: 11.2px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.ascii-map {
+  font-size: 11px;
+  line-height: 1.14;
+  text-align: center;
+  user-select: none;
+}
+
+.amap-cell {
+  cursor: pointer;
+}
+
+.amap-cell.is-hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.amap-cell.is-sel {
+  color: #ffffff !important;
+  background: rgba(88, 166, 255, 0.28);
+}
+
+.amap-enclaves-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.amap-enclave {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 4px;
+  cursor: pointer;
+}
+
+.amap-enclave:hover {
+  background: var(--bg-hover);
+  text-decoration: underline;
+}
+
+.amap-status {
+  margin-top: 7px;
+  padding: 4px 8px;
+  background: var(--bg-pane);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--fg-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ascii-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--border);
+  font-size: 10.8px;
+  color: var(--fg-soft);
+}
+
+.ascii-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ascii-leg-item strong {
+  color: var(--fg);
+}
+
+.ascii-inline-strip {
+  margin: 4px 0 3px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.profile-ascii-row {
+  font-family: var(--font-mono);
+  font-size: 10.8px;
+  line-height: 1.45;
+  white-space: pre;
 }
 
 .vis-kpi-label {

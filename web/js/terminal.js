@@ -15,6 +15,10 @@ import {
   renderHemicycle, renderForecastSeriesChart, renderMCHistogram, renderShapChart
 } from './charts.js';
 import { renderSpainMap, renderValenciaMap } from './maps.js';
+import {
+  renderAsciiHemicycle, renderAsciiSpainMap, renderAsciiValenciaMap,
+  renderAsciiBrailleSeries, renderAsciiHistogram, renderAsciiShap, renderAsciiBarMeter
+} from './ascii-charts.js';
 
 /* ============================================================================
  * ESTADO GLOBAL DE LA SESIÓN TERMINAL
@@ -44,6 +48,7 @@ const state = {
   histCursor: -1,
   draftInput: '',
   layout: 'split',
+  renderMode: 'ascii',    // 'ascii' (default 100% terminal) | 'svg'
   ctrlBPrefix: false,
   lastVisual: 'forecast'
 };
@@ -51,7 +56,7 @@ const state = {
 const COMMAND_LIST = [
   'forecast', 'hemi', 'map', 'prov', 'series', 'polls',
   'swing', 'mob', 'mc', 'pact', 'shap', 'backtest',
-  'diff', 'dhondt', 'reset', 'layout', 'export',
+  'diff', 'dhondt', 'render', 'reset', 'layout', 'export',
   'ls', 'cat', 'history', 'clear', 'help', 'gui', 'whoami', 'uname'
 ];
 
@@ -389,38 +394,14 @@ function renderViewportHemicycle(opts = {}) {
   const top2 = nat.parties[1];
   const gap = (top1 && top2) ? top1.seats_p50 - top2.seats_p50 : 0;
 
-  stage.innerHTML = `
-    <div class="vis-kpi-row">
-      <div class="vis-kpi">
-        <div class="vis-kpi-label">PP + VOX</div>
-        <div class="vis-kpi-val">${ppVox.p50} <span class="c-muted" style="font-size:11px">esc.</span></div>
-        <div class="vis-kpi-sub">P(≥176): <strong class="${probs.pp_vox >= 50 ? 'c-green' : 'c-amber'}">${formatPct(probs.pp_vox, 1)}</strong> · [${ppVox.p5}–${ppVox.p95}]</div>
-      </div>
-      <div class="vis-kpi">
-        <div class="vis-kpi-label">Plurinacional</div>
-        <div class="vis-kpi-val">${pluri.p50} <span class="c-muted" style="font-size:11px">esc.</span></div>
-        <div class="vis-kpi-sub">P(≥176): <strong>${formatPct(probs.pluri_no_junts, 1)}</strong> · c/Junts ${formatPct(probs.pluri_with_junts, 1)}</div>
-      </div>
-      <div class="vis-kpi">
-        <div class="vis-kpi-label">1ª fuerza (${top1?.party || '—'})</div>
-        <div class="vis-kpi-val">+${gap} <span class="c-muted" style="font-size:11px">vs ${top2?.party || ''}</span></div>
-        <div class="vis-kpi-sub">P(PP 1º): <strong>${formatPct(probs.pp_first, 1)}</strong></div>
-      </div>
-    </div>
-
-    <div class="vis-card">
-      <div class="vis-card-head">
-        <span class="vis-card-title">${esc(opts.cardTitle || 'Hemiciclo Congreso · 350 escaños (LOREG 2026)')}</span>
-        <span class="vis-card-sub">${nat.isSim ? `SIM · ${formatInt(nat.iterations)} MC` : 'ENSEMBLE · BASE 29-N 2026'}</span>
-      </div>
-      <div id="vis-hemi-mount"></div>
-    </div>
-
-    <div class="vis-card">
-      <div class="vis-card-head">
-        <span class="vis-card-title">Mayorías parlamentarias (umbral 176)</span>
-        <span class="vis-card-sub">mediana p50 + IC 90%</span>
-      </div>
+  const isAscii = state.renderMode === 'ascii';
+  const majBlockHtml = isAscii
+    ? renderAsciiBarMeter([
+        { label: 'PP + VOX', val: ppVox.p50, max: 350, majorityVal: 176, color: '#3b8eea', bold: true, text: `<strong>${ppVox.p50}</strong> <span class="c-muted">(${formatDec(probs.pp_vox, 0)}%)</span>` },
+        { label: 'Plurinacional', val: pluri.p50, max: 350, majorityVal: 176, color: '#e0484d', text: `<strong>${pluri.p50}</strong> <span class="c-muted">(${formatDec(probs.pluri_no_junts, 0)}%)</span>` },
+        { label: 'Pluri + Junts', val: pluri.p50 + (seats.JUNTS || 0), max: 350, majorityVal: 176, color: '#26b5c2', text: `<strong>${pluri.p50 + (seats.JUNTS || 0)}</strong> <span class="c-muted">(${formatDec(probs.pluri_with_junts, 0)}%)</span>` }
+      ])
+    : `
       <div class="block-meter">
         <div class="block-row">
           <span>PP + VOX</span>
@@ -447,10 +428,47 @@ function renderViewportHemicycle(opts = {}) {
           <span class="num"><strong>${pluri.p50 + (seats.JUNTS || 0)}</strong> <span class="c-muted">(${formatDec(probs.pluri_with_junts, 0)}%)</span></span>
         </div>
       </div>
+    `;
+
+  stage.innerHTML = `
+    <div class="vis-kpi-row">
+      <div class="vis-kpi">
+        <div class="vis-kpi-label">PP + VOX</div>
+        <div class="vis-kpi-val">${ppVox.p50} <span class="c-muted" style="font-size:11px">esc.</span></div>
+        <div class="vis-kpi-sub">P(≥176): <strong class="${probs.pp_vox >= 50 ? 'c-green' : 'c-amber'}">${formatPct(probs.pp_vox, 1)}</strong> · [${ppVox.p5}–${ppVox.p95}]</div>
+      </div>
+      <div class="vis-kpi">
+        <div class="vis-kpi-label">Plurinacional</div>
+        <div class="vis-kpi-val">${pluri.p50} <span class="c-muted" style="font-size:11px">esc.</span></div>
+        <div class="vis-kpi-sub">P(≥176): <strong>${formatPct(probs.pluri_no_junts, 1)}</strong> · c/Junts ${formatPct(probs.pluri_with_junts, 1)}</div>
+      </div>
+      <div class="vis-kpi">
+        <div class="vis-kpi-label">1ª fuerza (${top1?.party || '—'})</div>
+        <div class="vis-kpi-val">+${gap} <span class="c-muted" style="font-size:11px">vs ${top2?.party || ''}</span></div>
+        <div class="vis-kpi-sub">P(PP 1º): <strong>${formatPct(probs.pp_first, 1)}</strong></div>
+      </div>
+    </div>
+
+    <div class="vis-card">
+      <div class="vis-card-head">
+        <span class="vis-card-title">${esc(opts.cardTitle || 'Hemiciclo Congreso · 350 escaños (LOREG 2026)')}</span>
+        <span class="vis-card-sub">${nat.isSim ? `SIM · ${formatInt(nat.iterations)} MC` : 'ENSEMBLE · BASE 29-N'} · ${isAscii ? 'ASCII' : 'SVG'}</span>
+      </div>
+      <div id="vis-hemi-mount"></div>
+    </div>
+
+    <div class="vis-card">
+      <div class="vis-card-head">
+        <span class="vis-card-title">Mayorías parlamentarias (umbral 176)</span>
+        <span class="vis-card-sub">mediana p50 + IC 90%</span>
+      </div>
+      ${majBlockHtml}
     </div>
   `;
 
-  if (opts.highlightSet) {
+  if (isAscii) {
+    renderAsciiHemicycle($('#vis-hemi-mount'), seats, { totalSeats, highlightSet: opts.highlightSet || null });
+  } else if (opts.highlightSet) {
     renderCoalitionHemicycle($('#vis-hemi-mount'), seats, opts.highlightSet, totalSeats);
   } else {
     renderHemicycle($('#vis-hemi-mount'), seats, totalSeats);
@@ -503,6 +521,7 @@ function buildSpainMapUnits() {
 
 function renderViewportSpainMap(opts = {}) {
   const { mode = 'winner', focusParty = 'PP', selectedId = null, provDetailHtml = '' } = opts;
+  const isAscii = state.renderMode === 'ascii';
   const labelMode = mode === 'party' ? `voto ${partyLabel(focusParty)}` : (mode === 'uncertainty' ? 'incertidumbre' : 'ganador');
   setVisHeader(`map · 52-provincias (${labelMode})`, 'map');
 
@@ -511,51 +530,52 @@ function renderViewportSpainMap(opts = {}) {
     <div class="vis-card">
       <div class="vis-card-head">
         <span class="vis-card-title">España · 52 circunscripciones (${esc(labelMode)})</span>
-        <span class="vis-card-sub">clic en provincia → prov &lt;nombre&gt;</span>
+        <span class="vis-card-sub">${isAscii ? 'ASCII RASTER' : 'SVG TOPOJSON'} · clic → prov</span>
       </div>
-      <div class="map-stage" id="vis-map-stage">
-        <div id="vis-map-mount"></div>
-        <div class="map-tooltip" id="vis-map-tooltip" hidden></div>
-      </div>
-      <div class="map-legend" id="vis-map-legend"></div>
+      ${isAscii ? `<div id="vis-map-mount"></div>` : `
+        <div class="map-stage" id="vis-map-stage">
+          <div id="vis-map-mount"></div>
+          <div class="map-tooltip" id="vis-map-tooltip" hidden></div>
+        </div>
+        <div class="map-legend" id="vis-map-legend"></div>
+      `}
     </div>
     ${provDetailHtml ? `<div class="vis-card">${provDetailHtml}</div>` : ''}
   `;
 
   const units = buildSpainMapUnits();
-  renderSpainMap(
-    $('#vis-map-mount'),
-    $('#vis-map-legend'),
-    state.topo,
-    units,
-    {
-      mode,
-      focusParty,
-      selectedId,
-      tooltipEl: $('#vis-map-tooltip'),
-      onSelect: (provCode) => {
-        const prov = state.elections.provinces.find(p => p.code === provCode);
-        if (prov) executeCommand(`prov ${prov.name}`);
-      }
-    }
-  );
+  const onSelect = (provCode) => {
+    const prov = state.elections.provinces.find(p => p.code === provCode);
+    if (prov) executeCommand(`prov ${prov.name}`);
+  };
+
+  if (isAscii) {
+    renderAsciiSpainMap($('#vis-map-mount'), state.topo, units, { mode, focusParty, selectedId, onSelect });
+  } else {
+    renderSpainMap($('#vis-map-mount'), $('#vis-map-legend'), state.topo, units, {
+      mode, focusParty, selectedId, tooltipEl: $('#vis-map-tooltip'), onSelect
+    });
+  }
 }
 
 function renderViewportValenciaMap(opts = {}) {
   const { mode = 'winner', focusParty = 'PP', selectedId = null } = opts;
+  const isAscii = state.renderMode === 'ascii';
   setVisHeader(`map · valencia-584-secciones`, 'map');
   const stage = $('#vis-stage');
   stage.innerHTML = `
     <div class="vis-card">
       <div class="vis-card-head">
         <span class="vis-card-title">València · 584 secciones censales (INE)</span>
-        <span class="vis-card-sub">${mode === 'party' ? partyLabel(focusParty) : 'ganador por sección'}</span>
+        <span class="vis-card-sub">${mode === 'party' ? partyLabel(focusParty) : 'ganador'} · ${isAscii ? 'ASCII' : 'SVG'}</span>
       </div>
-      <div class="map-stage" id="vis-val-stage">
-        <div id="vis-val-mount"></div>
-        <div class="map-tooltip" id="vis-val-tooltip" hidden></div>
-      </div>
-      <div class="map-legend" id="vis-val-legend"></div>
+      ${isAscii ? `<div id="vis-val-mount"></div>` : `
+        <div class="map-stage" id="vis-val-stage">
+          <div id="vis-val-mount"></div>
+          <div class="map-tooltip" id="vis-val-tooltip" hidden></div>
+        </div>
+        <div class="map-legend" id="vis-val-legend"></div>
+      `}
     </div>
   `;
 
@@ -579,40 +599,37 @@ function renderViewportValenciaMap(opts = {}) {
     };
   });
 
-  renderValenciaMap(
-    $('#vis-val-mount'),
-    $('#vis-val-legend'),
-    state.valencia,
-    units,
-    {
-      mode,
-      focusParty,
-      selectedId,
-      tooltipEl: $('#vis-val-tooltip'),
-      onSelect: (secId) => {
-        const u = units.find(x => x.id === secId);
-        if (!u) return;
-        const top = Object.entries(u.shares).sort((a, b2) => b2[1] - a[1]).slice(0, 5);
-        appendEntry(`# sección ${u.id} (${u.sub})`, `
-          <div class="tty-kv-grid">
-            ${top.map(([p, v]) => `<div class="tty-kv"><span>${partyBadge(p)}</span><strong>${formatPct(v, 1)}</strong></div>`).join('')}
-            <div class="tty-kv"><span class="c-muted">Participación</span><span>${formatPct(u.turnout, 1)}</span></div>
-            ${u.socio?.renta_hh ? `<div class="tty-kv"><span class="c-muted">Renta hogar</span><span>${formatInt(u.socio.renta_hh)} €</span></div>` : ''}
-          </div>
-        `);
-      }
-    }
-  );
+  const onSelect = (secId) => {
+    const u = units.find(x => x.id === secId);
+    if (!u) return;
+    const top = Object.entries(u.shares).sort((a, b2) => b2[1] - a[1]).slice(0, 5);
+    appendEntry(`# sección ${u.id} (${u.sub})`, `
+      <div class="tty-kv-grid">
+        ${top.map(([p, v]) => `<div class="tty-kv"><span>${partyBadge(p)}</span><strong>${formatPct(v, 1)}</strong></div>`).join('')}
+        <div class="tty-kv"><span class="c-muted">Participación</span><span>${formatPct(u.turnout, 1)}</span></div>
+        ${u.socio?.renta_hh ? `<div class="tty-kv"><span class="c-muted">Renta hogar</span><span>${formatInt(u.socio.renta_hh)} €</span></div>` : ''}
+      </div>
+    `);
+  };
+
+  if (isAscii) {
+    renderAsciiValenciaMap($('#vis-val-mount'), state.valencia, units, { mode, focusParty, onSelect });
+  } else {
+    renderValenciaMap($('#vis-val-mount'), $('#vis-val-legend'), state.valencia, units, {
+      mode, focusParty, selectedId, tooltipEl: $('#vis-val-tooltip'), onSelect
+    });
+  }
 }
 
 function renderViewportSeries(parties = ['PP', 'PSOE', 'VOX', 'FA', 'SUMAR', 'SALF']) {
+  const isAscii = state.renderMode === 'ascii';
   setVisHeader(`timeseries · ${state.bundle.forecast_timeseries.length} cortes`, 'series');
   const stage = $('#vis-stage');
   stage.innerHTML = `
     <div class="vis-card">
       <div class="vis-card-head">
         <span class="vis-card-title">Serie temporal de encuestas y tendencia (2023–2026)</span>
-        <span class="vis-card-sub">${formatInt(state.polls.polls.length)} encuestas · filtro bayesiano</span>
+        <span class="vis-card-sub">${formatInt(state.polls.polls.length)} encuestas · ${isAscii ? 'BRAILLE 2×4' : 'SVG'}</span>
       </div>
       <div id="vis-series-mount"></div>
     </div>
@@ -644,18 +661,20 @@ function renderViewportSeries(parties = ['PP', 'PSOE', 'VOX', 'FA', 'SUMAR', 'SA
       </div>
     </div>
   `;
-  renderForecastSeriesChart($('#vis-series-mount'), state.bundle.forecast_timeseries, parties);
+  if (isAscii) renderAsciiBrailleSeries($('#vis-series-mount'), state.bundle.forecast_timeseries, parties);
+  else renderForecastSeriesChart($('#vis-series-mount'), state.bundle.forecast_timeseries, parties);
 }
 
 function renderViewportMC() {
   const nat = getActiveNationalData();
+  const isAscii = state.renderMode === 'ascii';
   setVisHeader(`montecarlo · ${formatInt(nat.iterations)} sims`, 'mc');
   const stage = $('#vis-stage');
   stage.innerHTML = `
     <div class="vis-card">
       <div class="vis-card-head">
         <span class="vis-card-title">Distribución Monte Carlo · Bloques parlamentarios</span>
-        <span class="vis-card-sub">${formatInt(nat.iterations)} iteraciones · ${state.simMethod} · umbral ${formatDec(state.simThreshold, 1)}%</span>
+        <span class="vis-card-sub">${formatInt(nat.iterations)} iter. · ${state.simMethod} · ${isAscii ? 'ASCII' : 'SVG'}</span>
       </div>
       <div id="vis-mc-ppvox"></div>
       <div style="height:10px"></div>
@@ -669,31 +688,45 @@ function renderViewportMC() {
       <div id="vis-mc-hemi"></div>
     </div>
   `;
-  renderMCHistogram($('#vis-mc-ppvox'), nat.blocks.pp_vox, { title: 'Bloque PP + VOX', color: '#3b8eea', majorityLine: 176 });
-  renderMCHistogram($('#vis-mc-pluri'), nat.blocks.pluri, { title: 'Bloque Plurinacional (sin Junts)', color: '#e0484d', majorityLine: 176 });
-  renderHemicycle($('#vis-mc-hemi'), getActiveSeatsMap(), 350);
+  if (isAscii) {
+    renderAsciiHistogram($('#vis-mc-ppvox'), nat.blocks.pp_vox, { title: 'Bloque PP + VOX', color: '#58a6ff', majorityLine: 176 });
+    renderAsciiHistogram($('#vis-mc-pluri'), nat.blocks.pluri, { title: 'Bloque Plurinacional (sin Junts)', color: '#e0484d', majorityLine: 176 });
+    renderAsciiHemicycle($('#vis-mc-hemi'), getActiveSeatsMap(), { totalSeats: 350 });
+  } else {
+    renderMCHistogram($('#vis-mc-ppvox'), nat.blocks.pp_vox, { title: 'Bloque PP + VOX', color: '#3b8eea', majorityLine: 176 });
+    renderMCHistogram($('#vis-mc-pluri'), nat.blocks.pluri, { title: 'Bloque Plurinacional (sin Junts)', color: '#e0484d', majorityLine: 176 });
+    renderHemicycle($('#vis-mc-hemi'), getActiveSeatsMap(), 350);
+  }
 }
 
 function renderViewportShap(partyCode) {
   const items = state.bundle.explainability?.[partyCode] || [];
   const prof = state.bundle.voter_profiles?.[partyCode];
+  const isAscii = state.renderMode === 'ascii';
   setVisHeader(`shap + mrp · ${partyLabel(partyCode)}`, 'shap');
   const stage = $('#vis-stage');
 
-  const profBar = (label, val, col) => `
-    <div class="profile-bar-row">
-      <span class="c-soft">${esc(label)}</span>
-      <div class="ascii-bar-track" style="width:100%"><span class="ascii-bar-fill" style="width:${Math.min(100, val).toFixed(1)}%;background:${col}"></span></div>
-      <span class="num">${formatDec(val, 1)}%</span>
-    </div>
-  `;
+  const profBar = (label, val, col) => {
+    if (isAscii) {
+      const w = 10;
+      const n = Math.round((Math.min(100, val) / 100) * w);
+      return `<div class="profile-ascii-row"><span class="c-soft">${esc(label.padEnd(11, ' '))}</span> <span style="color:${col}">${'█'.repeat(n)}</span><span class="c-dim">${'░'.repeat(w - n)}</span> <span>${formatDec(val, 1)}%</span></div>`;
+    }
+    return `
+      <div class="profile-bar-row">
+        <span class="c-soft">${esc(label)}</span>
+        <div class="ascii-bar-track" style="width:100%"><span class="ascii-bar-fill" style="width:${Math.min(100, val).toFixed(1)}%;background:${col}"></span></div>
+        <span class="num">${formatDec(val, 1)}%</span>
+      </div>
+    `;
+  };
 
   const pCol = partyColor(partyCode);
   stage.innerHTML = `
     <div class="vis-card">
       <div class="vis-card-head">
         <span class="vis-card-title">Explicabilidad SHAP · ${esc(partyLabel(partyCode))}</span>
-        <span class="vis-card-sub">GBDT sobre 36.512 secciones INE</span>
+        <span class="vis-card-sub">GBDT · 36.512 secciones INE · ${isAscii ? 'ASCII' : 'SVG'}</span>
       </div>
       <div id="vis-shap-mount"></div>
     </div>
@@ -731,18 +764,20 @@ function renderViewportShap(partyCode) {
       </div>
     ` : ''}
   `;
-  renderShapChart($('#vis-shap-mount'), items, partyCode);
+  if (isAscii) renderAsciiShap($('#vis-shap-mount'), items, partyCode);
+  else renderShapChart($('#vis-shap-mount'), items, partyCode);
 }
 
 function renderViewportBacktest() {
   const bt = state.bundle.backtest;
   const v29 = bt.validation_29n;
+  const isAscii = state.renderMode === 'ascii';
   setVisHeader(`backtest · oos 2015–2026`, 'oos');
 
   const models = [
-    { key: 'baseline', label: 'Baseline Log-Odds' },
-    { key: 'structural', label: 'Estructural + Flujos' },
-    { key: 'mrp', label: 'MRP Censal INE' },
+    { key: 'baseline', label: 'Baseline' },
+    { key: 'structural', label: 'Estructural' },
+    { key: 'mrp', label: 'MRP Censal' },
     { key: 'ml', label: 'GBDT (SHAP)' },
     { key: 'ensemble', label: 'Ensemble Final' }
   ];
@@ -760,6 +795,37 @@ function renderViewportBacktest() {
       </tr>
     `;
   }).join('');
+
+  const modelsBlock = isAscii
+    ? renderAsciiBarMeter(models.map(m => {
+        const val = bt.summary[m.key].province_mae_pp;
+        return {
+          label: m.label,
+          val,
+          max: 2.5,
+          color: m.key === 'ensemble' ? '#3fb950' : '#58a6ff',
+          bold: m.key === 'ensemble',
+          text: `${formatDec(val, 2)} pp`
+        };
+      }))
+    : `
+      <div class="block-meter">
+        ${models.map(m => {
+          const val = bt.summary[m.key].province_mae_pp;
+          const pct = Math.min(100, (val / 2.5) * 100);
+          const col = m.key === 'ensemble' ? '#3fb950' : '#58a6ff';
+          return `
+            <div class="block-row" style="grid-template-columns:138px minmax(0,1fr) 60px">
+              <span class="${m.key === 'ensemble' ? 'c-bold' : 'c-soft'}">${m.label}</span>
+              <div class="block-track">
+                <div class="block-fill" style="width:${pct.toFixed(1)}%;background:${col}"></div>
+              </div>
+              <span class="num">${formatDec(val, 2)} pp</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
 
   $('#vis-stage').innerHTML = `
     <div class="vis-kpi-row">
@@ -785,22 +851,7 @@ function renderViewportBacktest() {
         <span class="vis-card-title">Comparativa de modelos OOS (MAE provincial, menor es mejor)</span>
         <span class="vis-card-sub">5 elecciones · 2015–2023</span>
       </div>
-      <div class="block-meter">
-        ${models.map(m => {
-          const val = bt.summary[m.key].province_mae_pp;
-          const pct = Math.min(100, (val / 2.5) * 100);
-          const col = m.key === 'ensemble' ? '#3fb950' : '#58a6ff';
-          return `
-            <div class="block-row" style="grid-template-columns:138px minmax(0,1fr) 60px">
-              <span class="${m.key === 'ensemble' ? 'c-bold' : 'c-soft'}">${m.label}</span>
-              <div class="block-track">
-                <div class="block-fill" style="width:${pct.toFixed(1)}%;background:${col}"></div>
-              </div>
-              <span class="num">${formatDec(val, 2)} pp</span>
-            </div>
-          `;
-        }).join('')}
-      </div>
+      ${modelsBlock}
     </div>
 
     <div class="vis-card">
@@ -829,11 +880,27 @@ function formatInlineSeatStrip(seatsMap) {
     .filter(([, s]) => s > 0)
     .sort((a, b) => partyMeta(a[0]).lr - partyMeta(b[0]).lr);
   const total = ordered.reduce((acc, [, s]) => acc + s, 0) || 350;
-  return `
-    <div class="tty-inline-bar" title="Distribución izquierda → derecha · línea blanca = 176">
-      ${ordered.map(([p, s]) => `<span class="tty-inline-seg" style="width:${((s / total) * 100).toFixed(2)}%;background:${partyColor(p)}" title="${partyLabel(p)}: ${s}"></span>`).join('')}
-    </div>
-  `;
+  const WIDTH = 58;
+  const cells = [];
+  let acc = 0;
+  for (const [p, s] of ordered) {
+    const start = Math.round((acc / total) * WIDTH);
+    acc += s;
+    const end = Math.round((acc / total) * WIDTH);
+    const col = partyColor(p);
+    for (let i = start; i < end && cells.length < WIDTH; i++) cells.push({ col, p, s });
+  }
+  while (cells.length < WIDTH && ordered.length) {
+    const last = ordered[ordered.length - 1];
+    cells.push({ col: partyColor(last[0]), p: last[0], s: last[1] });
+  }
+  const mid = Math.floor(WIDTH / 2);
+  const bar = cells.map((c, i) => {
+    const ch = i === mid ? '┃' : '█';
+    const col = i === mid ? '#ffffff' : c.col;
+    return `<span style="color:${col}" title="${partyLabel(c.p)}: ${c.s} escaños">${ch}</span>`;
+  }).join('');
+  return `<pre class="ascii-inline-strip" title="Izquierda → derecha · ┃ = 176">${bar}</pre>`;
 }
 
 function cmdForecast(raw) {
@@ -844,8 +911,10 @@ function cmdForecast(raw) {
   const idx = computeElectoralIndices(votesMap, seatsMap, totalV);
 
   const maxSeats = Math.max(1, ...nat.parties.map(p => p.seats_p50));
+  const BAR_W = 14;
   const rows = nat.parties.filter(p => p.seats_p50 > 0 || p.vote_mean >= 1.0).map(p => {
-    const w = (p.seats_p50 / maxSeats) * 100;
+    const filled = Math.round((p.seats_p50 / maxSeats) * BAR_W);
+    const barHtml = `<span style="color:${partyColor(p.party)}">${'█'.repeat(filled)}</span><span class="c-dim">${'░'.repeat(BAR_W - filled)}</span>`;
     const shock = state.simSwings[p.party];
     const shockBadge = shock ? ` <span class="${shock > 0 ? 'c-green' : 'c-red'}">(${shock > 0 ? '+' : ''}${formatDec(shock, 1)})</span>` : '';
     return `
@@ -854,11 +923,7 @@ function cmdForecast(raw) {
         <td class="num">${formatDec(p.vote_mean, 2)}%</td>
         <td class="num c-bold">${p.seats_p50}</td>
         <td class="num c-muted">[${p.seats_p5}–${p.seats_p95}]</td>
-        <td>
-          <span class="ascii-bar">
-            <span class="ascii-bar-track"><span class="ascii-bar-fill" style="width:${w.toFixed(1)}%;background:${partyColor(p.party)}"></span></span>
-          </span>
-        </td>
+        <td>${barHtml}</td>
       </tr>
     `;
   }).join('');
@@ -1623,6 +1688,7 @@ function cmdHelp(raw) {
     ['diff <23J|19N|19A|15D>', 'Diferencias de voto/escaños y volatilidad de Pedersen'],
     ['dhondt <esc> <P=v ...>', 'Calculadora D\'Hondt / Sainte-Laguë instantánea en terminal'],
     ['layout <split|full|visual>', 'Cambia la disposición tmux (también Ctrl+B z)'],
+    ['render <ascii|svg>', 'Alterna los visuales entre ASCII/Braille puro (defecto) y SVG'],
     ['export <json|csv> · reset · clear · gui', 'Exporta resultados, reinicia escenario, limpia o abre GUI clásica']
   ];
 
@@ -1786,6 +1852,17 @@ async function executeCommand(rawLine, opts = {}) {
         appendEntry(trimmed, `<p class="tty-line">Uso: <span class="c-cyan">layout split | full | visual</span></p>`);
       }
       break;
+    case 'render': {
+      const m = normStr(args[0] || '');
+      if (m === 'ascii' || m === 'svg') {
+        state.renderMode = m;
+        appendEntry(trimmed, `<p class="tty-ok">Motor gráfico cambiado a <strong>${m.toUpperCase()}</strong>.</p>`);
+        renderViewportHemicycle();
+      } else {
+        appendEntry(trimmed, `<p class="tty-line">Modo actual: <strong>${state.renderMode.toUpperCase()}</strong>. Uso: ${cmdButton('render ascii')} · ${cmdButton('render svg')}</p>`);
+      }
+      break;
+    }
     case 'export':
       cmdExport(trimmed, args);
       break;
@@ -1861,6 +1938,8 @@ function getCompletions(val) {
     pool = ['23J', '19N', '19A', '16J', '15D', '11N'];
   } else if (cmd === 'layout') {
     pool = ['split', 'full', 'visual'];
+  } else if (cmd === 'render') {
+    pool = ['ascii', 'svg'];
   } else if (cmd === 'export') {
     pool = ['json', 'csv'];
   } else if (cmd === 'mc') {
