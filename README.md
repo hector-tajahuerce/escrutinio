@@ -2,8 +2,8 @@
 
 Multi-level electoral intelligence engine and zero-dependency browser terminal (**ASCII / Half-Block / Unicode Braille**) covering the **Spanish Congress (`350` seats · `52` provinces)**, **Les Corts Valencianes (`99` seats · `542` municipalities · `33` comarcas · `5%` regional cliff)**, and the **European Parliament (`61` MEPs · single national district)**.
 
-- **Live Terminal:** [hector-tajahuerce.github.io/escrutinio-espana](https://hector-tajahuerce.github.io/escrutinio-espana/)
-- **Legacy Desktop View:** [`legacy.html`](https://hector-tajahuerce.github.io/escrutinio-espana/legacy.html)
+- **Live Terminal:** [hector-tajahuerce.github.io/escrutinio](https://hector-tajahuerce.github.io/escrutinio/)
+- **Legacy Desktop View:** [`legacy.html`](https://hector-tajahuerce.github.io/escrutinio/legacy.html)
 
 ---
 
